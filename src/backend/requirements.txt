@@ -1,6 +1,6 @@
 # Non-locking compatibility requirements: [project].dependencies plus the
 # canonical production extras (prod, postgres, mysql, redis, backtrader, data).
-# Keep PEP 508 markers intact so Python 3.10 and 3.11 select compatible inputs.
+# Keep PEP 508 markers in sync with pyproject.toml for supported Python versions.
 # The sole reproducible production lock is config/requirements-prod.lock (Python 3.11).
 anyio>=4.14.2,<5.0
 fastapi>=0.109.0
@@ -24,7 +24,7 @@ passlib[bcrypt]>=1.7.4
 loguru>=0.7.2
 python-multipart>=0.0.31
 PyYAML>=6.0.1
-fincore>=0.5.0,<0.6.0; python_version >= '3.11'
+fincore>=0.5.0,<0.6.0
 mysql-connector-python>=8.0.0
 PyMySQL>=1.2.3
 purgedcv>=0.1.0
@@ -42,7 +42,6 @@ redis>=5.0.0
 backtrader @ git+https://github.com/cloudQuant/backtrader.git@4f3e6a1ca3c41c1e5a726d11cce162faec25b140
 pandas>=2.1.0
 numpy>=1.26.0
-akshare>=1.18.96,<1.19; python_version >= '3.11'
-akshare>=1.18.88,<1.18.89; python_version < '3.11'
+akshare>=1.18.96,<1.19
 pyarrow>=14.0.0,<26.0.0
 soupsieve>=2.9.0

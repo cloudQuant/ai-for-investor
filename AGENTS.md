@@ -2,7 +2,7 @@
 
 Essential info for AI agents working on ai-for-investor, a quantitative trading platform.
 
-**Tech Stack**: Python 3.10+ (FastAPI, SQLAlchemy 2.0, Pydantic) | Vue 3 + TypeScript (Vite, Element Plus, Pinia) | SQLite/PostgreSQL/MySQL
+**Tech Stack**: Python 3.11+ (FastAPI, SQLAlchemy 2.0, Pydantic) | Vue 3 + TypeScript (Vite, Element Plus, Pinia) | SQLite/PostgreSQL/MySQL
 
 ---
 
