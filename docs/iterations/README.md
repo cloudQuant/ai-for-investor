@@ -10,6 +10,7 @@
 
 | 迭代 | 主题 | 状态 |
 |------|------|------|
+| [迭代208](迭代208-OpenCodeReview全仓复审与缺陷修复计划/README.md) | OpenCodeReview 全仓复审与缺陷修复计划 | **PLANNED（0 / 12）**；基于 `ocr v1.14.4` 全仓 7,991 文件覆盖核算与真伪核验，剔除 7 类误报后确认 P0×3 / P1×5 / P2×3 / P3×1，见 [AUDIT](迭代208-OpenCodeReview全仓复审与缺陷修复计划/AUDIT.md) 与 [TODO](迭代208-OpenCodeReview全仓复审与缺陷修复计划/TODO.md) |
 | [迭代207](迭代207-OpenCodeReview全仓复审与改进计划/README.md) | OpenCodeReview 全仓复审与改进计划 | **COMPLETED（24 / 24，本地验收）**；P0×4 / P1×16 / P2×3 / P3×1 已闭环，本地确定性门禁恢复绿灯，全量后端结果与失败集合归因见 [WP07](迭代207-OpenCodeReview全仓复审与改进计划/evidence/WP07/)；SQLite 多进程与受控取消恢复 E3 已执行；证据保留本地，见 [AUDIT](迭代207-OpenCodeReview全仓复审与改进计划/AUDIT.md) 与 [TODO](迭代207-OpenCodeReview全仓复审与改进计划/TODO.md) |
 | [迭代206](迭代206-OpenCodeReview全仓代码审阅与缺陷修复方案/README.md) | OpenCodeReview 全仓代码审阅与缺陷修复方案 | **COMPLETED（44 / 44）**；P0×8 / P1×24 / P2×7 / P3×5 已闭环，见 [AUDIT](迭代206-OpenCodeReview全仓代码审阅与缺陷修复方案/AUDIT.md) 与逐项 [TODO 清单](迭代206-OpenCodeReview全仓代码审阅与缺陷修复方案/TODO.md) |
 | [迭代205](迭代205-全仓代码审查与质量门禁收口/README.md) | 全仓代码审查与质量门禁收口 | **ACCEPTED_LOCAL（P0/P1/P2 代码范围）**；P0 数据写入回执与 SQLite 迁移已修复；门禁 fail-closed、MySQL 连接池、THS offload、APP_ENV、后端 e2e、复杂度棘轮已落地；全量套件 54 failed/0 error，残项为 pinned-SDK/既有 fixture，见 [ACCEPTANCE_RESULT](迭代205-全仓代码审查与质量门禁收口/ACCEPTANCE_RESULT.md) |
