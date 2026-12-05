@@ -43,6 +43,8 @@ from app.services.workspace.units import (
     AIStrategyResearchPaperRuntimeStopError,
     AIStrategyResearchUnitMutationError,
     MarketDataBindingUnitMutationError,
+    UnitRuntimeOpenDisabledError,
+    UnitRuntimeOpenFailedError,
 )
 from app.services.workspace_service import WorkspaceService
 
@@ -389,7 +391,18 @@ async def open_unit_runtime_dir(
     current_user: TokenPayload = Depends(get_current_user),
     service: WorkspaceService = Depends(get_workspace_service),
 ) -> dict[str, Any]:
-    result = await service.open_unit_runtime_dir(workspace_id, unit_id, current_user.sub)
+    try:
+        result = await service.open_unit_runtime_dir(workspace_id, unit_id, current_user.sub)
+    except UnitRuntimeOpenDisabledError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+    except UnitRuntimeOpenFailedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit runtime not found")
     return result

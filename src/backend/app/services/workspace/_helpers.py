@@ -12,6 +12,7 @@ etc. keep working unchanged.
 
 from __future__ import annotations
 
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -321,16 +322,53 @@ def resolve_runtime_file(runtime_dir: Path, relative_path: str) -> Path | None:
     return candidate
 
 
+class UnitRuntimeOpenDisabledError(RuntimeError):
+    """Raised when opening a local file manager is disabled by deployment mode."""
+
+
+class UnitRuntimeOpenFailedError(RuntimeError):
+    """Raised when spawning the host file manager fails or target dir is invalid."""
+
+
+def _is_file_manager_disabled() -> bool:
+    if os.environ.get("APP_ENV", "").strip().lower() == "production":
+        return True
+    try:
+        from app.config import get_settings, production_security_mode
+
+        return production_security_mode(get_settings())
+    except Exception:
+        return False
+
+
 def open_path_in_file_manager(path: Path) -> None:
-    """Open a path in the system file manager."""
+    """Open a validated directory in the local desktop file manager."""
+    if _is_file_manager_disabled():
+        raise UnitRuntimeOpenDisabledError(
+            "Opening local file manager is disabled in production"
+        )
+    resolved = path.expanduser().resolve()
+    if not resolved.is_dir():
+        raise UnitRuntimeOpenFailedError(f"Runtime directory not found: {resolved}")
     system = platform.system().lower()
     if system == "darwin":
-        command = ["open", str(path)]
+        command = ["open", str(resolved)]
     elif system == "windows":
-        command = ["explorer", str(path)]
+        command = ["explorer", str(resolved)]
     else:
-        command = ["xdg-open", str(path)]
-    subprocess.Popen(command)
+        command = ["xdg-open", str(resolved)]
+    try:
+        subprocess.Popen(
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError as exc:
+        raise UnitRuntimeOpenFailedError(
+            f"Failed to open runtime directory in file manager: {exc}"
+        ) from exc
 
 
 def unit_to_dict(unit: StrategyUnit, opt_info: dict[str, Any] | None = None) -> dict[str, Any]:

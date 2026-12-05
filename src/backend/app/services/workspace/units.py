@@ -33,6 +33,8 @@ from app.services.ai_research_provenance import (
 )
 from app.services.param_optimization_service import get_optimization_progress
 from app.services.workspace._helpers import (
+    UnitRuntimeOpenDisabledError,
+    UnitRuntimeOpenFailedError,
     compute_rename,
     sync_renamed_unit_runtime_if_materialized,
 )
