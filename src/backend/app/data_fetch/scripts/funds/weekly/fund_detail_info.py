@@ -1,7 +1,8 @@
-import os
-import pickle
+import json
 import random
 import re
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -9,13 +10,16 @@ import pandas as pd
 from app.data_fetch.configs.db_config import DB_CONFIG
 from app.data_fetch.providers.akshare_to_mysql import AkshareToMySql
 
-# from random import shuffle
-
 
 class FundDetailInfoXq(AkshareToMySql):
-    def __init__(self, db_config=DB_CONFIG, logger=None):
+    def __init__(self, db_config=DB_CONFIG, logger=None, lost_codes_path=None):
         super().__init__(db_config, logger)
         self.table_name = "FUND_DETAIL_INFO_XQ"
+        self.lost_codes_path = (
+            Path(lost_codes_path)
+            if lost_codes_path is not None
+            else Path(tempfile.gettempdir()) / "ai_for_investor" / "fund_detail_lost_codes.json"
+        )
         self.create_table_sql = r"""
                                 CREATE TABLE `FUND_DETAIL_INFO_XQ` (
                                       `R_ID` VARCHAR(64) NOT NULL COMMENT '主键ID',
@@ -58,30 +62,58 @@ class FundDetailInfoXq(AkshareToMySql):
 
                                 """
 
+    def _load_lost_codes(self) -> set[str]:
+        if not self.lost_codes_path.is_file():
+            return set()
+        try:
+            raw = json.loads(self.lost_codes_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            self.logger.warning(f"Failed to load lost fund codes cache: {exc}")
+            return set()
+        if not isinstance(raw, list):
+            return set()
+        return {str(item) for item in raw if item}
+
+    def _save_lost_codes(self, lost_codes: set[str]) -> None:
+        try:
+            self.lost_codes_path.parent.mkdir(parents=True, exist_ok=True)
+            self.lost_codes_path.write_text(
+                json.dumps(sorted(lost_codes), ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            self.logger.warning(f"Failed to persist lost fund codes cache: {exc}")
+
     def run(self, max_codes=None):
         """
         Fetches and stores detailed information for funds that are not yet in the detail table.
         """
-        # 如果当前表不存在，创建一个新的表
         if not self.table_exists(self.table_name):
             self.create_table(self.create_table_sql)
 
         self.logger.info("Starting fund detail information update.")
-        table_name = "FUND_DETAIL_INFO_XQ"
-        if not os.path.exists("lost_codes.pkl"):
-            lost_codes = []
-        else:
-            with open("lost_codes.pkl", "rb") as f:
-                lost_codes = pickle.load(f)
+        table_name = self.table_name
+        lost_codes = self._load_lost_codes()
         try:
             # 1. Get lists of funds
             all_codes = self.get_data_by_columns("FUND_BASIC_INFO_EM", ["FUND_CODE"])
-            self.logger.info(f"Found {len(all_codes)} existing funds in the database.")
+            if all_codes is None or all_codes.empty or "FUND_CODE" not in all_codes.columns:
+                self.logger.info("No base funds found in FUND_BASIC_INFO_EM. No update needed.")
+                return
+            self.logger.info(f"Found {len(all_codes)} base funds in the database.")
+
             exists_codes = self.get_data_by_columns(table_name, ["FUND_CODE"])
-            self.logger.info(f"Found {len(exists_codes)} existing funds in the database.")
-            codes_to_fetch = set(all_codes["FUND_CODE"].to_list()) - set(
-                exists_codes["FUND_CODE"].to_list()
+            existing_set = (
+                set(exists_codes["FUND_CODE"].dropna().astype(str).tolist())
+                if exists_codes is not None
+                and not exists_codes.empty
+                and "FUND_CODE" in exists_codes.columns
+                else set()
             )
+            self.logger.info(f"Found {len(existing_set)} existing fund details in the database.")
+
+            all_code_set = set(all_codes["FUND_CODE"].dropna().astype(str).tolist())
+            codes_to_fetch = all_code_set - existing_set
             if not codes_to_fetch:
                 self.logger.info(
                     "All funds already have their details in the database. No update needed."
@@ -105,10 +137,13 @@ class FundDetailInfoXq(AkshareToMySql):
                 try:
                     count += 1
                     self.logger.info(f"Fetching {count} details for fund: {symbol}")
-                    # df = ak.fund_individual_basic_info_xq(symbol=symbol)
                     df = self.fetch_ak_data("fund_individual_basic_info_xq", symbol)
-                    # time.sleep(1) # Be respectful
-                    if df.empty or "item" not in df.columns or "value" not in df.columns:
+                    if (
+                        df is None
+                        or df.empty
+                        or "item" not in df.columns
+                        or "value" not in df.columns
+                    ):
                         self.logger.warning(f"No or invalid data returned for {symbol}.")
                         continue
 
@@ -164,14 +199,12 @@ class FundDetailInfoXq(AkshareToMySql):
                         f"Failed to process details for fund {symbol}: {e}",
                         exc_info=True,
                     )
-                    lost_codes.append(symbol)
+                    lost_codes.add(str(symbol))
                     continue
-            with open("lost_codes.pkl", "wb") as f:
-                pickle.dump(lost_codes, f)
+
             # 4. Combine and save all new records
             if all_new_details:
                 final_df = pd.concat(all_new_details, ignore_index=True)
-                # final_df = final_df.fillna(None)
                 final_df = final_df.replace({pd.NA: None, np.nan: None})
                 self.save_data(final_df, table_name)
 
@@ -183,8 +216,7 @@ class FundDetailInfoXq(AkshareToMySql):
             )
         finally:
             self.disconnect_db()
-            with open("lost_codes.pkl", "wb") as f:
-                pickle.dump(lost_codes, f)
+            self._save_lost_codes(lost_codes)
 
 
 if __name__ == "__main__":
