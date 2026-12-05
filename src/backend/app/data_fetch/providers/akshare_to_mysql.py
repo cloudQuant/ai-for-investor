@@ -3,6 +3,7 @@ Akshare data provider for data fetch operations
 """
 
 import logging
+import math
 import os
 import queue
 import time
@@ -15,8 +16,7 @@ import akshare as ak
 import pandas as pd
 import requests
 
-from app.data_fetch.core.database import _DatabaseCursor
-from app.data_fetch.core.mysql_base import MysqlBase
+from app.data_fetch.core.mysql_base import MysqlBase, _validate_sql_identifier
 from app.data_fetch.utils.akshare_network_proxy import configure_akshare_network_proxy
 from app.data_fetch.utils.common_utils import retry_on_exception
 
@@ -148,6 +148,7 @@ class AkshareToMySql(MysqlBase):
         """save_data 的别名，供自动生成脚本调用。若表不存在则先用 create_table_sql 建表。"""
         import uuid as _uuid
 
+        safe_table = _validate_sql_identifier(table_name, "table name")
         create_sql = getattr(self, "create_table_sql", None)
         if create_sql:
             try:
@@ -162,15 +163,15 @@ class AkshareToMySql(MysqlBase):
             try:
                 self.connect_db()
                 cursor = self.require_cursor()
-                cursor.execute(f"SHOW COLUMNS FROM `{table_name}` LIKE 'R_ID'")
+                cursor.execute(f"SHOW COLUMNS FROM `{safe_table}` LIKE 'R_ID'")
                 if cursor.fetchone():
                     df = df.copy()
                     df.insert(0, "R_ID", [_uuid.uuid4().hex.upper() for _ in range(len(df))])
             except Exception as e:
-                self.logger.debug("Skip R_ID auto-insert for %s: %s", table_name, e)
+                self.logger.debug("Skip R_ID auto-insert for %s: %s", safe_table, e)
 
         return self.save_data(
-            df, table_name, on_duplicate_update=on_duplicate_update, unique_keys=unique_keys
+            df, safe_table, on_duplicate_update=on_duplicate_update, unique_keys=unique_keys
         )
 
     def get_uuid(self):
@@ -297,70 +298,34 @@ class AkshareToMySql(MysqlBase):
         finally:
             self.disconnect_db()
 
-    def get_current_futures_contract_list(self):
+    def get_current_futures_contract_list(self) -> list[str]:
         """获取所有当前交易的期货合约代码"""
         futures_symbol_mark_df = self.fetch_ak_data("futures_symbol_mark")
+        if (
+            futures_symbol_mark_df is None
+            or getattr(futures_symbol_mark_df, "empty", True)
+            or "symbol" not in futures_symbol_mark_df.columns
+        ):
+            return []
 
-        big_df = pd.DataFrame()
+        frames: list[pd.DataFrame] = []
         for item in futures_symbol_mark_df["symbol"]:
+            if (
+                item is None
+                or (isinstance(item, float) and math.isnan(item))
+                or not str(item).strip()
+            ):
+                continue
             time.sleep(0.2)
             futures_zh_realtime_df = self.fetch_ak_data("futures_zh_realtime", item)
-            big_df = pd.concat([big_df, futures_zh_realtime_df], ignore_index=True)
-        return big_df["symbol"].tolist()
+            if (
+                futures_zh_realtime_df is not None
+                and not getattr(futures_zh_realtime_df, "empty", True)
+                and "symbol" in futures_zh_realtime_df.columns
+            ):
+                frames.append(futures_zh_realtime_df)
 
-    def get_data_by_columns(
-        self, table_name: str, column_list: list[str], where_condition: str | None = None
-    ) -> pd.DataFrame:
-        """从指定表中获取指定列的数据"""
-        if not column_list:
-            self.logger.warning("列名列表不能为空")
-            return pd.DataFrame()
-
-        cursor: _DatabaseCursor | None = None
-        try:
-            self.connect_db()
-            cursor = self.require_connection().cursor()
-
-            selected_columns = ", ".join(column_list)
-            query = f"SELECT {selected_columns} FROM {table_name}"  # nosec B608
-
-            if where_condition:
-                query += f" WHERE {where_condition}"
-
-            self.logger.debug(f"执行查询: {query}")
-
-            cursor.execute(query)
-
-            description = cursor.description
-            if description is None:
-                return pd.DataFrame()
-            column_names = [str(desc[0]) for desc in description]
-            rows = cursor.fetchall()
-
-            if rows:
-                df = pd.DataFrame(rows, columns=column_names)
-                self.logger.info(f"成功从 {table_name} 获取 {len(df)} 行数据")
-            else:
-                df = pd.DataFrame(columns=column_names)
-                self.logger.warning(f"表 {table_name} 中没有找到匹配的数据")
-
-            return df
-
-        except Exception as e:
-            self.logger.error(f"查询表 {table_name} 失败: {e}")
-            return pd.DataFrame()
-
-        finally:
-            if cursor:
-                cursor.close()
-            self.disconnect_db()
-
-    def parse_numeric(self, value):
-        """Convert string to float, handling None and empty strings"""
-        try:
-            if pd.isna(value) or value == "":
-                return None
-            return float(str(value).replace(",", ""))
-        except Exception as _e:
-            self.logger.warning(f"Error parsing numeric value {value}: {_e}")
-            return None
+        if not frames:
+            return []
+        big_df = pd.concat(frames, ignore_index=True)
+        return [str(sym) for sym in big_df["symbol"].dropna().tolist() if str(sym).strip()]

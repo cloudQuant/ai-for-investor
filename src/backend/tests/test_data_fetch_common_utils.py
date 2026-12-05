@@ -314,7 +314,7 @@ def test_get_data_by_columns_handles_missing_description(monkeypatch):
     result = service.get_data_by_columns("prices", ["close"])
 
     assert result.empty
-    assert cursor.executed == "SELECT close FROM prices"
+    assert cursor.executed == "SELECT `close` FROM `prices`"
 
 
 def test_connect_db_establishes_connection_and_recovers_missing_cursor(monkeypatch):

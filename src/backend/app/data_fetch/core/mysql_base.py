@@ -705,13 +705,18 @@ class MysqlBase(Database):
             self.logger.warning("列名列表不能为空")
             return pd.DataFrame()
 
+        safe_table = _validate_sql_identifier(table_name, "table name")
+        safe_columns = [
+            f"`{_validate_sql_identifier(col, 'column name')}`" for col in column_list
+        ]
+
         cursor: _DatabaseCursor | None = None
         try:
             self.connect_db()
             cursor = self.require_connection().cursor()
 
-            columns = ", ".join(column_list)
-            query = f"SELECT {columns} FROM {table_name}"  # nosec B608
+            columns = ", ".join(safe_columns)
+            query = f"SELECT {columns} FROM `{safe_table}`"  # nosec B608
 
             if where_condition:
                 query += f" WHERE {where_condition}"
@@ -722,34 +727,45 @@ class MysqlBase(Database):
 
             description = cursor.description
             if not description:
-                self.logger.warning("查询表 %s 未返回列描述", table_name)
+                self.logger.warning("查询表 %s 未返回列描述", safe_table)
                 return pd.DataFrame()
             column_names = [description_row[0] for description_row in description]
             rows = cursor.fetchall()
 
             if rows:
                 df = pd.DataFrame(rows, columns=column_names)
-                self.logger.info(f"成功从 {table_name} 获取 {len(df)} 行数据")
+                self.logger.info(f"成功从 {safe_table} 获取 {len(df)} 行数据")
             else:
                 df = pd.DataFrame(columns=column_names)
-                self.logger.warning(f"表 {table_name} 中没有找到匹配的数据")
+                self.logger.warning(f"表 {safe_table} 中没有找到匹配的数据")
 
             return df
 
         except Exception as e:
-            self.logger.error(f"查询表 {table_name} 失败: {e}")
+            self.logger.error(f"查询表 {safe_table} 失败: {e}")
             return pd.DataFrame()
         finally:
             if cursor:
                 cursor.close()
             self.disconnect_db()
 
-    def parse_numeric(self, value):
-        """Convert string to float, handling None and empty strings"""
+    def parse_numeric(self, value: Any) -> float | None:
+        """Convert value to finite float, rejecting NaN, Inf, booleans, None and empty strings."""
+        if value is None or isinstance(value, bool):
+            return None
         try:
-            if pd.isna(value) or value == "":
+            if pd.isna(value):
                 return None
-            return float(str(value).replace(",", ""))
+        except (TypeError, ValueError):
+            pass
+        try:
+            text = str(value).replace(",", "").strip()
+            if not text:
+                return None
+            parsed = float(text)
+            if not math.isfinite(parsed):
+                return None
+            return parsed
         except Exception as _e:
             self.logger.warning(f"Error parsing numeric value {value}: {_e}")
             return None
@@ -788,24 +804,29 @@ class MysqlBase(Database):
         Returns:
             bool: True if successful
         """
+        safe_table = _validate_sql_identifier(table_name, "table name")
+        safe_columns = (
+            [_validate_sql_identifier(column, "column name") for column in columns]
+            if columns is not None
+            else None
+        )
         try:
             if df.empty:
                 self.logger.warning("DataFrame is empty, nothing to insert")
                 return False
 
             # Use save_data method if columns are not specified
-            if columns is None:
-                return self.save_data(df, table_name)
+            if safe_columns is None:
+                return self.save_data(df, safe_table)
 
             # Build INSERT statement
-            safe_table = str(table_name).replace("`", "``")
-            cols_str = ", ".join(f"`{str(column).replace('`', '``')}`" for column in columns)
-            placeholders = ", ".join(["%s"] * len(columns))
+            cols_str = ", ".join(f"`{column}`" for column in safe_columns)
+            placeholders = ", ".join(["%s"] * len(safe_columns))
             insert_sql = f"INSERT INTO `{safe_table}` ({cols_str}) VALUES ({placeholders})"  # nosec B608
 
             # mysql-connector may serialize NaN/NaT/NA as bare tokens such as `nan`.
             # Convert pandas missing values to SQL NULL before building row values.
-            data_df = df[columns].astype(object).where(pd.notnull(df[columns]), None)
+            data_df = df[safe_columns].astype(object).where(pd.notnull(df[safe_columns]), None)
             data = [
                 [self._coerce_mysql_value(value) for value in row]
                 for row in data_df.values.tolist()
@@ -816,11 +837,12 @@ class MysqlBase(Database):
             connection = self.require_connection()
             cursor.executemany(insert_sql, data)
             connection.commit()
-            self.logger.info(f"Inserted {len(data)} rows into {table_name}")
+            self.logger.info(f"Inserted {len(data)} rows into {safe_table}")
             return True
 
         except mysql.connector.Error as err:
-            self.require_connection().rollback()
+            if self.connection is not None:
+                self.connection.rollback()
             self.logger.error(f"Insert failed: {err}")
             return False
         finally:
