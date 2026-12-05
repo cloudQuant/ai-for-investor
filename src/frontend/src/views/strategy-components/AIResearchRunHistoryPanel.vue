@@ -50,34 +50,34 @@
           <span class="ai-research-history-meta">
             <span>{{ record.symbol }}</span>
             <span>{{ t('strategy.aiResearchBestSharpe') }} {{ formatMetric(record.best_sharpe) }}</span>
-            <span>质量分 {{ formatMetric(record.best_quality_score) }}</span>
+            <span>{{ t('strategy.aiResearchUiQualityScore') }} {{ formatMetric(record.best_quality_score) }}</span>
             <span v-if="pipelineStage(record)">
-              阶段 {{ pipelineStageLabel(record) }}
+              {{ t('strategy.aiResearchUiStagePrefix') }} {{ pipelineStageLabel(record) }}
             </span>
             <span v-if="record.paper_workspace_name">
-              模拟 {{ record.paper_workspace_name }}
+              {{ t('strategy.aiResearchUiPaperPrefix') }} {{ record.paper_workspace_name }}
             </span>
             <span
               v-if="continuationSummaryForRecord(record)"
               data-test="ai-research-history-continuation"
             >
-              继续来源 {{ continuationSummaryForRecord(record) }}
+              {{ t('strategy.aiResearchUiContinuationSource') }} {{ continuationSummaryForRecord(record) }}
             </span>
             <span v-if="record.pipeline?.paper_trading_error">
-              模拟错误 {{ record.pipeline.paper_trading_error }}
+              {{ t('strategy.aiResearchUiPaperErrorPrefix') }} {{ record.pipeline.paper_trading_error }}
             </span>
             <span v-if="recordOutOfSampleSummary(record)">
               {{ recordOutOfSampleSummary(record) }}
             </span>
             <span>{{ t('strategy.aiResearchIterations') }} {{ record.iteration_count }}</span>
             <span v-if="record.paper_review_status">
-              复核 {{ paperReviewStatusLabel(record.paper_review_status) }}
+              {{ t('strategy.aiResearchUiReviewPrefix') }} {{ paperReviewStatusLabel(record.paper_review_status) }}
             </span>
             <span v-if="record.paper_reviewed_at">
-              复核时间 {{ formatDateTime(record.paper_reviewed_at) }}
+              {{ t('strategy.aiResearchUiReviewedAt') }} {{ formatDateTime(record.paper_reviewed_at) }}
             </span>
             <span v-if="record.live_readiness_expires_at">
-              候选有效期 {{ formatDateTime(record.live_readiness_expires_at) }}
+              {{ t('strategy.aiResearchUiCandidateExpiresAt') }} {{ formatDateTime(record.live_readiness_expires_at) }}
             </span>
             <span>{{ formatDateTime(record.completed_at) }}</span>
           </span>
@@ -113,7 +113,7 @@
           >
             <MagicStick />
           </el-icon>
-          复核模拟
+          {{ t('strategy.aiResearchUiReviewPaper') }}
         </el-button>
         <el-button
           v-if="canBuildLiveHandoffFromRecord(record)"
@@ -130,7 +130,7 @@
           >
             <Link />
           </el-icon>
-          实盘交接包
+          {{ t('strategy.aiResearchUiLiveHandoffPkg') }}
         </el-button>
         <el-button
           v-if="bestStrategyIdForRecord(record)"
@@ -146,7 +146,7 @@
           >
             <Link />
           </el-icon>
-          查看脚本
+          {{ t('strategy.aiResearchUiViewScript') }}
         </el-button>
         <el-button
           v-if="canContinueResearchFromRunRecord(record)"
@@ -163,7 +163,7 @@
           >
             <MagicStick />
           </el-icon>
-          继续投研
+          {{ t('strategy.aiResearchUiContinueResearch') }}
         </el-button>
         <el-button
           v-if="canContinueResearchFromPaperReview(record)"
@@ -180,14 +180,14 @@
           >
             <MagicStick />
           </el-icon>
-          继续改进
+          {{ t('strategy.aiResearchUiContinueImprove') }}
         </el-button>
         <div
           v-if="hasResearchRuntimeEnvironment(record)"
           class="ai-research-paper-env"
           data-test="ai-research-history-runtime-env"
         >
-          <strong>回测环境</strong>
+          <strong>{{ t('strategy.aiResearchUiBacktestEnv') }}</strong>
           <span
             v-for="item in researchRuntimeItems(record)"
             :key="item.key"
@@ -200,7 +200,7 @@
           class="ai-research-paper-env"
           data-test="ai-research-history-paper-env"
         >
-          <strong>模拟环境</strong>
+          <strong>{{ t('strategy.aiResearchUiPaperEnv') }}</strong>
           <span
             v-for="item in paperEnvironmentItems(record.paper_handoff)"
             :key="item.key"
@@ -234,7 +234,7 @@
               {{ paperReviewRuleGapText(rule) }}
             </span>
             <span v-if="paperReviewForRecord(record)?.live_readiness_expires_at">
-              候选有效期 {{ formatDateTime(paperReviewForRecord(record)?.live_readiness_expires_at) }}
+              {{ t('strategy.aiResearchUiCandidateExpiresAt') }} {{ formatDateTime(paperReviewForRecord(record)?.live_readiness_expires_at) }}
             </span>
           </div>
           <div
@@ -242,7 +242,7 @@
             class="ai-research-live-readiness"
             data-test="ai-research-live-readiness"
           >
-            <strong>实盘交接清单</strong>
+            <strong>{{ t('strategy.aiResearchUiLiveReadinessChecklist') }}</strong>
             <span
               v-for="item in liveReadinessChecklistForReview(paperReviewForRecord(record))"
               :key="item.key"
@@ -255,13 +255,13 @@
             class="ai-research-live-readiness"
             data-test="ai-research-paper-review-lock"
           >
-            <strong>模拟单元保护</strong>
+            <strong>{{ t('strategy.aiResearchUiPaperUnitProtection') }}</strong>
             <span>{{ paperReviewLockSummary(paperReviewLockForRecord(record)) }}</span>
             <span v-if="paperReviewLockForRecord(record)?.reviewed_at">
-              复核时间 {{ formatDateTime(paperReviewLockForRecord(record)?.reviewed_at) }}
+              {{ t('strategy.aiResearchUiReviewedAt') }} {{ formatDateTime(paperReviewLockForRecord(record)?.reviewed_at) }}
             </span>
             <span v-if="paperReviewLockStopResultText(paperReviewLockForRecord(record))">
-              停止结果 {{ paperReviewLockStopResultText(paperReviewLockForRecord(record)) }}
+              {{ t('strategy.aiResearchUiStopResult') }} {{ paperReviewLockStopResultText(paperReviewLockForRecord(record)) }}
             </span>
           </div>
           <div
@@ -290,17 +290,17 @@
               {{ liveHandoffStatusLabel(liveHandoffForRecord(record)?.status) }}
             </el-tag>
             <span>
-              {{ liveHandoffForRecord(record)?.approval_required ? '需要人工审批' : '无需额外审批' }}
+              {{ liveHandoffForRecord(record)?.approval_required ? t('strategy.aiResearchUiApprovalRequired') : t('strategy.aiResearchUiNoExtraApproval') }}
             </span>
           </div>
           <div class="ai-research-paper-review-rules">
-            <span>标的 {{ liveHandoffForRecord(record)?.symbol }}</span>
+            <span>{{ t('strategy.aiResearchUiSymbolLabel') }} {{ liveHandoffForRecord(record)?.symbol }}</span>
             <span>Sharpe {{ formatMetric(liveHandoffForRecord(record)?.best_sharpe) }}</span>
             <span v-if="liveHandoffForRecord(record)?.expires_at">
-              候选有效期 {{ formatDateTime(liveHandoffForRecord(record)?.expires_at) }}
+              {{ t('strategy.aiResearchUiCandidateExpiresAt') }} {{ formatDateTime(liveHandoffForRecord(record)?.expires_at) }}
             </span>
             <span v-if="Object.keys(liveHandoffForRecord(record)?.asset_specs || {}).length">
-              资产规格已随交接包固化
+              {{ t('strategy.aiResearchUiAssetSpecsPinned') }}
             </span>
           </div>
           <div
@@ -308,7 +308,7 @@
             class="ai-research-live-readiness"
             data-test="ai-research-history-live-handoff-approvals"
           >
-            <strong>审批项</strong>
+            <strong>{{ t('strategy.aiResearchUiApprovalItems') }}</strong>
             <span
               v-for="item in liveHandoffForRecord(record)?.approvals_required ?? []"
               :key="item.key"
@@ -333,7 +333,7 @@
             class="ai-research-live-readiness"
             data-test="ai-research-history-live-handoff-approval"
           >
-            <strong>审批结果</strong>
+            <strong>{{ t('strategy.aiResearchUiApprovalResult') }}</strong>
             <span>
               {{ liveHandoffApprovalLabel(liveHandoffForRecord(record)) }}
               {{ liveHandoffForRecord(record)?.approval?.decided_by }}
@@ -356,7 +356,7 @@
               data-test="ai-research-history-live-handoff-approve"
               @click="approveLiveHandoffFromResearchRecord(record, 'approved')"
             >
-              批准交接
+              {{ t('strategy.aiResearchUiApproveHandoff') }}
             </el-button>
             <el-button
               size="small"
@@ -366,7 +366,7 @@
               data-test="ai-research-history-live-handoff-reject"
               @click="approveLiveHandoffFromResearchRecord(record, 'rejected')"
             >
-              驳回
+              {{ t('strategy.aiResearchUiReject') }}
             </el-button>
           </div>
           <div
@@ -374,7 +374,7 @@
             class="ai-research-live-readiness"
             data-test="ai-research-history-live-prepare-status"
           >
-            <strong>实盘单元</strong>
+            <strong>{{ t('strategy.aiResearchUiLiveUnit') }}</strong>
             <span>{{ liveTradingPrepareSummary(record) }}</span>
             <el-button
               size="small"
@@ -383,7 +383,7 @@
               data-test="ai-research-history-open-live"
               @click="openLiveWorkspaceFromRecord(record)"
             >
-              打开实盘工作区
+              {{ t('strategy.aiResearchUiOpenLiveWorkspace') }}
             </el-button>
             <el-button
               v-if="canActivateLiveTradingFromRecord(record)"
@@ -394,7 +394,7 @@
               data-test="ai-research-history-live-activate"
               @click="activateLiveTradingFromResearchRecord(record)"
             >
-              受控启动实盘
+              {{ t('strategy.aiResearchUiActivateLiveControlled') }}
             </el-button>
             <el-button
               v-if="canDeactivateLiveTradingFromRecord(record)"
@@ -405,7 +405,7 @@
               data-test="ai-research-history-live-deactivate"
               @click="deactivateLiveTradingFromResearchRecord(record)"
             >
-              停止并撤销
+              {{ t('strategy.aiResearchUiStopAndRevoke') }}
             </el-button>
           </div>
           <div
@@ -421,7 +421,7 @@
               data-test="ai-research-history-live-prepare"
               @click="prepareLiveTradingFromResearchRecord(record)"
             >
-              准备实盘单元
+              {{ t('strategy.aiResearchUiPrepareLiveUnit') }}
             </el-button>
           </div>
         </div>

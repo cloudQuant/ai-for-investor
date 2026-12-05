@@ -13,17 +13,17 @@
           {{ liveHandoffStatusLabel(aiResearchCurrentLiveHandoff.status) }}
         </el-tag>
         <span>
-          {{ aiResearchCurrentLiveHandoff.approval_required ? '需要人工审批' : '无需额外审批' }}
+          {{ aiResearchCurrentLiveHandoff.approval_required ? t('strategy.aiResearchUiApprovalRequired') : t('strategy.aiResearchUiNoExtraApproval') }}
         </span>
       </div>
       <div class="ai-research-paper-review-rules">
-        <span>标的 {{ aiResearchCurrentLiveHandoff.symbol }}</span>
+        <span>{{ t('strategy.aiResearchUiSymbolLabel') }} {{ aiResearchCurrentLiveHandoff.symbol }}</span>
         <span>Sharpe {{ formatMetric(aiResearchCurrentLiveHandoff.best_sharpe) }}</span>
         <span v-if="aiResearchCurrentLiveHandoff.expires_at">
-          候选有效期 {{ formatDateTime(aiResearchCurrentLiveHandoff.expires_at) }}
+          {{ t('strategy.aiResearchUiCandidateExpiresAt') }} {{ formatDateTime(aiResearchCurrentLiveHandoff.expires_at) }}
         </span>
         <span v-if="Object.keys(aiResearchCurrentLiveHandoff.asset_specs || {}).length">
-          资产规格已随交接包固化
+          {{ t('strategy.aiResearchUiAssetSpecsPinned') }}
         </span>
       </div>
       <div
@@ -31,7 +31,7 @@
         class="ai-research-live-readiness"
         data-test="ai-research-current-live-handoff-approvals"
       >
-        <strong>审批项</strong>
+        <strong>{{ t('strategy.aiResearchUiApprovalItems') }}</strong>
         <span
           v-for="item in aiResearchCurrentLiveHandoff.approvals_required"
           :key="item.key"
@@ -56,7 +56,7 @@
         class="ai-research-live-readiness"
         data-test="ai-research-current-live-handoff-approval"
       >
-        <strong>审批结果</strong>
+        <strong>{{ t('strategy.aiResearchUiApprovalResult') }}</strong>
         <span>
           {{ liveHandoffApprovalLabel(aiResearchCurrentLiveHandoff) }}
           {{ aiResearchCurrentLiveHandoff.approval.decided_by }}
@@ -79,7 +79,7 @@
           data-test="ai-research-current-live-handoff-approve"
           @click="approveCurrentLiveHandoff('approved')"
         >
-          批准交接
+          {{ t('strategy.aiResearchUiApproveHandoff') }}
         </el-button>
         <el-button
           size="small"
@@ -89,7 +89,7 @@
           data-test="ai-research-current-live-handoff-reject"
           @click="approveCurrentLiveHandoff('rejected')"
         >
-          驳回
+          {{ t('strategy.aiResearchUiReject') }}
         </el-button>
       </div>
       <div
@@ -97,7 +97,7 @@
         class="ai-research-live-readiness"
         data-test="ai-research-current-live-prepare-status"
       >
-        <strong>实盘单元</strong>
+        <strong>{{ t('strategy.aiResearchUiLiveUnit') }}</strong>
         <span>{{ liveTradingPrepareSummary(aiResearchResult.run_record) }}</span>
         <el-button
           size="small"
@@ -106,7 +106,7 @@
           data-test="ai-research-current-open-live"
           @click="openLiveWorkspaceFromCurrentResult"
         >
-          打开实盘工作区
+          {{ t('strategy.aiResearchUiOpenLiveWorkspace') }}
         </el-button>
         <el-button
           v-if="aiResearchResult.run_record && canActivateLiveTradingFromRecord(aiResearchResult.run_record)"
@@ -117,7 +117,7 @@
           data-test="ai-research-current-live-activate"
           @click="activateLiveTradingFromCurrentResult"
         >
-          受控启动实盘
+          {{ t('strategy.aiResearchUiActivateLiveControlled') }}
         </el-button>
         <el-button
           v-if="aiResearchResult.run_record && canDeactivateLiveTradingFromRecord(aiResearchResult.run_record)"
@@ -128,7 +128,7 @@
           data-test="ai-research-current-live-deactivate"
           @click="deactivateLiveTradingFromCurrentResult"
         >
-          停止并撤销
+          {{ t('strategy.aiResearchUiStopAndRevoke') }}
         </el-button>
       </div>
       <div
@@ -144,7 +144,7 @@
           data-test="ai-research-current-live-prepare"
           @click="prepareLiveTradingFromCurrentResult"
         >
-          准备实盘单元
+          {{ t('strategy.aiResearchUiPrepareLiveUnit') }}
         </el-button>
       </div>
     </div>
@@ -154,7 +154,7 @@
       class="ai-research-paper-env"
       data-test="ai-research-current-runtime-env"
     >
-      <strong>回测环境</strong>
+      <strong>{{ t('strategy.aiResearchUiBacktestEnv') }}</strong>
       <span
         v-for="item in aiResearchCurrentRuntimeEnvironment"
         :key="item.key"
@@ -168,7 +168,7 @@
       class="ai-research-paper-env"
       data-test="ai-research-current-paper-env"
     >
-      <strong>模拟环境</strong>
+      <strong>{{ t('strategy.aiResearchUiPaperEnv') }}</strong>
       <span
         v-for="item in aiResearchCurrentPaperEnvironment"
         :key="item.key"
@@ -203,7 +203,7 @@
           {{ paperReviewRuleGapText(rule) }}
         </span>
         <span v-if="aiResearchCurrentPaperReview.live_readiness_expires_at">
-          候选有效期 {{ formatDateTime(aiResearchCurrentPaperReview.live_readiness_expires_at) }}
+          {{ t('strategy.aiResearchUiCandidateExpiresAt') }} {{ formatDateTime(aiResearchCurrentPaperReview.live_readiness_expires_at) }}
         </span>
       </div>
       <div
@@ -211,7 +211,7 @@
         class="ai-research-live-readiness"
         data-test="ai-research-current-live-readiness"
       >
-        <strong>实盘交接清单</strong>
+        <strong>{{ t('strategy.aiResearchUiLiveReadinessChecklist') }}</strong>
         <span
           v-for="item in liveReadinessChecklistForReview(aiResearchCurrentPaperReview)"
           :key="item.key"
@@ -224,13 +224,13 @@
         class="ai-research-live-readiness"
         data-test="ai-research-current-paper-review-lock"
       >
-        <strong>模拟单元保护</strong>
+        <strong>{{ t('strategy.aiResearchUiPaperUnitProtection') }}</strong>
         <span>{{ paperReviewLockSummary(aiResearchCurrentPaperReviewLock) }}</span>
         <span v-if="aiResearchCurrentPaperReviewLock.reviewed_at">
-          复核时间 {{ formatDateTime(aiResearchCurrentPaperReviewLock.reviewed_at) }}
+          {{ t('strategy.aiResearchUiReviewedAt') }} {{ formatDateTime(aiResearchCurrentPaperReviewLock.reviewed_at) }}
         </span>
         <span v-if="paperReviewLockStopResultText(aiResearchCurrentPaperReviewLock)">
-          停止结果 {{ paperReviewLockStopResultText(aiResearchCurrentPaperReviewLock) }}
+          {{ t('strategy.aiResearchUiStopResult') }} {{ paperReviewLockStopResultText(aiResearchCurrentPaperReviewLock) }}
         </span>
       </div>
       <div
@@ -261,7 +261,7 @@
         >
           <MagicStick />
         </el-icon>
-        继续改进
+        {{ t('strategy.aiResearchUiContinueImprove') }}
       </el-button>
     </div>
   </template>
@@ -272,6 +272,7 @@ import { MagicStick } from '@element-plus/icons-vue'
 import { useStrategyPageContext } from '../strategy/strategyPageContext'
 
 const {
+  t,
   aiResearchRunning,
   aiResearchResult,
   aiResearchLiveHandoffApprovingRunId,

@@ -95,14 +95,14 @@
     >
       <div class="ai-research-mandate-head">
         <div>
-          <span class="ai-research-kicker">投资需求</span>
-          <strong>{{ aiResearchMandate?.objective || '待确认' }}</strong>
+          <span class="ai-research-kicker">{{ t('strategy.aiResearchUiMandateKicker') }}</span>
+          <strong>{{ aiResearchMandate?.objective || t('strategy.aiResearchUiPendingConfirm') }}</strong>
         </div>
         <el-tag
           size="small"
           :type="aiResearchMandateConfirmed ? 'success' : 'warning'"
         >
-          {{ aiResearchMandateConfirmed ? '已确认' : '待确认' }}
+          {{ aiResearchMandateConfirmed ? t('strategy.aiResearchUiConfirmed') : t('strategy.aiResearchUiPendingConfirm') }}
         </el-tag>
       </div>
       <div class="ai-research-mandate-actions">
@@ -113,7 +113,7 @@
           data-test="ai-research-parse-mandate"
           @click="parseAIResearchMandate()"
         >
-          解析需求
+          {{ t('strategy.aiResearchUiParseMandate') }}
         </el-button>
         <el-button
           size="small"
@@ -122,7 +122,7 @@
           data-test="ai-research-confirm-mandate"
           @click="confirmAIResearchMandate"
         >
-          确认需求
+          {{ t('strategy.aiResearchUiConfirmMandate') }}
         </el-button>
       </div>
       <div
@@ -182,7 +182,7 @@
         :loading="aiResearchCancelling"
         @click="cancelAIResearchTask"
       >
-        取消任务
+        {{ t('strategy.aiResearchUiCancelTask') }}
       </el-button>
       <el-button
         v-if="canContinueAIResearchTask"
@@ -192,7 +192,7 @@
         :loading="aiResearchRunning"
         @click="continueAIResearchFromTaskSnapshot"
       >
-        从任务继续
+        {{ t('strategy.aiResearchUiContinueFromTask') }}
       </el-button>
       <el-button
         v-if="canRetryAIResearchTask"
@@ -202,14 +202,14 @@
         :loading="aiResearchRunning"
         @click="retryAIResearchFromTaskSnapshot"
       >
-        重新启动任务
+        {{ t('strategy.aiResearchUiRestartTask') }}
       </el-button>
       <el-tag
         v-if="aiResearchTaskId"
         size="small"
         type="info"
       >
-        任务 {{ aiResearchTaskStageLabel }}
+        {{ t('strategy.aiResearchTask') }} {{ aiResearchTaskStageLabel }}
         {{ formatTaskProgress(aiResearchTaskProgress) }}
         <template v-if="aiResearchTaskIteration">
           {{ t('strategy.aiResearchTaskIterationLabel', { iteration: aiResearchTaskIteration }) }}
@@ -227,37 +227,37 @@
       class="ai-research-task-progress"
       data-test="ai-research-task-progress"
     >
-      <strong>任务进度</strong>
+      <strong>{{ t('strategy.aiResearchUiTaskProgress') }}</strong>
       <span
         v-if="aiResearchTaskContinuationSummary"
         data-test="ai-research-task-continuation"
       >
-        继续来源 {{ aiResearchTaskContinuationSummary }}
+        {{ t('strategy.aiResearchUiContinuationSource') }} {{ aiResearchTaskContinuationSummary }}
       </span>
-      <span>阶段 {{ aiResearchTaskStageLabel }}</span>
+      <span>{{ t('strategy.aiResearchUiStagePrefix') }} {{ aiResearchTaskStageLabel }}</span>
       <span>{{ formatTaskProgress(aiResearchTaskProgress) }}</span>
-      <span v-if="aiResearchTaskIteration">第 {{ aiResearchTaskIteration }} 轮</span>
-      <span v-if="aiResearchBacktestTaskId">回测 {{ aiResearchBacktestTaskId }}</span>
+      <span v-if="aiResearchTaskIteration">{{ t('strategy.aiResearchTaskIterationLabel', { iteration: aiResearchTaskIteration }) }}</span>
+      <span v-if="aiResearchBacktestTaskId">{{ t('strategy.aiResearchBacktestTaskLabel', { taskId: aiResearchBacktestTaskId }) }}</span>
       <span v-else-if="aiResearchCancelledBacktestTaskId">
-        已取消回测 {{ aiResearchCancelledBacktestTaskId }}
+        {{ t('strategy.aiResearchCancelledBacktestTaskLabel', { taskId: aiResearchCancelledBacktestTaskId }) }}
       </span>
       <span v-if="aiResearchTaskPaperStatusText">{{ aiResearchTaskPaperStatusText }}</span>
-      <span v-if="aiResearchTaskPaperUnitId">模拟单元 {{ aiResearchTaskPaperUnitId }}</span>
+      <span v-if="aiResearchTaskPaperUnitId">{{ t('strategy.aiResearchUiPaperUnitPrefix') }} {{ aiResearchTaskPaperUnitId }}</span>
       <span v-if="aiResearchTaskLiveStatusText">{{ aiResearchTaskLiveStatusText }}</span>
-      <span v-if="aiResearchTaskLiveUnitId">实盘单元 {{ aiResearchTaskLiveUnitId }}</span>
+      <span v-if="aiResearchTaskLiveUnitId">{{ t('strategy.aiResearchUiLiveUnit') }} {{ aiResearchTaskLiveUnitId }}</span>
       <span v-if="aiResearchTaskMessage">{{ aiResearchTaskMessage }}</span>
       <span v-if="aiResearchTaskLatestIteration">
-        最近{{ taskLatestIterationLabel(aiResearchTaskLatestIteration) }}
+        {{ t('strategy.aiResearchUiLatestPrefix') }}{{ taskLatestIterationLabel(aiResearchTaskLatestIteration) }}
         Sharpe {{ formatMetric(taskLatestIterationMetric(aiResearchTaskLatestIteration, 'sharpe_ratio', 'sharpe')) }}
-        交易 {{ formatMetric(taskLatestIterationMetric(aiResearchTaskLatestIteration, 'total_trades', 'trades')) }}
+        {{ t('strategy.aiResearchTrades') }} {{ formatMetric(taskLatestIterationMetric(aiResearchTaskLatestIteration, 'total_trades', 'trades')) }}
       </span>
       <span
         v-if="aiResearchTaskBestIterationDisplay"
         data-test="ai-research-task-best-iteration"
       >
-        当前最佳{{ taskLatestIterationLabel(aiResearchTaskBestIterationDisplay) }}
+        {{ t('strategy.aiResearchUiCurrentBestPrefix') }}{{ taskLatestIterationLabel(aiResearchTaskBestIterationDisplay) }}
         Sharpe {{ formatMetric(taskLatestIterationMetric(aiResearchTaskBestIterationDisplay, 'sharpe_ratio', 'sharpe')) }}
-        交易 {{ formatMetric(taskLatestIterationMetric(aiResearchTaskBestIterationDisplay, 'total_trades', 'trades')) }}
+        {{ t('strategy.aiResearchTrades') }} {{ formatMetric(taskLatestIterationMetric(aiResearchTaskBestIterationDisplay, 'total_trades', 'trades')) }}
       </span>
       <span
         v-if="taskLatestIterationProgress(aiResearchTaskLatestIteration)"
@@ -282,7 +282,7 @@
         class="ai-research-task-diagnostics"
         data-test="ai-research-task-latest-diagnostics"
       >
-        <strong>最近诊断</strong>
+        <strong>{{ t('strategy.aiResearchUiLatestDiagnostics') }}</strong>
         <span v-if="aiResearchTaskLatestDiagnostics.summary">
           {{ aiResearchTaskLatestDiagnostics.summary }}
         </span>
@@ -294,7 +294,7 @@
           :key="`task-gap-${gap.key || gap.label}`"
           class="ai-research-warning-text"
         >
-          差距 {{ gateGapText(gap) }}
+          {{ t('strategy.aiResearchUiGapPrefix') }} {{ gateGapText(gap) }}
         </span>
         <span
           v-for="failure in aiResearchTaskLatestDiagnostics.failures"
@@ -307,13 +307,13 @@
           v-for="plan in aiResearchTaskLatestDiagnostics.improvementPlan"
           :key="`task-plan-${plan}`"
         >
-          改稿 {{ plan }}
+          {{ t('strategy.aiResearchUiRevisionPrefix') }} {{ plan }}
         </span>
         <span
           v-for="action in aiResearchTaskLatestDiagnostics.nextActions"
           :key="`task-action-${action}`"
         >
-          下一步 {{ action }}
+          {{ t('strategy.aiResearchUiNextStepPrefix') }} {{ action }}
         </span>
       </span>
       <span
@@ -337,7 +337,7 @@
         class="ai-research-task-promotion-audit"
         data-test="ai-research-task-promotion-audit"
       >
-        <strong>晋级审计</strong>
+        <strong>{{ t('strategy.aiResearchUiPromotionAudit') }}</strong>
         <span
           v-for="item in aiResearchTaskPromotionAudit"
           :key="item.key"
@@ -354,7 +354,7 @@
       class="ai-research-task-error"
       data-test="ai-research-task-error"
     >
-      <strong>任务异常</strong>
+      <strong>{{ t('strategy.aiResearchUiTaskError') }}</strong>
       <span>{{ aiResearchTaskError }}</span>
     </div>
   </section>

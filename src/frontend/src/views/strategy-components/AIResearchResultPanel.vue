@@ -10,7 +10,7 @@
       class="ai-research-result-context"
       data-test="ai-research-result-context"
     >
-      <strong>当前方案 {{ aiResearchOutputConfigProfile.name }}</strong>
+      <strong>{{ t('strategy.aiResearchUiCurrentPlan') }} {{ aiResearchOutputConfigProfile.name }}</strong>
       <span>{{ aiResearchOutputProfileSummary }}</span>
     </div>
     <div
@@ -35,7 +35,7 @@
           <strong>{{ formatMetric(aiBestSharpe) }}</strong>
         </div>
         <div>
-          <span>质量分</span>
+          <span>{{ t('strategy.aiResearchUiQualityScore') }}</span>
           <strong>{{ formatMetric(aiResearchResult.best_quality_score) }}</strong>
         </div>
         <div>
@@ -56,7 +56,7 @@
           v-if="aiResearchCurrentContinuationSummary"
           data-test="ai-research-current-continuation"
         >
-          <span>继续来源</span>
+          <span>{{ t('strategy.aiResearchUiContinuationSource') }}</span>
           <strong>{{ aiResearchCurrentContinuationSummary }}</strong>
         </div>
       </div>
@@ -75,7 +75,7 @@
           >
             <Link />
           </el-icon>
-          查看最佳脚本
+          {{ t('strategy.aiResearchUiViewBestScript') }}
         </el-button>
         <el-button
           size="small"
@@ -105,8 +105,8 @@
           </el-icon>
           {{
             aiResearchCurrentPaperTargetMissing
-              ? '重启模拟'
-              : aiResearchCurrentPaperFailed ? '重试模拟' : '启动模拟'
+              ? t('strategy.aiResearchUiRestartPaper')
+              : aiResearchCurrentPaperFailed ? t('strategy.aiResearchUiRetryPaper') : t('strategy.aiResearchUiStartPaper')
           }}
         </el-button>
         <el-button
@@ -139,7 +139,7 @@
           >
             <MagicStick />
           </el-icon>
-          复核模拟
+          {{ t('strategy.aiResearchUiReviewPaper') }}
         </el-button>
         <el-button
           v-if="canBuildLiveHandoffFromCurrentResult"
@@ -156,7 +156,7 @@
           >
             <Link />
           </el-icon>
-          实盘交接包
+          {{ t('strategy.aiResearchUiLiveHandoffPkg') }}
         </el-button>
         <el-button
           v-if="canContinueResearchFromCurrentRunRecord"
@@ -173,7 +173,7 @@
           >
             <MagicStick />
           </el-icon>
-          继续投研
+          {{ t('strategy.aiResearchUiContinueResearch') }}
         </el-button>
         <el-button
           v-if="canContinueResearchFromCurrentPaperIssue && !aiResearchCurrentPaperReview"
@@ -190,7 +190,7 @@
           >
             <MagicStick />
           </el-icon>
-          继续改进
+          {{ t('strategy.aiResearchUiContinueImprove') }}
         </el-button>
       </div>
 
@@ -201,7 +201,7 @@
         class="ai-research-pipeline"
         data-test="ai-research-pipeline"
       >
-        <strong>AI投研流水线</strong>
+        <strong>{{ t('strategy.aiResearchUiPipelineTitle') }}</strong>
         <div class="ai-research-pipeline-steps">
           <span
             v-for="step in aiResearchPipelineSteps"
@@ -233,7 +233,7 @@
         data-test="ai-research-timeline"
       >
         <div class="ai-research-section-head">
-          <strong>投研时间线</strong>
+          <strong>{{ t('strategy.aiResearchUiTimelineTitle') }}</strong>
           <el-tag
             size="small"
             type="info"
@@ -263,7 +263,7 @@
                 >
                   {{ pipelineStepStatusLabel(event.status) || event.status }}
                 </el-tag>
-                <span v-if="event.iteration">第 {{ event.iteration }} 轮</span>
+                <span v-if="event.iteration">{{ t('strategy.aiResearchTaskIterationLabel', { iteration: event.iteration }) }}</span>
               </div>
               <p v-if="event.summary">
                 {{ event.summary }}
@@ -281,7 +281,7 @@
           v-else
           class="ai-research-history-empty"
         >
-          暂无时间线记录
+          {{ t('strategy.aiResearchUiTimelineEmpty') }}
         </div>
       </div>
 
@@ -290,7 +290,7 @@
         data-test="ai-research-versions"
       >
         <div class="ai-research-section-head">
-          <strong>策略版本</strong>
+          <strong>{{ t('strategy.aiResearchUiStrategyVersions') }}</strong>
           <div class="ai-research-version-compare-tools">
             <el-select
               v-model="aiResearchSelectedVersionIds"
@@ -299,12 +299,12 @@
               collapse-tags-tooltip
               :multiple-limit="2"
               size="small"
-              placeholder="选择两个版本"
+              :placeholder="t('strategy.aiResearchUiSelectTwoVersions')"
             >
               <el-option
                 v-for="version in aiResearchVersions"
                 :key="version.id"
-                :label="`${version.version_name} · ${version.strategy_name || '策略'}`"
+                :label="`${version.version_name} · ${version.strategy_name || t('strategy.aiResearchStrategy')}`"
                 :value="version.id"
               />
             </el-select>
@@ -316,7 +316,7 @@
               data-test="ai-research-compare-versions"
               @click="compareSelectedAIResearchVersions"
             >
-              对比版本
+              {{ t('strategy.aiResearchUiCompareVersions') }}
             </el-button>
           </div>
         </div>
@@ -325,15 +325,15 @@
           :data="aiResearchVersions"
           size="small"
           class="ai-research-version-table"
-          :empty-text="'暂无版本记录'"
+          :empty-text="t('strategy.aiResearchUiVersionsEmpty')"
         >
           <el-table-column
             prop="version_name"
-            label="版本"
+            :label="t('strategy.version')"
             width="90"
           />
           <el-table-column
-            label="修改原因"
+            :label="t('strategy.aiResearchUiColReason')"
             min-width="240"
           >
             <template #default="{ row }">
@@ -341,7 +341,7 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="质量"
+            :label="t('strategy.aiResearchUiColQuality')"
             width="100"
           >
             <template #default="{ row }">
@@ -355,7 +355,7 @@
           </el-table-column>
           <!-- @vue-generic {typeof aiResearchVersions.value[number]} -->
           <el-table-column
-            label="指标"
+            :label="t('strategy.aiResearchUiColMetrics')"
             min-width="240"
           >
             <template #default="{ row }">
@@ -372,7 +372,7 @@
           </el-table-column>
           <!-- @vue-generic {typeof aiResearchVersions.value[number]} -->
           <el-table-column
-            label="操作"
+            :label="t('common.action')"
             width="110"
           >
             <template #default="{ row }">
@@ -403,17 +403,17 @@
               class="ai-research-version-delta-row"
               data-test="ai-research-version-delta-row"
             >
-              <span>{{ row.scope === 'metric' ? '指标' : '门控' }} · {{ row.label }}</span>
-              <span>左 {{ row.left }}</span>
-              <span>右 {{ row.right }}</span>
-              <span>变化 {{ row.delta }}</span>
+              <span>{{ row.scope === 'metric' ? t('strategy.aiResearchUiColMetrics') : t('strategy.aiResearchUiScopeGate') }} · {{ row.label }}</span>
+              <span>{{ t('strategy.aiResearchUiLeftPrefix') }} {{ row.left }}</span>
+              <span>{{ t('strategy.aiResearchUiRightPrefix') }} {{ row.right }}</span>
+              <span>{{ t('strategy.aiResearchUiDeltaPrefix') }} {{ row.delta }}</span>
               <span>{{ row.operator }}</span>
               <el-tag
                 v-if="row.passed !== null"
                 size="small"
                 :type="row.passed ? 'success' : 'danger'"
               >
-                {{ row.passed ? '通过' : '未通过' }}
+                {{ row.passed ? t('backtest.passed') : t('backtest.notPassed') }}
               </el-tag>
             </div>
           </div>
@@ -426,7 +426,7 @@
         class="ai-research-promotion-audit"
         data-test="ai-research-promotion-audit"
       >
-        <strong>晋级审计</strong>
+        <strong>{{ t('strategy.aiResearchUiPromotionAudit') }}</strong>
         <div class="ai-research-promotion-audit-items">
           <span
             v-for="item in aiResearchPromotionAudit"
@@ -456,7 +456,7 @@
         class="ai-research-action-plan"
         data-test="ai-research-next-actions"
       >
-        <strong>下一步动作</strong>
+        <strong>{{ t('strategy.aiResearchUiNextActions') }}</strong>
         <ul>
           <li
             v-for="action in aiResearchNextActions"
@@ -473,13 +473,13 @@
         data-test="ai-research-best-diagnostics"
       >
         <div class="ai-research-diagnostics-head">
-          <strong>投研诊断</strong>
+          <strong>{{ t('strategy.aiResearchUiDiagnosticsTitle') }}</strong>
           <el-tag
             v-if="aiResearchBestDiagnostics.promotionReady !== null"
             size="small"
             :type="aiResearchBestDiagnostics.promotionReady ? 'success' : 'warning'"
           >
-            {{ aiResearchBestDiagnostics.promotionReady ? '可晋级' : '需改进' }}
+            {{ aiResearchBestDiagnostics.promotionReady ? t('strategy.aiResearchUiPromotable') : t('strategy.aiResearchUiNeedsImprovement') }}
           </el-tag>
         </div>
         <p v-if="aiResearchBestDiagnostics.summary">
@@ -493,7 +493,7 @@
             v-for="category in aiResearchBestDiagnostics.failureCategories"
             :key="`category-${category}`"
           >
-            问题 {{ category }}
+            {{ t('strategy.aiResearchUiIssuePrefix') }} {{ category }}
           </span>
           <span
             v-for="weakness in aiResearchBestDiagnostics.weaknesses"
@@ -507,7 +507,7 @@
             :key="`best-gap-${gap.key || gap.label}`"
             class="ai-research-warning-text"
           >
-            差距 {{ gateGapText(gap) }}
+            {{ t('strategy.aiResearchUiGapPrefix') }} {{ gateGapText(gap) }}
           </span>
           <span
             v-for="strength in aiResearchBestDiagnostics.strengths"
@@ -550,7 +550,7 @@
         data-test="ai-research-oos-summary"
       >
         <div class="ai-research-oos-head">
-          <strong>样本外验证</strong>
+          <strong>{{ t('strategy.aiResearchUiOosValidation') }}</strong>
           <el-tag
             size="small"
             :type="outOfSampleTagType(aiResearchOutOfSampleValidation.status)"
@@ -592,7 +592,7 @@
                 data-test="ai-research-view-iteration-strategy"
                 @click="viewResearchIterationStrategy(item)"
               >
-                查看脚本
+                {{ t('strategy.aiResearchUiViewScript') }}
               </el-button>
               <el-tag
                 size="small"
@@ -605,7 +605,7 @@
           <div class="ai-research-iteration-metrics">
             <span>{{ t('strategy.aiResearchStrategy') }}: {{ item.strategy.name }}</span>
             <span>{{ t('strategy.aiResearchSharpe') }}: {{ formatMetric(item.sharpe_ratio) }}</span>
-            <span>质量分: {{ formatMetric(item.quality_score) }}</span>
+            <span>{{ t('strategy.aiResearchUiQualityScore') }}: {{ formatMetric(item.quality_score) }}</span>
             <span>{{ t('strategy.aiResearchTrades') }}: {{ item.total_trades }}</span>
           </div>
           <div
@@ -613,7 +613,7 @@
             class="ai-research-backtest-summary"
             data-test="ai-research-iteration-backtest-summary"
           >
-            <strong>回测结果</strong>
+            <strong>{{ t('backtest.results') }}</strong>
             <span
               v-for="metric in researchIterationBacktestSummary(item)"
               :key="metric.key"
@@ -633,13 +633,13 @@
               {{ iterationProgressLabel(iterationProgress(item)?.status) }}
             </el-tag>
             <span v-if="iterationProgress(item)?.previous_iteration">
-              对比第 {{ iterationProgress(item)?.previous_iteration }} 轮
+              {{ t('strategy.aiResearchCompareIteration', { iteration: iterationProgress(item)?.previous_iteration }) }}
             </span>
             <span v-if="iterationProgressDeltaText(iterationProgress(item), 'sharpe_delta')">
               Sharpe {{ iterationProgressDeltaText(iterationProgress(item), 'sharpe_delta') }}
             </span>
             <span v-if="iterationProgressDeltaText(iterationProgress(item), 'quality_score_delta')">
-              质量分 {{ iterationProgressDeltaText(iterationProgress(item), 'quality_score_delta') }}
+              {{ t('strategy.aiResearchUiQualityScore') }} {{ iterationProgressDeltaText(iterationProgress(item), 'quality_score_delta') }}
             </span>
             <span v-if="iterationProgress(item)?.summary">
               {{ iterationProgress(item)?.summary }}
@@ -669,7 +669,7 @@
             data-test="ai-research-iteration-oos"
           >
             <div class="ai-research-oos-head">
-              <strong>样本外验证</strong>
+              <strong>{{ t('strategy.aiResearchUiOosValidation') }}</strong>
               <el-tag
                 size="small"
                 :type="outOfSampleTagType(iterationOutOfSampleValidation(item)?.status)"
@@ -727,14 +727,14 @@
       data-test="ai-research-live-output"
     >
       <strong>
-        正在更新 {{ aiResearchOutputConfigProfile?.name || '当前方案' }} 的研究输出
+        {{ t('strategy.aiResearchUiUpdatingOutput', { name: aiResearchOutputConfigProfile?.name || t('strategy.aiResearchUiCurrentPlan') }) }}
       </strong>
       <span>
-        阶段 {{ aiResearchTaskStageLabel || '排队中' }} · {{ formatTaskProgress(aiResearchTaskProgress) }}
+        {{ t('strategy.aiResearchUiStagePrefix') }} {{ aiResearchTaskStageLabel || t('strategy.aiResearchUiQueued') }} · {{ formatTaskProgress(aiResearchTaskProgress) }}
       </span>
       <span v-if="aiResearchTaskMessage">{{ aiResearchTaskMessage }}</span>
       <span v-if="aiResearchTaskLatestIteration">
-        最近{{ taskLatestIterationLabel(aiResearchTaskLatestIteration) }}
+        {{ t('strategy.aiResearchUiLatestPrefix') }}{{ taskLatestIterationLabel(aiResearchTaskLatestIteration) }}
         Sharpe {{ formatMetric(taskLatestIterationMetric(aiResearchTaskLatestIteration, 'sharpe_ratio', 'sharpe')) }}
       </span>
     </div>
