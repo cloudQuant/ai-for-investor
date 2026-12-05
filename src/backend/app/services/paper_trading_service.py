@@ -49,9 +49,9 @@ from app.services.paper_trading_positions import (
 )
 from app.services.position_valuation import PositionSpec, contract_spec_for
 from app.services.trading_asset_info_service import query_local_asset_spec, symbol_aliases
+from app.utils.async_tasks import spawn_tracked_task
 from app.utils.tracing import business_span
-from app.websocket_manager import MessageType
-from app.websocket_manager import manager as ws_manager
+from app.websocket_manager import MessageType, manager as ws_manager
 
 logger = logging.getLogger(__name__)
 
@@ -996,19 +996,16 @@ class PaperTradingService:
             # clients can observe a filled order before the trade/position/cash
             # writes complete. Unit tests often replace repositories with mocks,
             # so keep their historical fire-and-forget behavior.
-            if all(
-                isinstance(repo, SQLRepository)
-                for repo in (
-                    self.account_repo,
-                    self.position_repo,
-                    self.order_repo,
-                    self.trade_repo,
-                )
-            ):
+            repos = (self.account_repo, self.position_repo, self.order_repo, self.trade_repo)
+            if all(isinstance(repo, SQLRepository) for repo in repos):
                 await self._process_order(order.id, account_id, account)
                 order = await self.order_repo.get_by_id(order.id) or order
             else:
-                asyncio.create_task(self._process_order(order.id, account_id, account))
+                spawn_tracked_task(
+                    self._process_order(order.id, account_id, account),
+                    name=f"paper-order:{order.id}",
+                    task_logger=logger,
+                )
 
             return order
 

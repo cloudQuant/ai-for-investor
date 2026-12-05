@@ -49,11 +49,7 @@ from app.services.live_trading.service_gateway_operator_guard import (
 )
 from app.services.process_supervisor import (
     is_pid_alive as _is_pid_alive_impl,
-)
-from app.services.process_supervisor import (
     kill_pid as _kill_pid_impl,
-)
-from app.services.process_supervisor import (
     scan_running_strategy_pids as _scan_running_strategy_pids_impl,
 )
 from app.services.strategy import runtime_support as strategy_runtime_support
@@ -90,12 +86,24 @@ _LEGACY_GATEWAY_MIGRATION_REQUIRED_MESSAGE = (
 
 logger: Any = _logger
 
+def _safe_is_dir(path: Path) -> bool:
+    with contextlib.suppress(OSError):
+        return path.is_dir()
+    return False
+
+
+def _safe_is_file(path: Path) -> bool:
+    with contextlib.suppress(OSError):
+        return path.is_file()
+    return False
+
+
 _PROJECT_ROOT = Path(__file__).resolve().parents[5]
 _DATA_DIR = get_backend_data_path()
 _INSTANCES_FILE = _DATA_DIR / "live_trading_instances.json"
 _MANUAL_GATEWAYS_FILE = _DATA_DIR / "manual_gateways.json"
 _BACKTRADER_DIR = _PROJECT_ROOT.parent / "backtrader"
-if not _BACKTRADER_DIR.is_dir():
+if not _safe_is_dir(_BACKTRADER_DIR):
     _BACKTRADER_DIR = Path.home() / "Documents" / "backtrader"
 
 
@@ -104,17 +112,11 @@ def _resolve_bt_api_py_import_dir() -> Path | None:
         installed_pkg_dir = manual_gateway_service._installed_bt_api_py_dir()
     except Exception:
         installed_pkg_dir = None
-    if installed_pkg_dir is not None and installed_pkg_dir.is_dir():
-        # An installed package already lives on the interpreter's standard
-        # ``site-packages`` path.  Putting that directory into ``PYTHONPATH``
-        # moves it ahead of the stdlib for spawned runners, where a legacy
-        # ``pathlib`` backport can shadow ``pathlib.Path.is_mount``.
+    if installed_pkg_dir is not None and _safe_is_dir(installed_pkg_dir):
+        # Installed on site-packages; omit from PYTHONPATH to avoid shadowing stdlib pathlib.
         return None
-
     local_src_dir = _PROJECT_ROOT / "src"
-    if (local_src_dir / "bt_api_py").is_dir():
-        return local_src_dir
-    return None
+    return local_src_dir if _safe_is_dir(local_src_dir / "bt_api_py") else None
 
 
 _BT_API_PY_DIR = _resolve_bt_api_py_import_dir()
@@ -1771,16 +1773,14 @@ class LiveTradingManager:
     def _service_strategy_sdk_import_roots() -> tuple[Path | None, tuple[Path, ...]]:
         sdk_root = _BT_API_PY_DIR
         candidate_root = _PROJECT_ROOT.parent.parent / "bt_api_py"
-        if sdk_root is None and (candidate_root / "bt_api_py" / "__init__.py").is_file():
+        if sdk_root is None and _safe_is_file(candidate_root / "bt_api_py" / "__init__.py"):
             sdk_root = candidate_root
         package_roots: list[Path] = []
         package_parent = candidate_root / "bt_api"
-        if package_parent.is_dir():
-            package_roots.extend(
-                child / "src"
-                for child in sorted(package_parent.iterdir(), key=lambda item: item.name)
-                if (child / "src").is_dir()
-            )
+        if _safe_is_dir(package_parent):
+            with contextlib.suppress(OSError):
+                children = sorted(package_parent.iterdir(), key=lambda item: item.name)
+                package_roots.extend(c / "src" for c in children if _safe_is_dir(c / "src"))
         return sdk_root, tuple(package_roots)
 
     @staticmethod
