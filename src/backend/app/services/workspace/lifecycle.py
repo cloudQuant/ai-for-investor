@@ -6,7 +6,10 @@ Extracted from :class:`app.services.workspace_service.WorkspaceService`.
 
 from __future__ import annotations
 
+import logging
 from typing import Any, cast
+
+logger = logging.getLogger(__name__)
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
@@ -129,45 +132,57 @@ async def update_workspace(
         update_data = data.model_dump(exclude_unset=True)
         ws_row: Any = ws
         for key, value in update_data.items():
-            if key == "settings" and isinstance(value, dict):
+            if key == "settings":
                 existing = _normalize_workspace_settings(cast("dict[str, Any] | None", ws.settings))
-                for settings_key, settings_value in value.items():
-                    if settings_key != "data_source":
-                        existing[settings_key] = settings_value
-                if isinstance(value.get("data_source"), dict):
-                    merged_data_source = dict(existing.get("data_source") or {})
-                    for source_key, source_value in value["data_source"].items():
-                        if source_key in {
-                            "csv",
-                            "mysql",
-                            "postgresql",
-                            "mongodb",
-                        } and isinstance(source_value, dict):
-                            current_section = dict(merged_data_source.get(source_key) or {})
-                            current_section.update(source_value)
-                            merged_data_source[source_key] = current_section
-                        else:
-                            merged_data_source[source_key] = source_value
-                    existing["data_source"] = merged_data_source
+                if isinstance(value, dict):
+                    for settings_key, settings_value in value.items():
+                        if settings_key != "data_source":
+                            existing[settings_key] = settings_value
+                    if isinstance(value.get("data_source"), dict):
+                        merged_data_source = dict(existing.get("data_source") or {})
+                        for source_key, source_value in value["data_source"].items():
+                            if source_key in {
+                                "csv",
+                                "mysql",
+                                "postgresql",
+                                "mongodb",
+                            } and isinstance(source_value, dict):
+                                current_section = dict(merged_data_source.get(source_key) or {})
+                                current_section.update(source_value)
+                                merged_data_source[source_key] = current_section
+                            else:
+                                merged_data_source[source_key] = source_value
+                        existing["data_source"] = merged_data_source
                 ws_row.settings = existing
             elif key == "workspace_type":
                 ws_row.workspace_type = _normalize_workspace_type(value)
-            elif key == "trading_config" and isinstance(value, dict):
+            elif key == "trading_config":
                 existing = _normalize_workspace_trading_config(
                     cast("dict[str, Any] | None", ws.trading_config)
                 )
-                existing.update(value)
+                if isinstance(value, dict):
+                    existing.update(value)
                 ws_row.trading_config = existing
             else:
                 setattr(ws, key, value)
         await session.commit()
         await session.refresh(ws, attribute_names=["strategy_units"])
         for unit in ws.strategy_units or []:
-            workspace_unit_runtime.sync_workspace_unit_runtime(
-                unit,
-                cast("dict[str, Any]", ws.settings) or {},
-                str(ws.workspace_type),
-            )
+            if not str(getattr(unit, "strategy_id", "") or "").strip():
+                continue
+            try:
+                workspace_unit_runtime.sync_workspace_unit_runtime(
+                    unit,
+                    cast("dict[str, Any]", ws.settings) or {},
+                    str(ws.workspace_type),
+                )
+            except Exception:
+                logger.warning(
+                    "Failed to sync runtime for unit %s during workspace %s update",
+                    getattr(unit, "id", None),
+                    workspace_id,
+                    exc_info=True,
+                )
         return _workspace_to_response(ws)
 
 

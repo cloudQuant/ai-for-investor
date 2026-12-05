@@ -115,12 +115,16 @@ def _reject_explicit_null_workspace_settings(data: WorkspaceUpdate) -> None:
     the latter before lifecycle's generic ``setattr`` branch could replace the
     persisted settings document.
     """
-    if "settings" not in data.model_fields_set or data.settings is not None:
-        return
-    raise HTTPException(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        detail={"code": "WORKSPACE_SETTINGS_NULL_FORBIDDEN"},
-    )
+    if "settings" in data.model_fields_set and data.settings is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": "WORKSPACE_SETTINGS_NULL_FORBIDDEN"},
+        )
+    if "trading_config" in data.model_fields_set and data.trading_config is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": "WORKSPACE_TRADING_CONFIG_NULL_FORBIDDEN"},
+        )
 
 
 async def _reject_public_execution_mutation_for_ai_research_paper_workspace(
