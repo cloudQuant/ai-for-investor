@@ -327,7 +327,7 @@ async def list_backtests(
 @router.post("/{task_id}/cancel", summary="Cancel backtest task", response_model=None)
 async def cancel_backtest(
     task_id: str,
-    current_user: typing.Any = Depends(get_current_user),
+    current_user: typing.Any = RequireRunBacktest,
     service: BacktestService = Depends(get_backtest_service),
 ) -> typing.Any:
     """Cancel a running backtest task."""

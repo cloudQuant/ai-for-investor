@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.data.queries import evaluate_market_data_capabilities
-from app.api.deps import get_current_user
+from app.api.deps import RequireRunBacktest, get_current_user
 from app.config import get_settings
 from app.db.database import get_db
 from app.schemas.risk_analytics import (
@@ -132,7 +132,7 @@ async def get_var_cvar(
 async def run_stress_test(
     backtest_id: str,
     request: StressTestRequest,
-    current_user: typing.Any = Depends(get_current_user),
+    current_user: typing.Any = RequireRunBacktest,
     backtest_service: BacktestService = Depends(get_backtest_service),
     stress_test_service: StressTestService = Depends(get_stress_test_service),
 ) -> StressTestResult:

@@ -5,7 +5,7 @@ import typing
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, status
 
-from app.api.deps import get_current_user, get_websocket_current_user
+from app.api.deps import RequireRunBacktest, get_current_user, get_websocket_current_user
 from app.schemas.overfitting import (
     OverfittingAnalysisRequest,
     OverfittingTaskResult,
@@ -77,7 +77,7 @@ def _build_overfitting_runtime_snapshot(
 async def create_overfitting_task(
     backtest_id: str,
     data: OverfittingAnalysisRequest,
-    current_user: typing.Any = Depends(get_current_user),
+    current_user: typing.Any = RequireRunBacktest,
     service: OverfittingService = Depends(get_overfitting_service),
 ) -> typing.Any:
     try:
