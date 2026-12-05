@@ -488,7 +488,13 @@ async def rename_group(
     service: WorkspaceService = Depends(get_workspace_service),
 ) -> dict[str, str]:
     """Rename group for selected units."""
-    success = await service.rename_group(workspace_id, current_user.sub, data)
+    try:
+        success = await service.rename_group(workspace_id, current_user.sub, data)
+    except AIStrategyResearchUnitMutationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": exc.code},
+        ) from exc
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not found")
     return {"message": "Group renamed"}
@@ -502,7 +508,13 @@ async def rename_unit(
     service: WorkspaceService = Depends(get_workspace_service),
 ) -> dict[str, str]:
     """Rename a single unit."""
-    success = await service.rename_unit(workspace_id, current_user.sub, data)
+    try:
+        success = await service.rename_unit(workspace_id, current_user.sub, data)
+    except AIStrategyResearchUnitMutationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"code": exc.code},
+        ) from exc
     if not success:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unit not found")
     return {"message": "Unit renamed"}

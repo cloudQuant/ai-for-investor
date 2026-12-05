@@ -1,13 +1,4 @@
-"""Unit management operations (simple CRUD subset).
-
-Handles delete, bulk-delete, reorder, and rename operations for strategy
-units. These methods have no dependency on ``TradingWorkspaceService`` and
-can be extracted cleanly.
-
-The more complex unit operations (create, batch_create, list, get, update)
-remain on :class:`app.services.workspace_service.WorkspaceService` because
-they depend on ``self.trading_service`` for hydration and normalization.
-"""
+"""Unit management operations for workspace strategy units."""
 
 from __future__ import annotations
 
@@ -41,7 +32,10 @@ from app.services.ai_research_provenance import (
     verify_ai_research_run_record,
 )
 from app.services.param_optimization_service import get_optimization_progress
-from app.services.workspace._helpers import compute_rename
+from app.services.workspace._helpers import (
+    compute_rename,
+    sync_renamed_unit_runtime_if_materialized,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -150,12 +144,7 @@ def _server_owned_ai_research_path(value: Any, *, path: tuple[str, ...] = ()) ->
 
 
 def is_server_owned_ai_research_paper_runtime(unit: StrategyUnit) -> bool:
-    """Return whether ``unit`` carries an anchored AI-research paper runtime.
-
-    A lineage marker is intentionally copied into a prepared live handoff for
-    audit.  It is not paper evidence, and must never route a live runtime
-    through the paper-anchor start guard.
-    """
+    """Return whether ``unit`` carries an anchored AI-research paper runtime."""
     if str(getattr(unit, "trading_mode", "") or "").strip().casefold() != "paper":
         return False
     settings = getattr(unit, "unit_settings", None)
@@ -166,13 +155,7 @@ def is_server_owned_ai_research_paper_runtime(unit: StrategyUnit) -> bool:
 
 
 def is_server_owned_ai_research_live_handoff_unit(unit: StrategyUnit) -> bool:
-    """Return whether a server-prepared live unit still carries its handoff.
-
-    Public create/update payloads reject every ``ai_research`` namespace, so
-    this marker can only originate from the trusted prepare writer.  Keep its
-    CRUD/configuration lock distinct from the paper-runtime predicate above:
-    a legitimate live start has no paper anchor to verify.
-    """
+    """Return whether a server-prepared live unit still carries its handoff."""
     if str(getattr(unit, "trading_mode", "") or "").strip().casefold() != "live":
         return False
     settings = getattr(unit, "unit_settings", None)
@@ -1267,18 +1250,20 @@ async def rename_group(workspace_id: str, user_id: str, req: GroupRenameRequest)
         )
         if ws is None:
             return False
-
         q = select(StrategyUnit).where(
             StrategyUnit.workspace_id == workspace_id,
             StrategyUnit.id.in_(req.unit_ids),
         )
-        result = await session.execute(q)
-        units = list(result.scalars().all())
-
+        units = list((await session.execute(q)).scalars().all())
+        if any(is_server_owned_ai_research_unit(unit) for unit in units):
+            raise AIStrategyResearchUnitMutationError()
         for unit in units:
-            unit.group_name = compute_rename(unit, req.mode, req.value, req.search, req.replace)
-
+            unit.group_name = compute_rename(
+                unit, req.mode, req.value, req.search, req.replace, target_field="group_name"
+            )
         await session.commit()
+        for unit in units:
+            sync_renamed_unit_runtime_if_materialized(unit, ws)
         return True
 
 
@@ -1295,7 +1280,12 @@ async def rename_unit(workspace_id: str, user_id: str, req: UnitRenameRequest) -
         unit = await WorkspaceService._get_unit(session, workspace_id, req.unit_id)
         if unit is None:
             return False
+        if is_server_owned_ai_research_unit(unit):
+            raise AIStrategyResearchUnitMutationError()
         unit_row: Any = unit
-        unit_row.strategy_name = compute_rename(unit, req.mode, req.value, req.search, req.replace)
+        unit_row.strategy_name = compute_rename(
+            unit, req.mode, req.value, req.search, req.replace, target_field="strategy_name"
+        )
         await session.commit()
+        sync_renamed_unit_runtime_if_materialized(unit, ws)
         return True

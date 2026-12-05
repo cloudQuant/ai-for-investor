@@ -840,7 +840,16 @@ class WorkspaceService(WorkspaceRunOpsMixin):
         value: str,
         search: str,
         replace: str,
+        *,
+        target_field: str = "group_name",
     ) -> str:
         from app.services.workspace._helpers import compute_rename
 
-        return compute_rename(unit, mode, value, search, replace)
+        return compute_rename(
+            unit,
+            mode,
+            value,
+            search,
+            replace,
+            target_field=target_field,
+        )

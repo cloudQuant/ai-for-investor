@@ -392,20 +392,44 @@ def get_workspace_capabilities(workspace_type: str) -> WorkspaceCapabilities:
     return RESEARCH_CAPABILITIES
 
 
+_STRATEGY_UNIT_NAME_MAX_LEN = 200
+
+
+def sync_renamed_unit_runtime_if_materialized(unit: StrategyUnit, ws: Any) -> None:
+    """Re-sync materialized runtime config after a group or unit rename."""
+    from app.services import workspace_unit_runtime
+
+    workspace_id = str(getattr(unit, "workspace_id", "") or "")
+    if (
+        str(unit.strategy_id or "").strip()
+        and (workspace_unit_runtime.unit_dir(workspace_id, str(unit.id)) / "config.yaml").is_file()
+    ):
+        workspace_unit_runtime.sync_workspace_unit_runtime(
+            unit,
+            cast("dict[str, Any]", ws.settings) or {},
+            str(ws.workspace_type),
+        )
+
+
 def compute_rename(
     unit: StrategyUnit,
     mode: str,
     value: str,
     search: str,
     replace: str,
+    *,
+    target_field: str = "group_name",
 ) -> str:
     """Compute the new name for a unit via shared ``bt_api_workspace.core.rules``."""
+    if target_field not in {"group_name", "strategy_name"}:
+        raise ValueError(f"Unsupported rename target_field: {target_field}")
     if mode not in {"custom", "strategy", "symbol", "symbol_name", "category", "replace"}:
-        return value
+        return str(value or "")[:_STRATEGY_UNIT_NAME_MAX_LEN]
+    current_text = str(getattr(unit, target_field, "") or "")
     return compute_renamed_text(
-        current=str(unit.group_name or "") if mode == "replace" else "",
+        current=current_text if mode == "replace" else "",
         mode=mode,
-        unit_name="",
+        unit_name=str(unit.strategy_name or ""),
         strategy_name=str(unit.strategy_name or ""),
         symbol=str(unit.symbol or ""),
         symbol_name=str(unit.symbol_name or ""),
@@ -413,5 +437,5 @@ def compute_rename(
         value=value,
         search=search,
         replace=replace,
-        max_len=256,
+        max_len=_STRATEGY_UNIT_NAME_MAX_LEN,
     )
