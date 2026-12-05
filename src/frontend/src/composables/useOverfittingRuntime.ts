@@ -60,11 +60,15 @@ export function useOverfittingRuntime(options: UseOverfittingRuntimeOptions) {
         reject(signal.reason)
         return
       }
-      const timer = window.setTimeout(resolve, ms)
-      signal?.addEventListener('abort', () => {
+      const onAbort = () => {
         clearTimeout(timer)
-        reject(signal.reason)
-      }, { once: true })
+        reject(signal?.reason)
+      }
+      const timer = window.setTimeout(() => {
+        signal?.removeEventListener('abort', onAbort)
+        resolve()
+      }, ms)
+      signal?.addEventListener('abort', onAbort, { once: true })
     })
   }
 
