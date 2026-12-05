@@ -87,6 +87,11 @@ def _install_optional_data_fetch_stubs() -> None:
         np_stub = types.ModuleType("numpy")
         np_stub.__spec__ = importlib.machinery.ModuleSpec("numpy", loader=None)
         np_stub.nan = float("nan")  # type: ignore[attr-defined]
+        np_stub.ndarray = type("_NdArray", (), {})  # type: ignore[attr-defined]
+        np_stub.bool_ = bool  # type: ignore[attr-defined]
+        np_stub.isscalar = lambda obj: isinstance(  # type: ignore[attr-defined]
+            obj, (int, float, complex, bool, str, bytes)
+        )
         sys.modules["numpy"] = np_stub
 
     if "pandas" not in sys.modules and importlib.util.find_spec("pandas") is None:
@@ -111,6 +116,9 @@ def _install_optional_data_fetch_stubs() -> None:
         class _Series:
             def __init__(self, values: list[Any]) -> None:
                 self._values = list(values)
+
+            def __iter__(self) -> Any:
+                return iter(self._values)
 
             @property
             def iloc(self) -> _IlocIndexer:
@@ -162,8 +170,10 @@ def _install_optional_data_fetch_stubs() -> None:
             def __len__(self) -> int:
                 return len(next(iter(self._cols.values()), []))
 
-            def __getitem__(self, key: str) -> _Series:
-                return _Series(self._cols[key])
+            def __getitem__(self, key: Any) -> Any:
+                if isinstance(key, str):
+                    return _Series(self._cols[key])
+                return _DataFrame({c: self._cols[c] for c in key})
 
             def __setitem__(self, key: str, value: Any) -> None:
                 length = len(self)
@@ -171,6 +181,27 @@ def _install_optional_data_fetch_stubs() -> None:
                     self._cols[key] = list(value)
                 else:
                     self._cols[key] = [value for _ in range(max(length, 1))]
+
+            def astype(self, _dtype: Any) -> _DataFrame:
+                return self
+
+            def where(self, mask: _DataFrame, other: Any = None) -> _DataFrame:
+                out: dict[str, list[Any]] = {}
+                for col, vals in self._cols.items():
+                    mvals = mask._cols[col]
+                    out[col] = [v if m else other for v, m in zip(vals, mvals, strict=False)]
+                return _DataFrame(out)
+
+            @property
+            def values(self) -> Any:
+                rows = [[self._cols[c][i] for c in self.columns] for i in range(len(self))]
+                return SimpleNamespace(tolist=lambda: rows)
+
+            def copy(self) -> _DataFrame:
+                return _DataFrame({k: list(v) for k, v in self._cols.items()})
+
+            def insert(self, _loc: int, column: str, value: list[Any]) -> None:
+                self._cols = {column: list(value), **self._cols}
 
             def set_index(self, col: str) -> _IndexedFrame:
                 idx = self._cols[col]
@@ -201,6 +232,11 @@ def _install_optional_data_fetch_stubs() -> None:
                     ]
                 return _DataFrame(out)
 
+        def _notnull(df: _DataFrame) -> _DataFrame:
+            return _DataFrame(
+                {c: [not _is_na(v) for v in vals] for c, vals in df._cols.items()}
+            )
+
         def _concat(frames: list[_DataFrame], ignore_index: bool = False) -> _DataFrame:
             del ignore_index
             all_cols = list(dict.fromkeys(c for f in frames for c in f.columns))
@@ -223,6 +259,7 @@ def _install_optional_data_fetch_stubs() -> None:
         pd_stub.Series = _Series  # type: ignore[attr-defined]
         pd_stub.NA = na_sentinel  # type: ignore[attr-defined]
         pd_stub.isna = _is_na  # type: ignore[attr-defined]
+        pd_stub.notnull = _notnull  # type: ignore[attr-defined]
         pd_stub.concat = _concat  # type: ignore[attr-defined]
         pd_stub.to_numeric = _to_numeric  # type: ignore[attr-defined]
         pd_stub.Timestamp = type("Timestamp", (), {})  # type: ignore[attr-defined]
@@ -302,7 +339,11 @@ def test_fund_detail_info_handles_empty_tables_none_ak_and_json_cache(
     )
     updater.table_exists = lambda _name: True  # type: ignore[method-assign]
     updater.disconnect_db = lambda: disconnected.append(True)  # type: ignore[method-assign]
-    updater.save_data = lambda df, tbl: saved_batches.append((df, tbl))  # type: ignore[method-assign]
+
+    def _record_save(df: Any, tbl: str) -> None:
+        saved_batches.append((df, tbl))
+
+    updater.save_data = _record_save  # type: ignore[method-assign]
 
     # Case 1: Empty FUND_BASIC_INFO_EM returns empty DataFrame with no columns -> no KeyError
     updater.get_data_by_columns = lambda _tbl, _cols: pd.DataFrame()  # type: ignore[method-assign]
