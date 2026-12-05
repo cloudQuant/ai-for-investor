@@ -13,86 +13,86 @@ Playwright E2E 测试运行脚本
     pytest tests/e2e/ -v           # 无头模式
 """
 
+from __future__ import annotations
+
+import argparse
 import subprocess
 import sys
-import os
-import time
-import signal
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
-def check_services():
+def check_services() -> bool:
     """检查服务是否运行"""
     import requests
-    
+
     frontend_url = "http://localhost:3000"
     backend_url = "http://localhost:8000/docs"
-    
+
     print("检查服务状态...")
-    
+
     # 检查后端
     try:
         resp = requests.get(backend_url, timeout=5)
+        resp.raise_for_status()
         print(f"✓ 后端服务运行中: {backend_url}")
-    except:
+    except (requests.RequestException, OSError):
         print(f"✗ 后端服务未启动: {backend_url}")
         print("  请运行: cd src/backend && uvicorn app.main:app --reload --port 8000")
         return False
-    
+
     # 检查前端
     try:
         resp = requests.get(frontend_url, timeout=5)
+        resp.raise_for_status()
         print(f"✓ 前端服务运行中: {frontend_url}")
-    except:
+    except (requests.RequestException, OSError):
         print(f"✗ 前端服务未启动: {frontend_url}")
         print("  请运行: cd src/frontend && npm run dev")
         return False
-    
+
     return True
 
 
-def install_playwright():
+def install_playwright() -> None:
     """安装 Playwright 浏览器"""
     print("安装 Playwright 浏览器...")
-    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"])
+    subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=False)
 
 
-def run_tests(headed=False, verbose=True):
+def run_tests(headed: bool = False, verbose: bool = True) -> int:
     """运行测试"""
     print("\n开始运行 E2E 测试...")
     print("=" * 50)
-    
-    # 构建 pytest 命令
-    cmd = [sys.executable, "-m", "pytest", "tests/e2e/", "-v"]
-    
+
+    cmd = [sys.executable, "-m", "pytest", "tests/e2e/"]
+    if verbose:
+        cmd.append("-v")
     if headed:
         cmd.append("--headed")
-    
-    # 运行测试
-    result = subprocess.run(cmd, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    
+
+    result = subprocess.run(cmd, cwd=PROJECT_ROOT, check=False)
     return result.returncode
 
 
-def main():
+def main() -> int:
     """主函数"""
-    import argparse
-    
     parser = argparse.ArgumentParser(description="Playwright E2E 测试运行器")
     parser.add_argument("--headed", action="store_true", help="显示浏览器窗口")
     parser.add_argument("--install", action="store_true", help="安装 Playwright 浏览器")
     parser.add_argument("--skip-check", action="store_true", help="跳过服务检查")
-    
+
     args = parser.parse_args()
-    
+
     if args.install:
         install_playwright()
         return 0
-    
-    if not args.skip_check:
-        if not check_services():
-            print("\n请先启动后端和前端服务后再运行测试")
-            return 1
-    
+
+    if not args.skip_check and not check_services():
+        print("\n请先启动后端和前端服务后再运行测试")
+        return 1
+
     return run_tests(headed=args.headed)
 
 

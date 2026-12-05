@@ -6,14 +6,14 @@ import subprocess
 from pathlib import Path
 from collections import defaultdict
 
-PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def count_lines_in_file(filepath):
     """统计文件行数"""
     try:
         with open(filepath, 'r', encoding='utf-8', errors='ignore') as f:
             return sum(1 for _ in f)
-    except:
+    except (OSError, UnicodeDecodeError, ValueError):
         return 0
 
 def find_large_files(directory, extension, threshold=300):
@@ -50,7 +50,7 @@ def count_exception_handling(directory):
                         for name, pattern in patterns.items():
                             matches = re.findall(pattern, content)
                             counts[name] += len(matches)
-                except:
+                except (OSError, UnicodeDecodeError, ValueError):
                     pass
     return counts
 
@@ -71,7 +71,7 @@ def count_type_ignore(directory):
                         if ignores > 0:
                             count += ignores
                             files_with_ignore.append((str(filepath.relative_to(PROJECT_ROOT)), ignores))
-                except:
+                except (OSError, UnicodeDecodeError, ValueError):
                     pass
     return count, sorted(files_with_ignore, key=lambda x: -x[1])[:10]
 
@@ -93,7 +93,7 @@ def count_any_types(directory):
                         if any_matches:
                             count += len(any_matches)
                             files_with_any.append((str(filepath.relative_to(PROJECT_ROOT)), len(any_matches)))
-                except:
+                except (OSError, UnicodeDecodeError, ValueError):
                     pass
     return count, sorted(files_with_any, key=lambda x: -x[1])[:10]
 
@@ -114,7 +114,7 @@ def count_pass_statements(directory):
                         if passes > 0:
                             count += passes
                             files_with_pass.append((str(filepath.relative_to(PROJECT_ROOT)), passes))
-                except:
+                except (OSError, UnicodeDecodeError, ValueError):
                     pass
     return count, sorted(files_with_pass, key=lambda x: -x[1])[:10]
 
