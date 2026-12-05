@@ -16,8 +16,6 @@ import math
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, TypeGuard
 
-from bt_api_workspace.research.report_rules import compute_annualized_return
-
 from app.db.database import async_session_maker
 from app.models.workspace import (
     StrategyUnit,
@@ -25,6 +23,7 @@ from app.models.workspace import (
     WorkspaceJSONMapping,
     WorkspaceJSONValue,
 )
+from app.utils.bt_workspace_compat import compute_annualized_return
 
 logger = logging.getLogger(__name__)
 

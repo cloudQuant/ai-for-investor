@@ -25,9 +25,8 @@ from datetime import datetime, time, timedelta, timezone
 from functools import lru_cache
 from typing import Any
 
-from bt_api_workspace.trading.schedule import shift_hhmm
-
 from app.utils.backend_data_paths import get_backend_data_path
+from app.utils.bt_workspace_compat import shift_hhmm
 
 logger = logging.getLogger(__name__)
 

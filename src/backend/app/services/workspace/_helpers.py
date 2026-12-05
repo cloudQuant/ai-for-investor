@@ -18,18 +18,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, cast
 
-from bt_api_workspace.core.models import (
-    RESEARCH_CAPABILITIES,
-    TRADING_FULL_CAPABILITIES,
-    WorkspaceCapabilities,
-)
-from bt_api_workspace.core.rules import compute_renamed_text
-
 from app.models.backtest import BacktestTask
 from app.models.optimization import OptimizationTask
 from app.models.workspace import StrategyUnit
 from app.schemas.backtest import TaskStatus
 from app.services.optimization.task_state import estimate_remaining_seconds
+from app.utils.bt_workspace_compat import (
+    RESEARCH_CAPABILITIES,
+    TRADING_FULL_CAPABILITIES,
+    WorkspaceCapabilities,
+    compute_renamed_text,
+)
 
 # Re-use module-level constants from workspace_service (imported lazily to
 # avoid circular imports at module load time).

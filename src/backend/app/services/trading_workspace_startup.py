@@ -9,9 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-from bt_api_workspace.trading.guards import check_unit_control_lock
-
 from app.models.workspace import StrategyUnit
+from app.utils.bt_workspace_compat import check_unit_control_lock
 from app.utils.invariants import require_instance, require_present
 
 if TYPE_CHECKING:
