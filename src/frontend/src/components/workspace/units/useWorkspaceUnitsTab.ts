@@ -18,7 +18,7 @@ export interface WorkspaceUnitsTabProps {
 }
 
 export function useWorkspaceUnitsTab(props: WorkspaceUnitsTabProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
 
   const store = useWorkspaceStore()
   const router = useRouter()
@@ -771,7 +771,7 @@ export function useWorkspaceUnitsTab(props: WorkspaceUnitsTabProps) {
 
   function formatTime(iso: string) {
     if (!iso) return ''
-    return new Date(iso).toLocaleString('zh-CN')
+    return new Date(iso).toLocaleString(locale?.value || 'zh-CN')
   }
 
 

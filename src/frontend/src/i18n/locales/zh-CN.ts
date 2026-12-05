@@ -1445,6 +1445,7 @@ export default {
     cumulativePnL: '累计盈亏',
     leverage: '杠杆',
     longPosition: '多仓',
+    shortPosition: '空头',
     flat: '空仓',
     autoTrading: '自动交易',
     autoTradingEnabled: '自动交易已启用',

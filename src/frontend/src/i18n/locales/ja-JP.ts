@@ -1000,6 +1000,7 @@ export default buildLocale({
     cumulativePnL: '累積 P/L',
     leverage: 'レバレッジ',
     longPosition: 'ロング',
+    shortPosition: 'ショート',
     flat: 'フラット',
     autoTrading: '自動取引',
     autoTradingEnabled: '自動取引が有効です',

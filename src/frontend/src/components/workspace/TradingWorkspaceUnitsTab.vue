@@ -225,7 +225,7 @@ const emit = defineEmits<{
   'switch-tab': [tab: string, unitId?: string, unitIds?: string[]]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const store = useWorkspaceStore()
 const tableRef = ref<{
   clearSelection: () => void
@@ -293,7 +293,7 @@ const lastUpdatedLabel = computed(() => {
   if (!timestamps.length) {
     return '-'
   }
-  return new Date(Math.max(...timestamps)).toLocaleString('zh-CN')
+  return new Date(Math.max(...timestamps)).toLocaleString(locale?.value || 'zh-CN')
 })
 
 onMounted(() => {

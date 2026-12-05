@@ -1434,6 +1434,7 @@ export default {
     cumulativePnL: 'Cumulative P/L',
     leverage: 'Leverage',
     longPosition: 'Long',
+    shortPosition: 'Short',
     flat: 'Flat',
     autoTrading: 'Auto trading',
     autoTradingEnabled: 'Auto trading enabled',

@@ -23,7 +23,7 @@ import { useWorkspaceUiBridge } from '@/composables/useWorkspaceUiBridge'
 import { directionLabel, formatTime, statusLabel } from '@/composables/useUnitTableRendering'
 import type { StrategyUnit } from '@/types/workspace'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 useWorkspaceUiBridge()
 
 const props = defineProps<{
@@ -74,7 +74,7 @@ const snapshotLabels = computed(() => ({
   instance: t('tradingUnits.instance'),
   lastUpdate: t('tradingUnits.lastUpdate'),
   tradingDay: t('tradingUnits.tradingDay'),
-  longShort: `${t('tradingUnits.longPosition')} / ${t('tradingUnits.flat')}`,
+  longShort: `${t('tradingUnits.longPosition')} / ${t('tradingUnits.shortPosition')}`,
   todayPnl: t('tradingUnits.todayPnL'),
   cumPnl: t('tradingUnits.cumulativePnL'),
   leveragePrice: `${t('tradingUnits.leverage')} / ${t('tradingUnits.latestPrice')}`,
@@ -105,6 +105,6 @@ function formatTradeTime(value: unknown): string {
   if (!text) return '-'
   if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text
   const date = new Date(text.replace(' ', 'T'))
-  return Number.isNaN(date.getTime()) ? text : date.toLocaleString('zh-CN')
+  return Number.isNaN(date.getTime()) ? text : date.toLocaleString(locale?.value || 'zh-CN')
 }
 </script>

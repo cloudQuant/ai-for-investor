@@ -43,7 +43,8 @@ export function formatDate(value: unknown): string {
 }
 
 export function formatTime(value: string): string {
-  return value ? new Date(value).toLocaleString('zh-CN') : '-'
+  const activeLocale = String(i18n.global.locale.value || 'zh-CN')
+  return value ? new Date(value).toLocaleString(activeLocale) : '-'
 }
 
 export function formatNumber(
