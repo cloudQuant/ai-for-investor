@@ -14,7 +14,7 @@ from typing import Any
 
 
 def _load_sdk_analyzer() -> Any:
-    if importlib.util.find_spec("backtrader") is None and "backtrader" not in sys.modules:
+    if "backtrader" not in sys.modules and importlib.util.find_spec("backtrader") is None:
         bt_stub = types.ModuleType("backtrader")
 
         class _Observer:

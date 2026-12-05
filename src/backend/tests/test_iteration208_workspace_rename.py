@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import HTTPException
 
-if importlib.util.find_spec("loguru") is None and "loguru" not in sys.modules:
+if "loguru" not in sys.modules and importlib.util.find_spec("loguru") is None:
 
     class _StubLogger:
         def patch(self, _fn: Any) -> _StubLogger:
@@ -60,7 +60,7 @@ if importlib.util.find_spec("loguru") is None and "loguru" not in sys.modules:
     _loguru_stub.logger = _StubLogger()  # type: ignore[attr-defined]
     sys.modules["loguru"] = _loguru_stub
 
-if importlib.util.find_spec("opentelemetry") is None and "opentelemetry" not in sys.modules:
+if "opentelemetry" not in sys.modules and importlib.util.find_spec("opentelemetry") is None:
     from contextlib import nullcontext
 
     _otel_mod = types.ModuleType("opentelemetry")

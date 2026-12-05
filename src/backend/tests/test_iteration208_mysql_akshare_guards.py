@@ -13,7 +13,7 @@ import pytest
 
 
 def _install_optional_data_fetch_stubs() -> None:
-    if importlib.util.find_spec("loguru") is None and "loguru" not in sys.modules:
+    if "loguru" not in sys.modules and importlib.util.find_spec("loguru") is None:
 
         class _StubLogger:
             def patch(self, _fn: Any) -> _StubLogger:
@@ -41,7 +41,7 @@ def _install_optional_data_fetch_stubs() -> None:
         _loguru_stub.logger = _StubLogger()  # type: ignore[attr-defined]
         sys.modules["loguru"] = _loguru_stub
 
-    if importlib.util.find_spec("mysql") is None and "mysql" not in sys.modules:
+    if "mysql" not in sys.modules and importlib.util.find_spec("mysql") is None:
         mysql_mod = types.ModuleType("mysql")
         connector_mod = types.ModuleType("mysql.connector")
         abstracts_mod = types.ModuleType("mysql.connector.abstracts")
@@ -76,12 +76,12 @@ def _install_optional_data_fetch_stubs() -> None:
         sys.modules["mysql.connector.pooling"] = pooling_mod
         sys.modules["mysql.connector.types"] = types_mod
 
-    if importlib.util.find_spec("pytz") is None and "pytz" not in sys.modules:
+    if "pytz" not in sys.modules and importlib.util.find_spec("pytz") is None:
         pytz_stub = types.ModuleType("pytz")
         pytz_stub.timezone = lambda _tz: None  # type: ignore[attr-defined]
         sys.modules["pytz"] = pytz_stub
 
-    if importlib.util.find_spec("pandas") is None and "pandas" not in sys.modules:
+    if "pandas" not in sys.modules and importlib.util.find_spec("pandas") is None:
         pd_stub = types.ModuleType("pandas")
 
         class _Series:
@@ -186,10 +186,10 @@ def _install_optional_data_fetch_stubs() -> None:
         )
         sys.modules["pandas"] = pd_stub
 
-    if importlib.util.find_spec("akshare") is None and "akshare" not in sys.modules:
+    if "akshare" not in sys.modules and importlib.util.find_spec("akshare") is None:
         sys.modules["akshare"] = types.ModuleType("akshare")
 
-    if importlib.util.find_spec("requests") is None and "requests" not in sys.modules:
+    if "requests" not in sys.modules and importlib.util.find_spec("requests") is None:
         req_stub = types.ModuleType("requests")
         req_stub.exceptions = SimpleNamespace(  # type: ignore[attr-defined]
             Timeout=TimeoutError,

@@ -2,7 +2,7 @@
 
 > 编制日期：2026-12-05（Asia/Tokyo）
 > 审阅基线：`dev` @ `3f69405f055de16649c98b2cf89e8e87ea047bdd`
-> 状态：**PLANNED（0 / 12，准备逐项修复并逐条独立提交）**
+> 状态：**COMPLETED（12 / 12 已完成，全部逐条验证并独立提交）**
 > 证据口径：**E1 = 本机命令直接复现并保留输出**；**E2 = 源码与上下游调用链静态确认**。
 
 ---
@@ -25,22 +25,34 @@
 
 经与迭代 206（44 项）、迭代 207（24 项）已闭环项去重，并对静态扫描与逐行审阅产出的候选问题逐一追溯上下游调用链及现有单测：
 - **剔除误报 7 类**（详见 [AUDIT.md §2](AUDIT.md)），不将已受保护或符合设计契约的代码计入计划；
-- **确认成立问题 12 项**（`REV208-01` ～ `REV208-12`），按优先级分布如下：
+- **确认成立问题 12 项**（`REV208-01` ～ `REV208-12`），已全部完成修复、回归测试与独立原子提交：
 
-| 级别 | 数量 | 核心风险与改进内容 |
-|---|---:|---|
-| **P0** | **3** | 阻断 CI/构建/独立检出：`bt_api_workspace` 导致 `check_deps_sync.py` 红灯且独立环境导入必崩；前端 `@bt-api/workspace-ui` 指向仓外相对路径导致 `vue-tsc`/13 个 Vitest 套件/`npm ci` 失败及 `useWorkspaceUiBridge.ts` 隐式 `any`；4 个 AI 投研面板遗留 84 处硬编码中文导致 `check_i18n_coverage.py --strict --cjk-only` 阻断门禁红灯 |
-| **P1** | **5** | 业务正确性与安全边界：`compute_rename` 替换模式误读 `group_name` 覆盖 `strategy_name`、超长未裁剪且 `rename_unit`/`rename_group` 绕过 AI 研究服务端签名锁；回测取消/过拟合提交/压力测试遗漏 `RequireRunBacktest` 允许只读 `GUEST` 越权触发；`open_unit_runtime_dir` 在生产/无头环境无守卫拉起宿主进程且缺异常兜底；`MysqlBase`/`AkshareToMySql` 动态列名表名缺标识符校验与非有限浮点数漏网；SDK `BacktestAnalyzer` 运算符优先级导致标的恒变 `Unknown` 及负权益复利转复数必崩 |
-| **P2** | **3** | 工程一致性与安全加固：Windows 启动器 `scripts/windows/app.ps1` 仍优先候选 Python 3.10 与后端 `>=3.11` 冲突；`diagnose_project.py` 根目录层级算错（指向 `scripts/`）、使用 `shell=True` 且多处工程脚本存在裸 `except:`；`ci.yml` 与 `e2e.yml` 缺少顶层最小权限 `permissions:` 声明 |
-| **P3** | **1** | 文档与迭代治理：更新 `docs/iterations/README.md` 索引及迭代 208 验收闭环回执 |
+| 级别 | 数量 | 状态 | 核心修复与闭环结果 |
+|---|---:|---|---|
+| **P0** | **3** | **3 / 3 已闭环** | 恢复 `check_deps_sync.py` 绿灯并补齐 `bt_workspace_compat` 独立环境回退；内置 `@bt-api/workspace-ui` 包消除仓外路径断裂与 `useWorkspaceUiBridge.ts` 隐式 `any`；抽离 4 个 AI 投研面板全部硬编码中文恢复 `--strict --cjk-only` 绿灯 |
+| **P1** | **5** | **5 / 5 已闭环** | 修复 `compute_rename` 替换目标字段与 200 字符上限并补齐 AI 投研单元保护锁；为回测取消/过拟合提交/压力测试补齐 `RequireRunBacktest`；加固 `open_unit_runtime_dir` 生产环境禁用与进程隔离；补齐 `MysqlBase`/`AkshareToMySql` 标识符校验、非有限浮点数过滤与期货空表保护；修复 SDK `BacktestAnalyzer` 标的优先级、除零、穿仓复利与 `NaN` JSON 序列化 |
+| **P2** | **3** | **3 / 3 已闭环** | 同步 Windows 启动器 `app.ps1` 与文档至 Python 3.11+；修复 `diagnose_project.py`/`analyze_project.py`/`tests/e2e/run_tests.py` 仓库根目录计算、移除 `shell=True` 并消除裸 `except:`；为 `ci.yml` 与 `e2e.yml` 补齐最小只读 `permissions:` |
+| **P3** | **1** | **1 / 1 已闭环** | 更新迭代索引、提交台账与门禁验收回执 |
 
 ---
 
-## 2. 逐条修复与提交规范
+## 2. 原子提交台账（Commit Ledger）
 
-遵循用户明确的迭代执行约束：
-1. **先立项后修复**：先落盘并提交本迭代计划（`README.md`、`AUDIT.md`、`TODO.md` 及迭代索引入口）。
-2. **一条一修、一条一测、一条一提交**：严格按 `REV208-01` → `REV208-12` 顺序逐条修复，每完成一条立即运行对应回归测试与门禁脚本，验证通过后使用显式文件路径暂存并独立提交一次符合 Conventional Commits 规范的 Git Commit，严禁混入工作区无关未暂存文件（如 `.gitignore`）。
+| 编号 | Commit SHA | 提交说明 |
+|---|---|---|
+| 基线立项 | `b8ef6b69e` | `docs(iter208): add OpenCodeReview audit and remediation plan` |
+| `REV208-01` | `fd998a68d` | `fix(workspace): restore deps sync and standalone bt_api_workspace fallback (REV208-01)` |
+| `REV208-02` | `4078932c6` | `fix(frontend): vendor in-repo workspace-ui package and type i18n bridge (REV208-02)` |
+| `REV208-03` | `4207b356e` | `fix(i18n): localize hardcoded CJK strings in AI research panels (REV208-03)` |
+| `REV208-04` | `252bcc7eb` | `fix(workspace): fix unit rename replace target, length cap and AI guard (REV208-04)` |
+| `REV208-05` | `4defcc007` | `fix(rbac): enforce RequireRunBacktest on backtest cancel, overfitting and stress test (REV208-05)` |
+| `REV208-06` | `4978d73cc` | `fix(workspace): disable runtime dir open in production and isolate subprocess (REV208-06)` |
+| `REV208-07` | `a79ace7c5` | `fix(data-fetch): validate SQL identifiers, reject non-finite floats and guard empty futures DF (REV208-07)` |
+| `REV208-08` | `904b7803a` | `fix(sdk): guard BacktestAnalyzer symbol precedence, zero cash, blowup and NaN JSON (REV208-08)` |
+| `REV208-09` | `ea372a160` | `fix(windows): align launcher and docs minimum Python version to 3.11+ (REV208-09)` |
+| `REV208-10` | `c28637c85` | `fix(scripts): fix diagnose/analyze/e2e root path, remove shell=True and bare excepts (REV208-10)` |
+| `REV208-11` | `cd918da98` | `ci(security): declare least-privilege read-only permissions on ci and e2e workflows (REV208-11)` |
+| `REV208-12` | 本次收口提交 | `docs(iter208): mark iteration 208 remediation complete (REV208-12)` |
 
 ---
 

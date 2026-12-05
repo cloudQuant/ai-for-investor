@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-if importlib.util.find_spec("loguru") is None and "loguru" not in sys.modules:
+if "loguru" not in sys.modules and importlib.util.find_spec("loguru") is None:
 
     class _StubLogger:
         def patch(self, _fn: Any) -> _StubLogger:
@@ -62,7 +62,7 @@ if importlib.util.find_spec("loguru") is None and "loguru" not in sys.modules:
     _loguru_stub.logger = _StubLogger()  # type: ignore[attr-defined]
     sys.modules["loguru"] = _loguru_stub
 
-if importlib.util.find_spec("opentelemetry") is None and "opentelemetry" not in sys.modules:
+if "opentelemetry" not in sys.modules and importlib.util.find_spec("opentelemetry") is None:
     _otel_mod = types.ModuleType("opentelemetry")
     _otel_trace = types.ModuleType("opentelemetry.trace")
     _otel_trace.Status = lambda *_a, **_kw: None  # type: ignore[attr-defined]
@@ -84,10 +84,22 @@ if importlib.util.find_spec("opentelemetry") is None and "opentelemetry" not in 
     sys.modules["opentelemetry"] = _otel_mod
     sys.modules["opentelemetry.trace"] = _otel_trace
 
-if importlib.util.find_spec("pandas") is None:
-    for _mod_name in ("pandas", "numpy"):
-        if _mod_name not in sys.modules:
-            sys.modules[_mod_name] = types.ModuleType(_mod_name)
+_inserted_numpy_stub = False
+if "app.api.data.queries" not in sys.modules and (
+    "pandas" in sys.modules and getattr(sys.modules["pandas"], "__spec__", None) is None
+    or ("pandas" not in sys.modules and importlib.util.find_spec("pandas") is None)
+):
+    if "pandas" not in sys.modules:
+        sys.modules["pandas"] = types.ModuleType("pandas")
+    if "numpy" not in sys.modules:
+        _np_stub = types.ModuleType("numpy")
+        _np_stub.bool_ = bool  # type: ignore[attr-defined]
+        _np_stub.isscalar = (  # type: ignore[attr-defined]
+            lambda obj: isinstance(obj, (int, float, complex, bool, str, bytes))
+        )
+        _np_stub.ndarray = ()  # type: ignore[attr-defined]
+        sys.modules["numpy"] = _np_stub
+        _inserted_numpy_stub = True
     if "app.api.data.queries" not in sys.modules:
         _dq_stub = types.ModuleType("app.api.data.queries")
         _dq_stub.evaluate_market_data_capabilities = (  # type: ignore[attr-defined]
@@ -97,6 +109,9 @@ if importlib.util.find_spec("pandas") is None:
 
 from app.api import _dependencies as deps_mod  # noqa: E402
 from app.api import backtest_enhanced, overfitting, risk_analytics  # noqa: E402
+
+if _inserted_numpy_stub:
+    sys.modules.pop("numpy", None)
 from app.db.database import get_db  # noqa: E402
 from app.models.permission import Role  # noqa: E402
 from app.schemas.auth import TokenPayload  # noqa: E402
