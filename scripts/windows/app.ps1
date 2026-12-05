@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Position = 0)]
     [ValidateSet('start', 'stop', 'restart', 'status', 'doctor', 'help')]
@@ -74,7 +74,7 @@ function Get-PythonExecutable {
                     }
                 }
             }
-            foreach ($preferredVersion in @('3.12', '3.11', '3.10', '3.14')) {
+            foreach ($preferredVersion in @('3.12', '3.11', '3.13', '3.14')) {
                 foreach ($installation in @($available | Where-Object { $_.version -eq $preferredVersion })) {
                     if (Test-Path -LiteralPath $installation.path -PathType Leaf) {
                         $candidates.Add([string]$installation.path)
@@ -82,7 +82,7 @@ function Get-PythonExecutable {
                 }
             }
             foreach ($installation in @($available | Where-Object {
-                $_.version -notin @('3.12', '3.11', '3.10', '3.14')
+                $_.version -notin @('3.12', '3.11', '3.13', '3.14')
             } | Sort-Object { [version]$_.version } -Descending)) {
                 if (Test-Path -LiteralPath $installation.path -PathType Leaf) {
                     $candidates.Add([string]$installation.path)
@@ -114,13 +114,13 @@ function Get-PythonExecutable {
         }
         $major = [int]$Matches[1]
         $minor = [int]$Matches[2]
-        if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 10)) {
+        if ($major -lt 3 -or ($major -eq 3 -and $minor -lt 11)) {
             continue
         }
         return $fullPath
     }
 
-    throw '找不到可用的 Python 3.10+。可设置 AI_FOR_INVESTOR_PYTHON，或安装 Python Launcher。'
+    throw '找不到可用的 Python 3.11+。可设置 AI_FOR_INVESTOR_PYTHON，或安装 Python Launcher。'
 }
 
 function Get-NodeExecutable {

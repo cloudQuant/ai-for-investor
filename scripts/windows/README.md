@@ -7,7 +7,7 @@ this project.
 
 ## First-time setup
 
-Install Git, Python 3.10 or newer, and a Node.js version accepted by
+Install Git, Python 3.11 or newer, and a Node.js version accepted by
 `src/frontend/package.json` (20.19+, 22.13+, or 24.x). Then, in PowerShell from
 the repository root, install the project dependencies:
 
@@ -65,6 +65,6 @@ terminated. If it owns either port, `doctor` and `start` report the conflict;
 stop it yourself only after identifying it.
 
 Python selection order is the backend virtual environment, repository virtual
-environment, then Python Launcher versions 3.12, 3.11, 3.10, and 3.14. Set
+environment, then Python Launcher versions 3.12, 3.11, 3.13, and 3.14. Set
 `AI_FOR_INVESTOR_PYTHON` to an absolute `python.exe` path to select another
 interpreter explicitly.
