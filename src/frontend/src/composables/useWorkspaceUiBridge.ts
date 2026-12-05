@@ -90,6 +90,14 @@ export function useWorkspaceUiBridge(): void {
     metaEnabled: () => t('workspaceDialogs.enabledStatus'),
     metaDisabled: () => t('workspaceDialogs.disabledStatus'),
     metaSelected: () => t('workspaceDialogs.selectedSuffix'),
+    badgeLockTrade: () => t('workspaceComp.badgeLockTrade'),
+    badgeLockRun: () => t('workspaceComp.badgeLockRun'),
+    wsEdit: () => t('workspace.edit'),
+    wsDelete: () => t('workspace.delete'),
+    wsNameLabel: () => t('workspace.nameLabel'),
+    wsNamePlaceholder: () => t('workspace.namePlaceholder'),
+    wsDescLabel: () => t('workspace.descLabel'),
+    wsDescPlaceholder: () => t('workspace.descPlaceholder'),
   }
 
   provideWorkspaceI18n({
@@ -97,7 +105,7 @@ export function useWorkspaceUiBridge(): void {
       const maybeLocale = (i18n as { locale?: { value?: string } }).locale
       return maybeLocale?.value ? String(maybeLocale.value) : 'zh-CN'
     },
-    t: (key, params) => {
+    t: (key: string, params?: Record<string, unknown>) => {
       if (key === 'resTotalUnits' && params && 'count' in params) {
         return `${t('units.total')} ${params.count} ${t('units.nUnitsSuffix')}`
       }

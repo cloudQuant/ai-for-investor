@@ -1,0 +1,14 @@
+{
+  "name": "@bt-api/workspace-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared workspace UI components for research and trading workspaces",
+  "type": "module",
+  "exports": {
+    "./core": "./src/core/index.ts",
+    "./trading": "./src/trading/index.ts",
+    "./research": "./src/research/index.ts",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/adapter-ai-investor.css": "./src/styles/adapter-ai-investor.css"
+  }
+}

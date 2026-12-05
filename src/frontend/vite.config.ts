@@ -145,6 +145,10 @@ export default defineConfig({
     dedupe: ['vue', 'element-plus', '@element-plus/icons-vue', 'echarts'],
     alias: {
       '@': resolve(__dirname, 'src'),
+      '@bt-api/workspace-ui/core': resolve(__dirname, 'packages/workspace-ui/src/core/index.ts'),
+      '@bt-api/workspace-ui/trading': resolve(__dirname, 'packages/workspace-ui/src/trading/index.ts'),
+      '@bt-api/workspace-ui/research': resolve(__dirname, 'packages/workspace-ui/src/research/index.ts'),
+      '@bt-api/workspace-ui/styles': resolve(__dirname, 'packages/workspace-ui/src/styles'),
     },
   },
   server: {

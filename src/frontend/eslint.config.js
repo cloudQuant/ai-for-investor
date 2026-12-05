@@ -27,7 +27,7 @@ export default tseslint.config(
 
   // Vue files: use typescript parser for <script lang="ts">
   {
-    files: ['src/**/*.vue'],
+    files: ['src/**/*.vue', 'packages/**/*.vue'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: {

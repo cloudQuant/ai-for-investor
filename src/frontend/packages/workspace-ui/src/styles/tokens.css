@@ -1,0 +1,19 @@
+:root {
+  --bt-ws-radius-sm: 6px;
+  --bt-ws-radius-md: 8px;
+  --bt-ws-radius-lg: 12px;
+  --bt-ws-gap-xs: 6px;
+  --bt-ws-gap-sm: 8px;
+  --bt-ws-gap-md: 12px;
+  --bt-ws-border-color: var(--border-color, #e2e8f0);
+  --bt-ws-border-light: var(--border-color-light, #f1f5f9);
+  --bt-ws-bg-surface: var(--bg-color, #ffffff);
+  --bt-ws-bg-muted: var(--bg-color-page, #f8fafc);
+  --bt-ws-text-primary: var(--text-color-primary, #0f172a);
+  --bt-ws-text-regular: var(--text-color-regular, #334155);
+  --bt-ws-text-secondary: var(--text-color-secondary, #64748b);
+  --bt-ws-primary: var(--primary-color, #2563eb);
+  --bt-ws-success: var(--success-color, #22c55e);
+  --bt-ws-warning: var(--warning-color, #f59e0b);
+  --bt-ws-danger: var(--danger-color, #ef4444);
+}
