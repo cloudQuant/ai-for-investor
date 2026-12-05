@@ -7,6 +7,9 @@ on:
     branches: [master, dev]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   PYTHON_VERSION: "3.11"
   NODE_VERSION: "22"
@@ -1019,6 +1022,9 @@ jobs:
     name: Frontend - Production Build
     runs-on: ubuntu-latest
     needs: [frontend-lint, frontend-test]
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         working-directory: src/frontend
@@ -1679,6 +1685,9 @@ jobs:
   ci-summary:
     name: CI Summary
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     needs: [check-generated-artifacts, check-doc-links, check-deps-sync, check-migrations, asset-research-mysql-contract, asset-research-192-contract, check-openapi, backend-lint, backend-mypy-ratchet, backend-mypy-quote, backend-mypy-api-subset, backend-mypy-services, backend-mypy-collection, backend-test, backend-security, secret-scan, frontend-lint, frontend-test, frontend-build, lighthouse-ci, frontend-a11y, frontend-i18n, frontend-e2e-smoke, monorepo-check, integration-test]
     if: always()
 
