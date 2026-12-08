@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import html
-from datetime import datetime, timezone
+from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -24,14 +25,19 @@ from app.models.asset_research import (
 )
 from app.models.knowledge_base import KBDocument, KnowledgeBase
 from app.models.workspace import Workspace
-from app.services.asset_research.citation_verifier import verify_public_payload
+from app.services.asset_research.citation_verifier import (
+    CitationVerification,
+    verify_public_payload,
+)
+from app.services.asset_research.compliance import sanitize_payload_for_disclosure_mode
 from app.services.asset_research.data import canonical_json_hash
+from app.services.asset_research.evidence_registry import EvidenceRegistry
 from app.services.asset_research.redaction import redact_sensitive_data
 from app.services.asset_research.reports import render_markdown
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class AssetResearchArtifactError(ValueError):
@@ -43,12 +49,7 @@ class AssetResearchArtifactError(ValueError):
 
 
 class AssetResearchReportArtifactsService:
-    """Creates only artifacts derived from a report's published decision.
-
-    Candidate decisions are never read by this service.  The database report
-    belongs to the task owner, and every target is re-authorized in the same
-    transaction before content is written.
-    """
+    """Creates only artifacts derived from a report's published decision."""
 
     def __init__(self, db: AsyncSession, *, storage_root: Path | None = None) -> None:
         self.db = db
@@ -134,7 +135,7 @@ class AssetResearchReportArtifactsService:
             export.completed_at = _now()
         except Exception as exc:  # pragma: no cover - exercised by optional PDF runtime failures
             export.status = "FAILED"
-            export.error_code = type(exc).__name__
+            export.error_code = str(getattr(exc, "code", None) or type(exc).__name__)
             export.completed_at = _now()
         record_asset_research_export(export_format=export_format, status=export.status)
         await self.db.flush()
@@ -209,7 +210,7 @@ class AssetResearchReportArtifactsService:
         self.db.add(publication)
         await self.db.flush()
         public_payload = self.public_report_payload(report)
-        if not verify_public_payload(public_payload).passed:
+        if not self.verify_persisted_report(report, public_payload).passed:
             raise AssetResearchArtifactError("REPORT_CITATION_INVALID")
         markdown = render_markdown(public_payload)
         try:
@@ -266,13 +267,66 @@ class AssetResearchReportArtifactsService:
 
     @staticmethod
     def public_report_payload(report: AssetAnalysisReport) -> dict[str, Any]:
-        """Defensively remove shadow and credential fields from legacy report rows."""
+        """Defensively remove shadow/credential fields and enforce frozen disclosure mode."""
         payload = redact_sensitive_data(report.sections_json or {})
         if not isinstance(payload, dict):
             return {}
-        payload.pop("candidate_decision", None)
-        payload.pop("candidate_decision_json", None)
-        return payload
+        disclosure_mode = getattr(report, "disclosure_mode", None)
+        return sanitize_payload_for_disclosure_mode(
+            payload,
+            disclosure_mode=str(disclosure_mode) if isinstance(disclosure_mode, str) else None,
+        )
+
+    @staticmethod
+    def verify_persisted_report(
+        report: AssetAnalysisReport,
+        public_payload: Mapping[str, object],
+    ) -> CitationVerification:
+        """Re-verify a persisted report against its frozen server EvidenceRegistry snapshot."""
+        schema_version = str(getattr(report, "report_schema_version", "v1") or "v1")
+        raw_registry = getattr(report, "evidence_registry_json", None)
+        disclosure_mode = getattr(report, "disclosure_mode", None)
+        effective_mode = str(disclosure_mode) if isinstance(disclosure_mode, str) else None
+
+        if schema_version == "v2" or raw_registry is not None:
+            if not isinstance(raw_registry, Mapping):
+                return CitationVerification(
+                    passed=False,
+                    missing_evidence_ids=(),
+                    invalid_evidence_ids=(),
+                    sections_without_evidence=(),
+                    candidate_fields_exposed=(),
+                    registry_error="EVIDENCE_REGISTRY_MISSING",
+                )
+            try:
+                registry = EvidenceRegistry.from_json_dict(raw_registry)
+            except Exception:
+                return CitationVerification(
+                    passed=False,
+                    missing_evidence_ids=(),
+                    invalid_evidence_ids=(),
+                    sections_without_evidence=(),
+                    candidate_fields_exposed=(),
+                    registry_error="EVIDENCE_REGISTRY_CORRUPT",
+                )
+            expected_hash = getattr(report, "evidence_registry_hash", None)
+            if not isinstance(expected_hash, str) or registry.content_hash() != expected_hash:
+                return CitationVerification(
+                    passed=False,
+                    missing_evidence_ids=(),
+                    invalid_evidence_ids=(),
+                    sections_without_evidence=(),
+                    candidate_fields_exposed=(),
+                    registry_error="EVIDENCE_REGISTRY_HASH_MISMATCH",
+                )
+            return verify_public_payload(
+                public_payload,
+                evidence_registry=registry,
+                require_external_registry=True,
+                disclosure_mode=effective_mode or registry.payload.disclosure_mode,
+            )
+
+        return verify_public_payload(public_payload, disclosure_mode=effective_mode)
 
     async def _publish_to_knowledge_base(
         self,
@@ -402,7 +456,7 @@ class AssetResearchReportArtifactsService:
 
     def _render_public_export(self, report: AssetAnalysisReport, export_format: str) -> bytes:
         payload = self.public_report_payload(report)
-        if not verify_public_payload(payload).passed:
+        if not self.verify_persisted_report(report, payload).passed:
             raise AssetResearchArtifactError("REPORT_CITATION_INVALID")
         markdown = render_markdown(payload)
         if export_format == "MARKDOWN":

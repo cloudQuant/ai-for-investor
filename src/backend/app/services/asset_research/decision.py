@@ -142,14 +142,7 @@ def _apply_option_guard(
 
 
 def _flat_short_is_unsupported_by_product(candidate: ResearchDecision) -> bool:
-    """Return whether a flat/unknown short is invalid for the frozen product.
-
-    The server-owned ``short_open_allowed`` capability determines whether a
-    supported linear product receives ``OPEN`` or ``NONE``. It cannot make a
-    bond, fund, bare crypto asset, or spot pair shortable. Those product types
-    must fail closed even if a future caller accidentally supplies the generic
-    capability flag.
-    """
+    """Return whether a flat/unknown short is invalid for the frozen product."""
     if candidate.asset_type in {"bond", "fund"}:
         return True
     if candidate.asset_type != "crypto":
@@ -166,15 +159,15 @@ def apply_publication_gate(
     *,
     promoted: bool,
     region_restricted: bool,
+    disclosure_mode: str | None = None,
     short_open_allowed: bool = False,
     option_close_context_authorized: bool = False,
 ) -> ResearchDecision:
-    """Publish only an eligible, promoted and compliance-safe research decision.
-
-    This function is deliberately pure so it is shared by interactive runs,
-    retries and schedules.  It never grants execution capability.
-    """
-    if region_restricted:
+    """Publish only an eligible, promoted and compliance-safe research decision."""
+    effective_mode = disclosure_mode or (
+        "REGION_RESTRICTED" if region_restricted else "STANDARD_PUBLIC"
+    )
+    if effective_mode == "REGION_RESTRICTED":
         region_reason = {
             "crypto": "CRYPTO.REGION_RESTRICTED",
             "fx": "FX.REGION_RESTRICTED",
@@ -184,6 +177,12 @@ def apply_publication_gate(
             actionability="REGION_RESTRICTED",
             reason_code=region_reason,
         )
+    if effective_mode == "RESEARCH_DISTRIBUTION_ONLY":
+        dist_reason = {
+            "crypto": "CRYPTO.RESEARCH_DISTRIBUTION_ONLY",
+            "fx": "FX.RESEARCH_DISTRIBUTION_ONLY",
+        }.get(candidate.asset_type, "COMMON.RESEARCH_DISTRIBUTION_ONLY")
+        return _research_only(candidate, reason_code=dist_reason)
     if candidate.quality_status == "REJECTED":
         return _safe_avoid(
             candidate,
@@ -209,9 +208,5 @@ def apply_publication_gate(
         and candidate.position_context in {"FLAT", "UNKNOWN"}
         and _flat_short_is_unsupported_by_product(candidate)
     ):
-        # A bearish view can be recorded for research, but an unsupported
-        # product must never turn a generic capability flag into a naked sell
-        # recommendation. A real long holding may still be reduced/closed by
-        # the common truth table below.
         return _research_only(candidate, reason_code="COMMON.SHORT_OPEN_UNSUPPORTED")
     return _truth_table(candidate, short_open_allowed=short_open_allowed)

@@ -1,0 +1,267 @@
+# Iteration 209 (IT209-16): 4-Stage Parallel Domain Multi-Agent Lineups for All 7 Asset Classes
+schema_version: "asset-research-agents-v2"
+
+depth_tiers:
+  FAST:
+    wall_clock_timeout_seconds: 25.0
+    stage_timeout_seconds: 20.0
+    provider_concurrency: 4
+    max_stage1_analysts: 2
+    max_stage3_officers: 1
+    max_output_tokens_per_agent: 800
+  STANDARD:
+    wall_clock_timeout_seconds: 45.0
+    stage_timeout_seconds: 20.0
+    provider_concurrency: 4
+    max_stage1_analysts: 3
+    max_stage3_officers: 2
+    max_output_tokens_per_agent: 1100
+  DEEP:
+    wall_clock_timeout_seconds: 75.0
+    stage_timeout_seconds: 20.0
+    provider_concurrency: 4
+    max_stage1_analysts: 4
+    max_stage3_officers: 2
+    max_output_tokens_per_agent: 1500
+
+assets:
+  stock:
+    stage_1_domain_analysts:
+      - agent_id: equity_valuation_dividend_analyst
+        role_title: 含息总回报与估值分析师
+        focus: 分析后复权含息总回报、分红再投资、市场板块与相对基准估值定位
+        section_ids: [identity_market, total_return_valuation]
+      - agent_id: fundamentals_balance_sheet_analyst
+        role_title: 财务质量与资产负债分析师
+        focus: 分析盈利质量、现金流持续性与资产负债表稳健度
+        section_ids: [fundamentals_quality]
+      - agent_id: equity_microstructure_analyst
+        role_title: 流动性与市场微观结构分析师
+        focus: 分析成交活跃度、波动率结构与停复牌流动性约束
+        section_ids: [liquidity_microstructure]
+      - agent_id: equity_catalyst_event_analyst
+        role_title: 公告与事件催化分析师
+        focus: 分析财报披露、分红除权及行业政策事件窗口
+        section_ids: [catalysts_news]
+    stage_2_debate:
+      bull_agent_id: equity_bull_researcher
+      bear_agent_id: equity_bear_researcher
+      debate_section_ids: [thesis]
+    stage_3_risk_compliance:
+      - agent_id: equity_calibration_officer
+        role_title: 校准质量与样本审计官
+        section_ids: [source_quality, history]
+      - agent_id: equity_tail_risk_officer
+        role_title: 尾部风险与方法治理官
+        section_ids: [risk_method]
+    stage_4_synthesis:
+      agent_id: equity_chief_synthesizer
+      role_title: 股票首席研报综合官
+      section_ids: [public_decision, scenarios]
+
+  bond:
+    stage_1_domain_analysts:
+      - agent_id: bond_rates_curve_carry_analyst
+        role_title: 利率曲线与骑乘收益分析师
+        focus: 分析全价/净价、YTM/YTW、收益率曲线形态、Carry 与久期凸性风险
+        section_ids: [identity_terms, valuation, curve_carry, rates_risk]
+      - agent_id: bond_credit_covenant_analyst
+        role_title: 信用资质与条款保护分析师
+        focus: 分析偿债能力、信用利差、评级演进与契约保护条款
+        section_ids: [credit]
+      - agent_id: bond_liquidity_option_analyst
+        role_title: 债券可执行性与含权条款分析师
+        focus: 分析双边报价可执行性、赎回回售含权结构与提前偿付风险
+        section_ids: [liquidity, embedded_options]
+      - agent_id: bond_macro_policy_analyst
+        role_title: 宏观货币与政策事件分析师
+        focus: 分析货币政策、资金面利率传导与近期宏观冲击
+        section_ids: [macro_events]
+    stage_2_debate:
+      bull_agent_id: bond_bull_researcher
+      bear_agent_id: bond_bear_researcher
+      debate_section_ids: [thesis]
+    stage_3_risk_compliance:
+      - agent_id: bond_calibration_officer
+        role_title: 固收校准与数据源审计官
+        section_ids: [source_quality, history]
+      - agent_id: bond_risk_method_officer
+        role_title: 固收风险与方法治理官
+        section_ids: [risk_method]
+    stage_4_synthesis:
+      agent_id: bond_chief_synthesizer
+      role_title: 固收首席研报综合官
+      section_ids: [public_decision, scenarios]
+
+  fund:
+    stage_1_domain_analysts:
+      - agent_id: fund_nav_attribution_analyst
+        role_title: 复权净值与超额归因分析师
+        focus: 分析 T+1/T+2 官方复权净值回报、分红复投、合同基准与风险收益特征
+        section_ids: [identity_mechanism, mandate_benchmark, nav_market, relative_return, risk]
+      - agent_id: fund_holdings_drift_analyst
+        role_title: 持仓穿透与风格漂移分析师
+        focus: 分析前十大重仓集中度、行业配置披露时效与风格漂移
+        section_ids: [holdings]
+      - agent_id: fund_governance_fee_analyst
+        role_title: 投研治理与费率结构分析师
+        focus: 分析基金经理任期稳定性、管理托管费率与申赎资金流冲击
+        section_ids: [management, fees, flows_liquidity]
+      - agent_id: fund_etf_microstructure_analyst
+        role_title: ETF 折溢价与跟踪效率分析师
+        focus: 分析二级市场折溢价 bps、IOPV/PCF 申赎套利机制与跟踪误差
+        section_ids: [etf_quality]
+    stage_2_debate:
+      bull_agent_id: fund_bull_researcher
+      bear_agent_id: fund_bear_researcher
+      debate_section_ids: []
+    stage_3_risk_compliance:
+      - agent_id: fund_calibration_officer
+        role_title: 基金披露滞后与样本审计官
+        section_ids: [source_quality, history]
+      - agent_id: fund_compliance_officer
+        role_title: 基金适当性与合规治理官
+        section_ids: [compliance]
+    stage_4_synthesis:
+      agent_id: fund_chief_synthesizer
+      role_title: 基金首席研报综合官
+      section_ids: [public_decision, scenarios]
+
+  futures:
+    stage_1_domain_analysts:
+      - agent_id: futures_term_basis_analyst
+        role_title: 合约映射与期限基差分析师
+        focus: 分析具体交割合约映射、换月窗口、展期收益与升贴水期限结构
+        section_ids: [contract_mapping, market_state, curve_basis]
+      - agent_id: futures_supply_demand_analyst
+        role_title: 库存仓单与供需季节分析师
+        focus: 分析现货基差、注册仓单、库存周期与品种专属基本面
+        section_ids: [supply_demand, fundamentals]
+      - agent_id: futures_cot_catalyst_analyst
+        role_title: 席位持仓与产业事件分析师
+        focus: 分析会员持仓/COT 结构局限性及宏观产业催化事件
+        section_ids: [cot, catalysts]
+      - agent_id: futures_margin_delivery_analyst
+        role_title: 保证金压力与交割流动性分析师
+        focus: 分析保证金制度、涨跌停板压力与临近交割流动性衰减
+        section_ids: [margin_risk, expiry_liquidity]
+    stage_2_debate:
+      bull_agent_id: futures_bull_researcher
+      bear_agent_id: futures_bear_researcher
+      debate_section_ids: [position_matrix]
+    stage_3_risk_compliance:
+      - agent_id: futures_calibration_officer
+        role_title: 期货样本校准与成本审计官
+        section_ids: [history]
+      - agent_id: futures_source_version_officer
+        role_title: 期货时点日历与版本治理官
+        section_ids: [source_version]
+    stage_4_synthesis:
+      agent_id: futures_chief_synthesizer
+      role_title: 期货首席研报综合官
+      section_ids: [public_decision]
+
+  option:
+    stage_1_domain_analysts:
+      - agent_id: option_iv_surface_analyst
+        role_title: 波动率曲面与定价偏差分析师
+        focus: 分析隐含波动率期限结构、微笑偏度 vol_pts 与无套利理论价偏差
+        section_ids: [identity_underlying, terms, iv_surface, valuation]
+      - agent_id: option_greeks_convexity_analyst
+        role_title: Greeks 高阶风险与标的联动分析师
+        focus: 分析标的资产催化以及 Delta/Gamma/Vega/Theta 非线性暴露
+        section_ids: [underlying_market, greeks]
+      - agent_id: option_chain_liquidity_analyst
+        role_title: 期权链盘口深度与到期风险分析师
+        focus: 分析同月合约链双边价差、持仓量与临近最后交易日指派/流动性风险
+        section_ids: [chain_liquidity, expiry_risk]
+      - agent_id: option_payoff_suitability_analyst
+        role_title: 有界损益分布与适当性分析师
+        focus: 分析多头权利金有界下限 -1.0 点质量、盈亏平衡点与有限风险结构
+        section_ids: [payoff, suitability]
+    stage_2_debate:
+      bull_agent_id: option_bull_researcher
+      bear_agent_id: option_bear_researcher
+      debate_section_ids: []
+    stage_3_risk_compliance:
+      - agent_id: option_calibration_officer
+        role_title: 期权多头预测头与到期校准审计官
+        section_ids: [history]
+      - agent_id: option_source_version_officer
+        role_title: 期权估值时点与费率模型治理官
+        section_ids: [source_version]
+    stage_4_synthesis:
+      agent_id: option_chief_synthesizer
+      role_title: 期权首席研报综合官
+      section_ids: [public_decision]
+
+  fx:
+    stage_1_domain_analysts:
+      - agent_id: fx_macro_policy_analyst
+        role_title: 双边宏观与央行政策差分析师
+        focus: 分析标价惯例锁定下的双边增长、通胀与央行政策路径分化
+        section_ids: [identity_settlement, market_state, macro]
+      - agent_id: fx_carry_basis_analyst
+        role_title: 利差套息与远期掉期分析师
+        focus: 分析短端利差 Carry、远期点数与跨币种基差约束
+        section_ids: [carry]
+      - agent_id: fx_positioning_event_analyst
+        role_title: 跨境资金流与头寸事件分析师
+        focus: 分析机构头寸拥挤度、国际收支与宏观日历事件窗口
+        section_ids: [positioning]
+      - agent_id: fx_liquidity_settlement_analyst
+        role_title: 外汇流动性与交割成本分析师
+        focus: 分析 NY17 收盘惯例流动性、点差成本与隔夜展期摩擦
+        section_ids: [liquidity]
+    stage_2_debate:
+      bull_agent_id: fx_bull_researcher
+      bear_agent_id: fx_bear_researcher
+      debate_section_ids: []
+    stage_3_risk_compliance:
+      - agent_id: fx_calibration_officer
+        role_title: 外汇样本校准与截止时点审计官
+        section_ids: [source_quality, history]
+      - agent_id: fx_jurisdiction_compliance_officer
+        role_title: 外汇结算风险与辖区合规治理官
+        section_ids: [risk_compliance]
+    stage_4_synthesis:
+      agent_id: fx_chief_synthesizer
+      role_title: 外汇首席研报综合官
+      section_ids: [public_decision, scenarios]
+
+  crypto:
+    stage_1_domain_analysts:
+      - agent_id: crypto_microstructure_venue_analyst
+        role_title: 跨所微观结构与流动性分析师
+        focus: 分析单所 USDT 与多所 USD 复合基准物理隔离、盘口深度与跨所价差异常，绑定主现货参考价与中位回报分位数
+        section_ids: [identity_product, market, microstructure]
+      - agent_id: crypto_derivatives_funding_analyst
+        role_title: 永续资金费率与衍生品清算分析师
+        focus: 分析永续资金费累计率 crypto.perp_funding_cum_ratio (ratio)、期现基差、未平仓合约与连环清算脆弱度
+        section_ids: [derivatives]
+      - agent_id: crypto_onchain_tokenomics_analyst
+        role_title: 链上供给与代币经济学分析师
+        focus: 分析链上活跃度、代币迁移/解锁排期、协议收入与治理提案，严格区分 FORWARD_ONLY 特征可用边界
+        section_ids: [onchain, tokenomics]
+      - agent_id: crypto_custody_depeg_analyst
+        role_title: 稳定币脱锚与场所托管风险分析师
+        focus: 分析 USDT/USDC 脱锚 crypto.stablecoin_depeg_bps (bps)、跨链桥/预言机安全、监管动态与场所托管风险
+        section_ids: [events, custody_risk]
+    stage_2_debate:
+      bull_agent_id: crypto_bull_researcher
+      bear_agent_id: crypto_bear_researcher
+      debate_section_ids: []
+    stage_3_risk_compliance:
+      - agent_id: crypto_calibration_officer
+        role_title: 加密多期限有效样本与校准审计官
+        focus: 核验 1d-365d 六期限活跃成熟日期桶有效样本量 N_eff、双基准 BH-FDR 校准状态与 SCENARIO_CONE_ONLY 降级边界
+        section_ids: [source_quality, history]
+      - agent_id: crypto_compliance_guard
+        role_title: 加密辖区披露与风险预算治理官
+        focus: 执行 REGION_RESTRICTED 与 RESEARCH_DISTRIBUTION_ONLY 双态字段可见性治理，严禁杠杆推荐、买卖指令与自动下单
+        section_ids: []
+    stage_4_synthesis:
+      agent_id: crypto_chief_synthesizer
+      role_title: 数字货币首席研报综合官
+      focus: 汇总四位加密领域专家与多空辩论证据，严格通过外部 EvidenceRegistry 绑定现货分布与辅助指标 NumericClaim
+      section_ids: [public_decision, scenarios]

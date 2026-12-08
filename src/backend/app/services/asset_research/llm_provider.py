@@ -1,4 +1,4 @@
-"""Provider wiring for optional asset-research LLM report generation."""
+"""Provider wiring for optional asset-research LLM and 4-stage multi-agent report generation."""
 
 from __future__ import annotations
 
@@ -22,9 +22,42 @@ class AssetResearchLlmConfig:
     api_key: str | None
     max_tokens: int
     budget_limits: LlmBudgetLimits
+    public_output_enabled: bool = False
+    multi_agent_enabled: bool = False
 
 
-def asset_research_llm_config(settings: Settings | None = None) -> AssetResearchLlmConfig:
+def budget_limits_for_depth(
+    settings: Settings | None = None,
+    *,
+    depth_tier: str = "FAST",
+) -> LlmBudgetLimits:
+    """Resolve per-task and daily/monthly token & USD caps for a research depth tier."""
+    resolved = settings or get_settings()
+    tier = str(depth_tier or "FAST").strip().upper()
+    if tier == "DEEP":
+        per_task_tokens = resolved.ASSET_RESEARCH_LLM_DEEP_TOKENS
+        per_task_cost_usd = resolved.ASSET_RESEARCH_LLM_DEEP_COST_USD
+    elif tier == "STANDARD":
+        per_task_tokens = resolved.ASSET_RESEARCH_LLM_STANDARD_TOKENS
+        per_task_cost_usd = resolved.ASSET_RESEARCH_LLM_STANDARD_COST_USD
+    else:
+        per_task_tokens = resolved.ASSET_RESEARCH_LLM_FAST_TOKENS
+        per_task_cost_usd = resolved.ASSET_RESEARCH_LLM_FAST_COST_USD
+    return LlmBudgetLimits(
+        per_task_tokens=per_task_tokens,
+        daily_tokens=resolved.ASSET_RESEARCH_LLM_DAILY_TOKENS,
+        monthly_tokens=resolved.ASSET_RESEARCH_LLM_MONTHLY_TOKENS,
+        per_task_cost_usd=per_task_cost_usd,
+        daily_cost_usd=resolved.ASSET_RESEARCH_LLM_DAILY_COST_USD,
+        monthly_cost_usd=resolved.ASSET_RESEARCH_LLM_MONTHLY_COST_USD,
+    )
+
+
+def asset_research_llm_config(
+    settings: Settings | None = None,
+    *,
+    depth_tier: str = "FAST",
+) -> AssetResearchLlmConfig:
     """Build provider config from server settings without exposing env secrets."""
     resolved = settings or get_settings()
     api_key: str | None = None
@@ -33,19 +66,14 @@ def asset_research_llm_config(settings: Settings | None = None) -> AssetResearch
         api_key = os.environ.get(api_key_env)
     return AssetResearchLlmConfig(
         enabled=bool(resolved.ASSET_RESEARCH_LLM_REPORT_ENABLED),
+        public_output_enabled=bool(resolved.ASSET_RESEARCH_LLM_PUBLIC_OUTPUT_ENABLED),
+        multi_agent_enabled=bool(getattr(resolved, "ASSET_RESEARCH_MULTI_AGENT_ENABLED", False)),
         model=resolved.ASSET_RESEARCH_LLM_MODEL.strip(),
         provider=resolved.ASSET_RESEARCH_LLM_PROVIDER.strip(),
         base_url=resolved.ASSET_RESEARCH_LLM_BASE_URL,
         api_key=api_key,
         max_tokens=resolved.ASSET_RESEARCH_LLM_MAX_TOKENS,
-        budget_limits=LlmBudgetLimits(
-            per_task_tokens=resolved.ASSET_RESEARCH_LLM_PER_TASK_TOKENS,
-            daily_tokens=resolved.ASSET_RESEARCH_LLM_DAILY_TOKENS,
-            monthly_tokens=resolved.ASSET_RESEARCH_LLM_MONTHLY_TOKENS,
-            per_task_cost_usd=resolved.ASSET_RESEARCH_LLM_PER_TASK_COST_USD,
-            daily_cost_usd=resolved.ASSET_RESEARCH_LLM_DAILY_COST_USD,
-            monthly_cost_usd=resolved.ASSET_RESEARCH_LLM_MONTHLY_COST_USD,
-        ),
+        budget_limits=budget_limits_for_depth(resolved, depth_tier=depth_tier),
     )
 
 

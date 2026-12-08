@@ -2,21 +2,40 @@
 
 from __future__ import annotations
 
-import json
-from hashlib import sha256
+import math
 from typing import Any
 
 from app.schemas.asset_research import (
+    DisclosureMode,
     InstrumentIdentity,
+    NumericClaim,
     RawAssetSnapshot,
     ReportSection,
     ResearchDecision,
+)
+from app.services.asset_research.compliance import sanitize_payload_for_disclosure_mode
+from app.services.asset_research.evidence_registry import (
+    content_addressed_evidence_id,
+    infer_detail_unit,
 )
 
 # These chapter contracts come directly from the six asset requirement
 # documents.  IDs are stable export/evidence keys, rather than translated
 # headings, so report revisions can remain comparable across locales.
 _ASSET_REPORT_OUTLINES: dict[str, tuple[tuple[str, str], ...]] = {
+    "stock": (
+        ("identity_market", "股票身份、上市板块与基准归属"),
+        ("public_decision", "公开建议"),
+        ("source_quality", "数据日期、复权口径与完整性"),
+        ("total_return_valuation", "含息后复权总回报、分红与估值"),
+        ("fundamentals_quality", "财务质量、盈利能力与资产负债"),
+        ("liquidity_microstructure", "成交活跃度、波动与市场微观结构"),
+        ("catalysts_news", "催化剂、公告与市场事件"),
+        ("scenarios", "多期限概率锥与总回报情景"),
+        ("thesis", "正方、反方证据和失效条件"),
+        ("history", "历史预测、成熟样本和校准质量"),
+        ("risk_method", "风险提示与方法版本"),
+    ),
     "bond": (
         ("identity_terms", "债券身份、市场和关键条款"),
         ("public_decision", "公开建议"),
@@ -121,13 +140,7 @@ def asset_report_outline(asset_type: str) -> tuple[tuple[str, str], ...]:
 def build_asset_report_sections(
     *, snapshot: RawAssetSnapshot, published_decision: ResearchDecision
 ) -> list[ReportSection]:
-    """Build public-only asset chapters without exposing candidate signal data.
-
-    The deterministic skeleton gives every consumer a stable section order.
-    Asset adapters may enrich the public ``asset_details`` and evidence IDs;
-    missing data is rendered as missing rather than being converted into zero
-    or an invented narrative.
-    """
+    """Build public-only asset chapters without exposing candidate signal data."""
     details = (
         published_decision.asset_details.model_dump(mode="json")
         if published_decision.asset_details is not None
@@ -135,22 +148,28 @@ def build_asset_report_sections(
     )
     source = snapshot.source_manifest
     source_id = str(source.get("source_id") or source.get("provider") or "未登记来源")
-    source_snapshot_evidence_id = _content_addressed_evidence_id(
+    source_snapshot_evidence_id = content_addressed_evidence_id(
         "source_snapshot",
         snapshot.content_hash,
         {"source_id": source_id},
     )
-    decision_evidence_id = _content_addressed_evidence_id(
+    decision_evidence_id = content_addressed_evidence_id(
         "published_decision",
         snapshot.content_hash,
         published_decision.model_dump(mode="json"),
     )
-    quality_evidence_id = _content_addressed_evidence_id(
+    quality_evidence_id = content_addressed_evidence_id(
         "quality",
         snapshot.content_hash,
         {"reason_codes": published_decision.reason_codes},
     )
     detail_evidence_ids = _detail_evidence_ids(snapshot.content_hash, details)
+    detail_claims = _detail_numeric_claims(
+        snapshot=snapshot,
+        published_decision=published_decision,
+        details=details,
+        evidence_ids=detail_evidence_ids,
+    )
     facts = _safe_detail_facts(details, detail_evidence_ids)
     quality_text = "；".join(published_decision.reason_codes) or "当前未记录额外质量否决"
     decision_text = (
@@ -175,37 +194,73 @@ def build_asset_report_sections(
         if section_id == "public_decision":
             markdown = decision_text
             evidence_ids = [decision_evidence_id]
+            claims: list[NumericClaim] = []
         elif section_id == "source_quality":
             markdown = source_text
             evidence_ids = [source_snapshot_evidence_id, quality_evidence_id]
+            claims = []
         else:
             markdown = standard_text
             evidence_ids = [source_snapshot_evidence_id, *detail_evidence_ids.values()]
+            claims = [
+                claim.model_copy(update={"claim_id": f"{section_id}:{claim.claim_id}"})
+                for claim in detail_claims
+            ]
         sections.append(
             ReportSection(
-                section_id=section_id, title=title, markdown=markdown, evidence_ids=evidence_ids
+                section_id=section_id,
+                title=title,
+                markdown=markdown,
+                evidence_ids=evidence_ids,
+                claims=claims,
             )
         )
     return sections
 
 
 def _detail_evidence_ids(snapshot_content_hash: str, details: dict[str, Any]) -> dict[str, str]:
-    """Create immutable field-level evidence IDs for public scalar report facts.
-
-    A report can safely show public derived values, but an auditor must be able
-    to bind each value to the exact frozen source snapshot that produced it.
-    The ID therefore covers the source snapshot hash, field name and rendered
-    value.  It does not reveal any raw provider payload.
-    """
+    """Create immutable field-level evidence IDs for public scalar report facts."""
     evidence_ids: dict[str, str] = {}
     for key, value in sorted(details.items()):
         if key == "kind" or value is None or isinstance(value, (dict, list)):
             continue
         if isinstance(value, (str, int, float, bool)):
-            evidence_ids[key] = _content_addressed_evidence_id(
+            evidence_ids[key] = content_addressed_evidence_id(
                 "detail", snapshot_content_hash, {"field": key, "value": value}
             )
     return evidence_ids
+
+
+def _detail_numeric_claims(
+    *,
+    snapshot: RawAssetSnapshot,
+    published_decision: ResearchDecision,
+    details: dict[str, Any],
+    evidence_ids: dict[str, str],
+) -> list[NumericClaim]:
+    claims: list[NumericClaim] = []
+    asset_type = snapshot.identity.asset_type
+    currency = snapshot.identity.currency
+    for key in sorted(evidence_ids):
+        raw_val = details.get(key)
+        if (
+            isinstance(raw_val, (int, float))
+            and not isinstance(raw_val, bool)
+            and math.isfinite(float(raw_val))
+        ):
+            claims.append(
+                NumericClaim(
+                    claim_id=f"detail-{key}",
+                    metric_code=f"{asset_type}.{key}",
+                    horizon_code=published_decision.horizon_code,
+                    value=float(raw_val),
+                    unit=infer_detail_unit(key, default_currency=currency),
+                    canonical_id=snapshot.identity.canonical_id,
+                    as_of_at=snapshot.cutoff_at,
+                    evidence_id=evidence_ids[key],
+                )
+            )
+    return claims
 
 
 def _safe_detail_facts(details: dict[str, Any], evidence_ids: dict[str, str]) -> str:
@@ -219,19 +274,7 @@ def _safe_detail_facts(details: dict[str, Any], evidence_ids: dict[str, str]) ->
 def _content_addressed_evidence_id(
     evidence_kind: str, snapshot_content_hash: str, payload: dict[str, Any]
 ) -> str:
-    """Return a stable public evidence key without exposing raw source fields."""
-    canonical_payload = json.dumps(
-        {
-            "evidence_kind": evidence_kind,
-            "snapshot_content_hash": snapshot_content_hash,
-            "payload": payload,
-        },
-        ensure_ascii=False,
-        separators=(",", ":"),
-        sort_keys=True,
-        default=str,
-    )
-    return f"{evidence_kind}:{sha256(canonical_payload.encode('utf-8')).hexdigest()}"
+    return content_addressed_evidence_id(evidence_kind, snapshot_content_hash, payload)
 
 
 def build_report_payload(
@@ -239,9 +282,11 @@ def build_report_payload(
     identity: InstrumentIdentity,
     published_decision: ResearchDecision,
     sections: list[ReportSection],
+    disclosure_mode: DisclosureMode | None = None,
+    term_forecasts: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build the public report payload without exposing a candidate decision."""
-    return {
+    payload: dict[str, Any] = {
         "meta": {
             "asset_type": identity.asset_type,
             "canonical_id": identity.canonical_id,
@@ -253,6 +298,11 @@ def build_report_payload(
         "sections": [section.model_dump(mode="json") for section in sections],
         "disclaimer": "本报告仅供研究参考，不构成投资建议；系统不连接账户或创建订单。",
     }
+    if disclosure_mode is not None:
+        payload["disclosure_mode"] = disclosure_mode
+    if term_forecasts is not None:
+        payload["term_forecasts"] = term_forecasts
+    return sanitize_payload_for_disclosure_mode(payload, disclosure_mode=disclosure_mode)
 
 
 def render_markdown(payload: dict[str, Any]) -> str:
