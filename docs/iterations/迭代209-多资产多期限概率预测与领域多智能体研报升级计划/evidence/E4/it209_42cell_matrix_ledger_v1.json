@@ -1,0 +1,3455 @@
+{
+  "schema_version": "it209.42cell_matrix_ledger.v1",
+  "iteration": "209",
+  "plan_version": "v2.1",
+  "execution_disabled": true,
+  "total_asset_classes": 7,
+  "horizons_per_asset": [
+    "1d",
+    "7d",
+    "30d",
+    "90d",
+    "180d",
+    "365d"
+  ],
+  "total_cells": 42,
+  "signoff_separation": {
+    "e1_e3_engineering_contract_status": "VERIFIED_GREEN",
+    "e4_historical_oof_live_warehouse_status": "PENDING_LIVE_WAREHOUSE_HUMAN_REVIEW",
+    "e5_real_wall_clock_shadow_promotion_status": "PENDING_WALL_CLOCK_MATURITY",
+    "live_warehouse_e4_human_signoff_required": true
+  },
+  "verified_degradation_contracts": [
+    "EXPIRY_CAPPED",
+    "COMMON.CALENDAR_COVERAGE_INSUFFICIENT",
+    "COMMON.CALENDAR_CLOSE_TIME_MISSING",
+    "SCENARIO_CONE_ONLY",
+    "REGION_RESTRICTED",
+    "RESEARCH_DISTRIBUTION_ONLY",
+    "OPTION.IV_NOT_APPLICABLE_AT_EXPIRY",
+    "FUND.NOT_APPLICABLE_OFF_EXCHANGE"
+  ],
+  "cells": [
+    {
+      "cell_index": 1,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.353201164,
+      "flat_probability": 0.290420596,
+      "down_probability": 0.35637824,
+      "gross_up_probability": 0.498409552,
+      "return_quantiles": {
+        "p10": -0.0036756630260779883,
+        "p25": -0.001839419536449056,
+        "p50": -1.1620290302884856e-05,
+        "p75": 0.0018195259624768894,
+        "p90": 0.003665897183237194
+      },
+      "price_quantiles": {
+        "p10": 3795.995723870643,
+        "p25": 3802.991811566129,
+        "p50": 3809.955726693946,
+        "p75": 3816.932393917037,
+        "p90": 3823.967068268134
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "baaa58c324ef369f7793ef45a87c9080bbe93abedc0ebcb3543da70c6225cc5a",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.0037167589164889474,
+            "p25": -0.001880515426860015,
+            "p50": -5.271618071384376e-05,
+            "p75": 0.0017784300720659306,
+            "p90": 0.003624801292826235
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-07-02T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 2,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.0012390271,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.428428443,
+      "flat_probability": 0.134182259,
+      "down_probability": 0.437389298,
+      "gross_up_probability": 0.495781196,
+      "return_quantiles": {
+        "p10": -0.009743850065815239,
+        "p25": -0.004908748741914679,
+        "p50": -8.132682645954696e-05,
+        "p75": 0.00476951404913653,
+        "p90": 0.009675479448005089
+      },
+      "price_quantiles": {
+        "p10": 3772.875931249244,
+        "p25": 3791.297667293305,
+        "p50": 3809.690144791189,
+        "p75": 3828.1718485272104,
+        "p90": 3846.8635766968996
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "61c5519548212b20627f63a3c3bf5fd9e1844a417cbfb0683356586f46b4ded0",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.010031521298691951,
+            "p25": -0.005196419974791392,
+            "p50": -0.0003689980593362593,
+            "p75": 0.004481842816259817,
+            "p90": 0.009387808215128376
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-07-08T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 3,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.0025634862,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.020231068762165374,
+        "p25": -0.010307591144031746,
+        "p50": -0.0003483211230820832,
+        "p75": 0.009711168984899309,
+        "p90": 0.019937913135218685
+      },
+      "price_quantiles": {
+        "p10": 3732.91962801615,
+        "p25": 3770.728077741239,
+        "p50": 3808.6728965210573,
+        "p75": 3846.999553832466,
+        "p90": 3885.963449045183
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "78f6ec717f41ac1efab2aaf638d29b9dd707b8eb8c998f424e54fce6a702595e",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.02146394547449414,
+            "p25": -0.011540467856360512,
+            "p50": -0.0015811978354108502,
+            "p75": 0.008478292272570541,
+            "p90": 0.01870503642288992
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-07-31T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 4,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "EXPIRY_CAPPED_60d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.0036231184,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.028671856975675016,
+        "p25": -0.014738232016398808,
+        "p50": -0.0006961670256736004,
+        "p75": 0.0135460271039375,
+        "p90": 0.028085264252630932
+      },
+      "price_quantiles": {
+        "p10": 3700.7602249226784,
+        "p25": 3753.847336017521,
+        "p50": 3807.3476036321836,
+        "p75": 3861.6103632660024,
+        "p90": 3917.004856802524
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "ef3e2fe035cd5f3c93f28813e50cb9fdaf88b0f17ae4fe300519b6d3221ddbfd",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.031137610400332548,
+            "p25": -0.017203985441056342,
+            "p50": -0.0031619204503311347,
+            "p75": 0.011080273679279965,
+            "p90": 0.025619510827973396
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-08-30T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 5,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "EXPIRY_CAPPED_60d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.0036231184,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.028671856975675016,
+        "p25": -0.014738232016398808,
+        "p50": -0.0006961670256736004,
+        "p75": 0.0135460271039375,
+        "p90": 0.028085264252630932
+      },
+      "price_quantiles": {
+        "p10": 3700.7602249226784,
+        "p25": 3753.847336017521,
+        "p50": 3807.3476036321836,
+        "p75": 3861.6103632660024,
+        "p90": 3917.004856802524
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "655e013466196ed26485a43299fab233c9ed04057079c64112449f7b04cf2c3c",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.031137610400332548,
+            "p25": -0.017203985441056342,
+            "p50": -0.0031619204503311347,
+            "p75": 0.011080273679279965,
+            "p90": 0.025619510827973396
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-08-30T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 6,
+      "asset_type": "futures",
+      "canonical_id": "futures:CFFEX:IF2612:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "EXPIRY_CAPPED_60d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "futures.contract_settlement_return_ratio",
+      "unit": "ratio",
+      "return_basis": "contract_settlement",
+      "price_basis": "contract_settlement_price",
+      "currency": "CNY",
+      "base_reference_value": 3810.0,
+      "neutral_band_tau": 0.0036231184,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.028671856975675016,
+        "p25": -0.014738232016398808,
+        "p50": -0.0006961670256736004,
+        "p75": 0.0135460271039375,
+        "p90": 0.028085264252630932
+      },
+      "price_quantiles": {
+        "p10": 3700.7602249226784,
+        "p25": 3753.847336017521,
+        "p50": 3807.3476036321836,
+        "p75": 3861.6103632660024,
+        "p90": 3917.004856802524
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "CFFEX",
+      "head_spec_hash": "f50d448ffb889e53b0dd4fa19142968d1cf5abd3be1f04acd1d3d68c120cc2b2",
+      "auxiliary_projections": [
+        {
+          "metric_code": "futures.roll_adjusted_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.031137610400332548,
+            "p25": -0.017203985441056342,
+            "p50": -0.0031619204503311347,
+            "p75": 0.011080273679279965,
+            "p90": 0.025619510827973396
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0104986877,
+        "total_cost": 0.001,
+        "net_return": 0.0094986877,
+        "exit_observed_at": "2026-08-30T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "futures.roll_adjusted_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 7,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.362041189,
+      "flat_probability": 0.274077552,
+      "down_probability": 0.363881259,
+      "gross_up_probability": 0.49905607,
+      "return_quantiles": {
+        "p10": -0.0038234908051709934,
+        "p25": -0.0019390152136359274,
+        "p50": -7.294159246638154e-06,
+        "p75": 0.0019281656909565861,
+        "p90": 0.003823521740099116
+      },
+      "price_quantiles": {
+        "p10": 102.0084745415505,
+        "p25": 102.20144484212369,
+        "p50": 102.39925307809315,
+        "p75": 102.59744416675397,
+        "p90": 102.79152862618615
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "522569d4591ffe47adc39de8a9b7b696e51b160364f39d6982b69157c75e6a93",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -8.956852153530184,
+            "p25": -4.44409965557178,
+            "p50": 0.164138083007325,
+            "p75": 4.763473926791347,
+            "p90": 9.250320573303409
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2026-07-02T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 0.164138083,
+            "point_error": -0.164138083,
+            "abs_error": 0.164138083,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 8,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.446651712,
+      "flat_probability": 0.101446227,
+      "down_probability": 0.451902061,
+      "gross_up_probability": 0.497499135,
+      "return_quantiles": {
+        "p10": -0.010113816722884694,
+        "p25": -0.005152632341420383,
+        "p50": -5.104532300312802e-05,
+        "p75": 0.0050767026834737695,
+        "p90": 0.010114020027392066
+      },
+      "price_quantiles": {
+        "p10": 101.36434516757662,
+        "p25": 101.87237044823856,
+        "p50": 102.39477295892448,
+        "p75": 102.91985435478772,
+        "p90": 103.43567565080497
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "f6b35e017beddac76560db6ecb1dbb53b6934e89c5f510e68f498ea3d267b7e2",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -23.053602804945232,
+            "p25": -11.05999008133024,
+            "p50": 1.1489337436147535,
+            "p75": 13.295569501751077,
+            "p90": 25.10791326714229
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2026-07-08T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 1.1489337436,
+            "point_error": -1.1489337436,
+            "abs_error": 1.1489337436,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 9,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.0017298752,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.020922525371491564,
+        "p25": -0.010742958858776656,
+        "p50": -0.00021856712660942213,
+        "p75": 0.010417790269410284,
+        "p90": 0.020923205181116383
+      },
+      "price_quantiles": {
+        "p10": 100.25753340195928,
+        "p25": 101.29992101286128,
+        "p50": 102.3776187262352,
+        "p75": 103.46678172358762,
+        "p90": 104.54253621054632
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "66a6f4dfebfd82a99ad56166c7572291f1db50124face7828290315a3464d910",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -45.41402407767436,
+            "p25": -20.401131430755076,
+            "p50": 4.923529035958507,
+            "p75": 29.981604588737632,
+            "p90": 54.21866771424932
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2026-07-31T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 4.923529036,
+            "point_error": -4.923529036,
+            "abs_error": 4.923529036,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 10,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "90d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.0029930452,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.036189918355185854,
+        "p25": -0.018786036331498408,
+        "p50": -0.0006546044394521737,
+        "p75": 0.01781187040410976,
+        "p90": 0.03619088308738831
+      },
+      "price_quantiles": {
+        "p10": 98.69415236042897,
+        "p25": 100.47630987965456,
+        "p50": 102.3329685054001,
+        "p75": 104.22393552938084,
+        "p90": 106.10594642814857
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "2032d26fd66739ff45678bc3b6c02d983cd9e69392a0c0a8b73828d3032cbe7c",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -72.95937590930681,
+            "p25": -29.199821901500734,
+            "p50": 14.767975345075298,
+            "p75": 57.93805127851871,
+            "p90": 99.37586562063167
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2026-09-29T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 14.7679753451,
+            "point_error": -14.7679753451,
+            "abs_error": 14.7679753451,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 11,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "180d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.0042292823,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.0511160976504183,
+        "p25": -0.026814656620315968,
+        "p50": -0.0013072917788656613,
+        "p75": 0.02486862573405765,
+        "p90": 0.05111607751420448
+      },
+      "price_quantiles": {
+        "p10": 97.16571160059716,
+        "p25": 99.65417916207964,
+        "p50": 102.26613332184417,
+        "p75": 104.9465472751675,
+        "p90": 107.63428633745455
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "ce776ed201cca656dee8b0c88352e9be817b830a73148b4f1713b2cb2a12ebc8",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -95.28615976963232,
+            "p25": -32.79222695975892,
+            "p50": 29.53138616624896,
+            "p75": 90.26320721732112,
+            "p90": 148.12378109851716
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2026-12-28T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 29.5313861662,
+            "point_error": -29.5313861662,
+            "abs_error": 29.5313861662,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 12,
+      "asset_type": "bond",
+      "canonical_id": "bond:IB:240015:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "365d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "bond.dirty_total_return_ratio",
+      "unit": "ratio",
+      "return_basis": "dirty_total_return_equiv",
+      "price_basis": "dirty_total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 102.4,
+      "neutral_band_tau": 0.0060185188,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.07267845277606565,
+        "p25": -0.03869971559060937,
+        "p50": -0.002646725495101145,
+        "p75": 0.0347584103512277,
+        "p90": 0.07267382834299178
+      },
+      "price_quantiles": {
+        "p10": 94.95772643573088,
+        "p25": 98.4371491235216,
+        "p50": 102.12897530930165,
+        "p75": 105.95926121996573,
+        "p90": 109.84180002232236
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "IB_CN_BOND",
+      "head_spec_hash": "d0ea1fc24c6a33d33939bc3d08927b3efc76282c2f02bb45c01996cc1dc3abcb",
+      "auxiliary_projections": [
+        {
+          "metric_code": "bond.ytm_change_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -119.46149605474234,
+            "p25": -29.186691312446914,
+            "p50": 59.873155940717005,
+            "p75": 145.71360854906993,
+            "p90": 226.61536375253726
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.00390625,
+        "total_cost": 0.001,
+        "net_return": 0.00290625,
+        "exit_observed_at": "2027-07-01T09:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "bond.ytm_change_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 0.0,
+            "point_estimate": 59.8731559407,
+            "point_error": -59.8731559407,
+            "abs_error": 59.8731559407,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 13,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.357689497,
+      "flat_probability": 0.281429792,
+      "down_probability": 0.360880711,
+      "gross_up_probability": 0.498412223,
+      "return_quantiles": {
+        "p10": -0.00379401898551266,
+        "p25": -0.0018986949549877027,
+        "p50": -1.1975126190459066e-05,
+        "p75": 0.001878311185983155,
+        "p90": 0.0037844270646680282
+      },
+      "price_quantiles": {
+        "p10": 7.172683063304309,
+        "p25": 7.186329396324089,
+        "p50": 7.199913779091429,
+        "p75": 7.21352384053908,
+        "p90": 7.22724787486561
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "134fbc2f64101e5faa4832d2d70892e78846edd1f3303f49033cac1da5549415",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.003835114875923619,
+            "p25": -0.0019397908453986615,
+            "p50": -5.3071016601417974e-05,
+            "p75": 0.0018372152955721962,
+            "p90": 0.003743331174257069
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2026-07-02T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 14,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.001023205,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.442224345,
+      "flat_probability": 0.106637383,
+      "down_probability": 0.451138272,
+      "gross_up_probability": 0.495788323,
+      "return_quantiles": {
+        "p10": -0.010056525299897316,
+        "p25": -0.005066595103721941,
+        "p50": -8.380969027193097e-05,
+        "p75": 0.004923930308434042,
+        "p90": 0.009989371308713788
+      },
+      "price_quantiles": {
+        "p10": 7.12759301784074,
+        "p25": 7.163520515253202,
+        "p50": 7.199396570230043,
+        "p75": 7.235452298220726,
+        "p90": 7.271923473422739
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "f45f1946a0bbd2f215e8d1ba8cb52adc124990942a630eeb79d9a20d036bff15",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.010344196532774028,
+            "p25": -0.005354266336598653,
+            "p50": -0.00037148092314864334,
+            "p75": 0.00463625907555733,
+            "p90": 0.009701700075837075
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2026-07-08T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 15,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.0021169609,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.020876397166475578,
+        "p25": -0.010637802350447097,
+        "p50": -0.0003589475454659993,
+        "p75": 0.01002669813585229,
+        "p90": 0.02058844344120203
+      },
+      "price_quantiles": {
+        "p10": 7.049689940401376,
+        "p25": 7.123407823076781,
+        "p50": 7.197415577672645,
+        "p75": 7.272192226578137,
+        "p90": 7.348236792776655
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "0c3b7abd8ce7ffd340fcec5412a88caf512e3741b669d26b1039aabd6726973b",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.022109273878804344,
+            "p25": -0.011870679062775863,
+            "p50": -0.0015918242577947664,
+            "p75": 0.008793821423523522,
+            "p90": 0.019355566728873265
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2026-07-31T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 16,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "90d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.0036627841,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.03628316262443994,
+        "p25": -0.018780499708352858,
+        "p50": -0.0010754647390175164,
+        "p75": 0.01694903826287549,
+        "p90": 0.03541848440021394
+      },
+      "price_quantiles": {
+        "p10": 6.938761229104032,
+        "p25": 7.06478040209986,
+        "p50": 7.192256653879074,
+        "p75": 7.322033075492703,
+        "p90": 7.45501308768154
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "66eb2b7e3c0f3bd70d8b534bb8240eb6ec4deb28fa482604b092dfb5338b1672",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.03998179276142624,
+            "p25": -0.02247912984533916,
+            "p50": -0.004774094876003818,
+            "p75": 0.013250408125889188,
+            "p90": 0.03171985426322764
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2026-09-29T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 17,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "180d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.0051756476,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.05148029782551822,
+        "p25": -0.027047423992972913,
+        "p50": -0.0021482259427563007,
+        "p75": 0.0233881769197321,
+        "p90": 0.04974958422743059
+      },
+      "price_quantiles": {
+        "p10": 6.829341855656269,
+        "p25": 7.0052585472505955,
+        "p50": 7.184532773212155,
+        "p75": 7.368394873822072,
+        "p90": 7.558197006437501
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "db705c220f832b7d620d89b16906a30786a78db852e3cb8985af5f184e4629f5",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.05887755809949082,
+            "p25": -0.03444468426694552,
+            "p50": -0.009545486216728903,
+            "p75": 0.0159909166457595,
+            "p90": 0.04235232395345798
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2026-12-28T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 18,
+      "asset_type": "fx",
+      "canonical_id": "fx:CFETS:USDCNY:SPOT:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "365d",
+      "delivery_sub_iteration": "209B",
+      "delivery_task": "IT209-11",
+      "primary_metric_code": "fx.spot_mid_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_mid:CNY_PER_USD",
+      "price_basis": "spot_mid_cny_per_usd",
+      "currency": "CNY",
+      "base_reference_value": 7.2,
+      "neutral_band_tau": 0.0073652524,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.07365682904017719,
+        "p25": -0.03951620553015959,
+        "p50": -0.004348833602074773,
+        "p75": 0.032106164473842014,
+        "p90": 0.0701447111899143
+      },
+      "price_quantiles": {
+        "p10": 6.669670830910724,
+        "p25": 6.915483320182851,
+        "p50": 7.168688398065062,
+        "p75": 7.431164384211663,
+        "p90": 7.705041920567383
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "FX_NY17",
+      "head_spec_hash": "7b94c5250c9933bb489b9658d7762ba1c3edc50ad32cb498a9fa386e78ca824d",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fx.carry_inclusive_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.08865682904017719,
+            "p25": -0.05451620553015959,
+            "p50": -0.01934883360207477,
+            "p75": 0.017106164473842014,
+            "p90": 0.055144711189914306
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0027777778,
+        "total_cost": 0.001,
+        "net_return": 0.0017777778,
+        "exit_observed_at": "2027-07-01T21:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fx.carry_inclusive_return_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 19,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.374450586,
+      "flat_probability": 0.247813046,
+      "down_probability": 0.377736368,
+      "gross_up_probability": 0.498401341,
+      "return_quantiles": {
+        "p10": -0.004370296334011615,
+        "p25": -0.0021611638904173334,
+        "p50": -1.3724104650091752e-05,
+        "p75": 0.002138337166538058,
+        "p90": 0.004361911157402964
+      },
+      "price_quantiles": {
+        "p10": 3385.1409924643604,
+        "p25": 3392.652042772581,
+        "p50": 3399.95333804419,
+        "p75": 3407.270346366229,
+        "p90": 3414.83049793517
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "1902375b0732e622a629aed5fd8b859fb7971616ef3c594f0239e5d21aeef420",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.0002542562584220407,
+            "p25": 9.881489732213057e-06,
+            "p50": 0.00030000000000000003,
+            "p75": 0.0005901185102677869,
+            "p90": 0.0008542562584220408
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.22164830144601755,
+            "p50": 2.9016483014460177,
+            "p75": 5.581648301446018,
+            "p90": 8.021648301446017
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2026-07-02T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 2.9016483014,
+            "point_error": 0.09835169860000015,
+            "abs_error": 0.09835169860000015,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 20,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.0015154176,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.425441816,
+      "flat_probability": 0.140102517,
+      "down_probability": 0.434455667,
+      "gross_up_probability": 0.495759104,
+      "return_quantiles": {
+        "p10": -0.011578154790552993,
+        "p25": -0.005766110660950485,
+        "p50": -9.604627315952028e-05,
+        "p75": 0.0056063541982295075,
+        "p90": 0.01151944539095838
+      },
+      "price_quantiles": {
+        "p10": 3360.63427371212,
+        "p25": 3380.3952237527683,
+        "p50": 3399.673442671258,
+        "p75": 3419.06160427398,
+        "p90": 3439.1661143292586
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "daf3db688bba42acb0ca0339674926dc19152577b6ce98c2e7ecb45c845ae17a",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": 0.0006335757776141317,
+            "p25": 0.0013324185710948972,
+            "p50": 0.0021000000000000003,
+            "p75": 0.0028675814289051034,
+            "p90": 0.0035664242223858687
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.0,
+            "p50": 2.375668699010345,
+            "p75": 9.466282212663447,
+            "p90": 15.92191541166105
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2026-07-08T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 2.375668699,
+            "point_error": 0.6243313009999998,
+            "abs_error": 0.6243313009999998,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 21,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.0031353245,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.0240140104898238,
+        "p25": -0.012103146345000967,
+        "p50": -0.0004112988963091252,
+        "p75": 0.011418922610623437,
+        "p90": 0.0237622077706535
+      },
+      "price_quantiles": {
+        "p10": 3318.3523643345993,
+        "p25": 3358.8493024269965,
+        "p50": 3398.6015837525492,
+        "p75": 3438.8243368761196,
+        "p90": 3480.7915064202216
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "db1a75364d5ffce5ef4bad7147371c75896dda6a3c4b50a86cc48f8fe844ae90",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": 0.0059642134462383565,
+            "p25": 0.00741095547576539,
+            "p50": 0.009000000000000001,
+            "p75": 0.010589044524234611,
+            "p90": 0.012035786553761646
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.0,
+            "p50": 1.103638323514327,
+            "p75": 15.78260286465278,
+            "p90": 29.147033267778834
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2026-07-31T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 1.1036383235,
+            "point_error": 1.8963616765,
+            "abs_error": 1.8963616765,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 22,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "90d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.0054247658,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.041683560959635005,
+        "p25": -0.021358315319388303,
+        "p50": -0.001231997734382737,
+        "p75": 0.0193082289103669,
+        "p90": 0.04092706929723768
+      },
+      "price_quantiles": {
+        "p10": 3258.275892737241,
+        "p25": 3327.38172791408,
+        "p50": 3395.8112077030987,
+        "p75": 3465.647978295248,
+        "p90": 3539.152035610608
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "af699c66c9477c6e8a9b4029f09917946ca87f79079d427d5c8ae485b55d120b",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": 0.021741863447950406,
+            "p25": 0.02424769414853654,
+            "p50": 0.027,
+            "p75": 0.02975230585146346,
+            "p90": 0.03225813655204959
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.0,
+            "p50": 0.14936120510359183,
+            "p75": 25.574073592857363,
+            "p90": 48.721946065289906
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2026-09-29T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 0.1493612051,
+            "point_error": 2.8506387949,
+            "abs_error": 2.8506387949,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 23,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "180d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.0076653922,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.059068189898803955,
+        "p25": -0.03074587709066653,
+        "p50": -0.00246030678337566,
+        "p75": 0.026650716280522714,
+        "p90": 0.05755319233568777
+      },
+      "price_quantiles": {
+        "p10": 3199.168154344067,
+        "p25": 3295.464017891734,
+        "p50": 3391.634956936523,
+        "p75": 3490.612435353777,
+        "p90": 3595.6808539413387
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "969e789a5139ac621e27e07d496917d0410f312c85c253ceae6290df597333bb",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": 0.04656387197528176,
+            "p25": 0.05010765173706155,
+            "p50": 0.054,
+            "p75": 0.05789234826293845,
+            "p90": 0.06143612802471824
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.0,
+            "p50": 0.0074362565299990755,
+            "p75": 35.96340933472662,
+            "p90": 68.69944452532354
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2026-12-28T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 0.0074362565,
+            "point_error": 2.9925637435,
+            "abs_error": 2.9925637435,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 24,
+      "asset_type": "crypto",
+      "canonical_id": "crypto:BINANCE:ETHUSDT:SPOT:USDT",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "365d",
+      "delivery_sub_iteration": "209B/209D/209E",
+      "delivery_task": "IT209-11/21/23",
+      "primary_metric_code": "crypto.binance_usdt_spot_return_ratio",
+      "unit": "ratio",
+      "return_basis": "spot_close_usdt",
+      "price_basis": "binance_spot_usdt",
+      "currency": "USDT",
+      "base_reference_value": 3400.0,
+      "neutral_band_tau": 0.0109083065,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.08435681265312256,
+        "p25": -0.04488741559362896,
+        "p50": -0.0049791653609347515,
+        "p75": 0.03659660392934284,
+        "p90": 0.08127977693427701
+      },
+      "price_quantiles": {
+        "p10": 3113.1868369793833,
+        "p25": 3247.3827869816614,
+        "p50": 3383.0708377728215,
+        "p75": 3524.4284533597656,
+        "p90": 3676.3512415765417
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "UTC_24X7",
+      "head_spec_hash": "104d864deb7278cf0defde4cddf9926c8dd447ff0ecd09723741838e84e1a5d0",
+      "auxiliary_projections": [
+        {
+          "metric_code": "crypto.perp_funding_cum_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": 0.09891094905102445,
+            "p25": 0.10395729364389561,
+            "p50": 0.1095,
+            "p75": 0.11504270635610439,
+            "p90": 0.12008905094897555
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "crypto.stablecoin_depeg_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 0.0,
+            "p25": 0.0,
+            "p50": 1.5602890412818456e-05,
+            "p75": 51.20134371066512,
+            "p90": 97.81747825654955
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0147058824,
+        "total_cost": 0.001,
+        "net_return": 0.0137058824,
+        "exit_observed_at": "2027-07-01T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "crypto.perp_funding_cum_ratio",
+            "unit": "ratio",
+            "status": "OBSERVATION_MISSING"
+          },
+          {
+            "metric_code": "crypto.stablecoin_depeg_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 3.0,
+            "point_estimate": 1.56029e-05,
+            "point_error": 2.9999843971,
+            "abs_error": 2.9999843971,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 25,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.353508676,
+      "flat_probability": 0.290421577,
+      "down_probability": 0.356069747,
+      "gross_up_probability": 0.498703802,
+      "return_quantiles": {
+        "p10": -0.00367352416157271,
+        "p25": -0.0018372765457738275,
+        "p50": -9.473192096297762e-06,
+        "p75": 0.0018216771760721695,
+        "p90": 0.0036680525467779903
+      },
+      "price_quantiles": {
+        "p10": 34.87142665434495,
+        "p25": 34.93569532089791,
+        "p50": 34.99966843827663,
+        "p75": 35.06375870116253,
+        "p90": 35.128381839137234
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "46c8fdb83e1e862bdd89742b49f27718717f27368d8db2ed2341aac397c429b6",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.00367352416157271,
+            "p25": -0.0018372765457738275,
+            "p50": -9.473192096297762e-06,
+            "p75": 0.0018216771760721695,
+            "p90": 0.0036680525467779903
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2026-07-02T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -9.4732e-06,
+            "point_error": 0.020009473200000093,
+            "abs_error": 0.020009473200000093,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 26,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.0012390272,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.429267827,
+      "flat_probability": 0.134179887,
+      "down_probability": 0.436552286,
+      "gross_up_probability": 0.496563425,
+      "return_quantiles": {
+        "p10": -0.00972896745213586,
+        "p25": -0.00489379300957392,
+        "p50": -6.629808940495197e-05,
+        "p75": 0.004784616147255609,
+        "p90": 0.009690655743076863
+      },
+      "price_quantiles": {
+        "p10": 34.65948613917525,
+        "p25": 34.828717244664915,
+        "p50": 34.99767956687083,
+        "p75": 35.16746156515394,
+        "p90": 35.33917295100769
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "28bacb2eb26c446fc9b4a31707290c24334f747f91d6250efebca8194440baf0",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.00972896745213586,
+            "p25": -0.00489379300957392,
+            "p50": -6.629808940495197e-05,
+            "p75": 0.004784616147255609,
+            "p90": 0.009690655743076863
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2026-07-08T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -6.62981e-05,
+            "point_error": 0.020066298100000095,
+            "abs_error": 0.020066298100000095,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 27,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.0025634864,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.02016795762555835,
+        "p25": -0.010243840097378202,
+        "p50": -0.00028392785134601393,
+        "p75": 0.009776210951455897,
+        "p90": 0.02000361458928581
+      },
+      "price_quantiles": {
+        "p10": 34.29412148310546,
+        "p25": 34.641465596591765,
+        "p50": 34.99006252520289,
+        "p75": 35.34216738330095,
+        "p90": 35.700126510625005
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "b178f1473a9de9ee1ae80bcd784d093a70f67e373d7aaa3da614a0e6d5bfdd53",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.02016795762555835,
+            "p25": -0.010243840097378202,
+            "p50": -0.00028392785134601393,
+            "p75": 0.009776210951455897,
+            "p90": 0.02000361458928581
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2026-07-31T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -0.0002839279,
+            "point_error": 0.020283927900000095,
+            "abs_error": 0.020283927900000095,
+            "in_p10_p90": true,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 28,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "90d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.0044353662,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.03498449003427047,
+        "p25": -0.018010865191318382,
+        "p50": -0.000850611115331059,
+        "p75": 0.016609518294826646,
+        "p90": 0.03449062838799336
+      },
+      "price_quantiles": {
+        "p10": 33.775542848800534,
+        "p25": 34.36961971830386,
+        "p50": 34.97022861096342,
+        "p75": 35.58133314031893,
+        "p90": 36.20717199357976
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "3906961c7ac5f0b6980bf9c3b75f7bdd26f6a58e108f346f6e332281064a8f38",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.03498449003427047,
+            "p25": -0.018010865191318382,
+            "p50": -0.000850611115331059,
+            "p75": 0.016609518294826646,
+            "p90": 0.03449062838799336
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2026-09-29T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -0.0008506111,
+            "point_error": 0.020850611100000093,
+            "abs_error": 0.020850611100000093,
+            "in_p10_p90": true,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 29,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "180d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.0062673343,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.04954819775798653,
+        "p25": -0.02584029717219793,
+        "p50": -0.0016990463159795865,
+        "p75": 0.023040463728348372,
+        "p90": 0.04855900296631693
+      },
+      "price_quantiles": {
+        "p10": 33.26581307847047,
+        "p25": 34.09558959897307,
+        "p50": 34.940533378940714,
+        "p75": 35.80641623049219,
+        "p90": 36.699565103821094
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "beb7d6541c70ee599322cd1f4239f6f27c4bfd8dd29fdf836efab6d44571d47b",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.04954819775798653,
+            "p25": -0.02584029717219793,
+            "p50": -0.0016990463159795865,
+            "p75": 0.023040463728348372,
+            "p90": 0.04855900296631693
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2026-12-28T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -0.0016990463,
+            "point_error": 0.021699046300000094,
+            "abs_error": 0.021699046300000094,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 30,
+      "asset_type": "stock",
+      "canonical_id": "stock:SSE:600036.SH:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "365d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-13",
+      "primary_metric_code": "stock.total_return_hfq_ratio",
+      "unit": "ratio",
+      "return_basis": "total_return_hfq",
+      "price_basis": "total_return_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 105.0,
+      "neutral_band_tau": 0.0089187871,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.07071773526551584,
+        "p25": -0.0375582160732547,
+        "p50": -0.003439948502440086,
+        "p75": 0.03188780124326968,
+        "p90": 0.06870858718537833
+      },
+      "price_quantiles": {
+        "p10": 32.52487926570694,
+        "p25": 33.68546243743609,
+        "p50": 34.8796018024146,
+        "p75": 36.11607304351444,
+        "p90": 37.40480055148824
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "09e336f9111757f0cc8e4a36c73e78dc8bf0c217fde3fb53edb21e4a5bce5ca1",
+      "auxiliary_projections": [
+        {
+          "metric_code": "stock.excess_vs_index_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.07071773526551584,
+            "p25": -0.0375582160732547,
+            "p50": -0.003439948502440086,
+            "p75": 0.03188780124326968,
+            "p90": 0.06870858718537833
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.0342857143,
+        "total_cost": 0.001,
+        "net_return": 0.0332857143,
+        "exit_observed_at": "2027-07-01T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "stock.excess_vs_index_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": 0.020000000000000094,
+            "point_estimate": -0.0034399485,
+            "point_error": 0.023439948500000096,
+            "abs_error": 0.023439948500000096,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 31,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.401578183,
+      "flat_probability": 0.280796171,
+      "down_probability": 0.317625646,
+      "gross_up_probability": 0.541376417,
+      "return_quantiles": {
+        "p10": -0.0034275740734424917,
+        "p25": -0.0015748658783105779,
+        "p50": 0.00030071512827024947,
+        "p75": 0.002179819487771615,
+        "p90": 0.004042952277979529
+      },
+      "price_quantiles": {
+        "p10": 3.98628970370623,
+        "p25": 3.9937005364867577,
+        "p50": 4.001202860513081,
+        "p75": 4.008719277951086,
+        "p90": 4.016171809111918
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "9993aacfc1de0b27c749ff1bc30829e5cedee5c32a5f1c633662a3889ccf2177",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 3.9971105359553647,
+            "p25": 4.004541485532289,
+            "p50": 4.012064174709116,
+            "p75": 4.019600995554363,
+            "p90": 4.027073756702355
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": 16.905122541078782,
+            "p25": 21.785122541078785,
+            "p50": 27.145122541078784,
+            "p75": 32.505122541078784,
+            "p90": 37.385122541078786
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2026-07-02T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.0120641747,
+            "point_error": -0.08814417470000002,
+            "abs_error": 0.08814417470000002,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 27.1451225411,
+            "point_error": -17.1451225411,
+            "abs_error": 17.1451225411,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 32,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.001,
+      "cost_rate_assumed": 0.001,
+      "up_probability": 0.558028978,
+      "flat_probability": 0.107343292,
+      "down_probability": 0.33462773,
+      "gross_up_probability": 0.612358066,
+      "return_quantiles": {
+        "p10": -0.007742957583522628,
+        "p25": -0.002855797796558787,
+        "p50": 0.002106918275247511,
+        "p75": 0.007094333433459709,
+        "p90": 0.012054571272688197
+      },
+      "price_quantiles": {
+        "p10": 3.9690281696659095,
+        "p25": 3.988576808813765,
+        "p50": 4.00842767310099,
+        "p75": 4.028377333733839,
+        "p90": 4.048218285090753
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "7df3cf3725cd75966ca2b492bbe2658b779772cf5c6393cd24021718f068e0a3",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 3.97494105284408,
+            "p25": 3.9945188146926656,
+            "p50": 4.014399251922309,
+            "p75": 4.034378632680014,
+            "p90": 4.0542491422115
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -12.194934311559123,
+            "p25": 0.7163320864360792,
+            "p50": 14.897559113742286,
+            "p75": 29.078786141048493,
+            "p90": 41.990052539043695
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2026-07-08T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.0143992519,
+            "point_error": -0.09047925189999972,
+            "abs_error": 0.09047925189999972,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 14.8975591137,
+            "point_error": -4.8975591137,
+            "abs_error": 4.8975591137,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 33,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "30d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.0020507942,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.011351413635693839,
+        "p25": -0.0012503705393819503,
+        "p50": 0.00906113248410915,
+        "p75": 0.01947909571691306,
+        "p90": 0.029895134766233043
+      },
+      "price_quantiles": {
+        "p10": 3.9545943454572248,
+        "p25": 3.9949985178424723,
+        "p50": 4.036244529936437,
+        "p75": 4.077916382867652,
+        "p90": 4.119580539064932
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "c4e582985f30b5e6c443dfe91597977be32c76e45ceb3b1872f829ed23c1ed62",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 3.955185008434358,
+            "p25": 3.9955952156354844,
+            "p50": 4.036847388283521,
+            "p75": 4.078525465372909,
+            "p90": 4.1201958445787685
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -44.301060128159776,
+            "p25": -22.47703666776183,
+            "p50": 1.4936120510359183,
+            "p75": 25.464260769833665,
+            "p90": 47.28828423023161
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2026-07-31T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.0368473883,
+            "point_error": -0.11292738830000015,
+            "abs_error": 0.11292738830000015,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 1.493612051,
+            "point_error": 8.506387949,
+            "abs_error": 8.506387949,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 34,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "90d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.0035482999,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -0.008263422049161867,
+        "p25": 0.009333406031336144,
+        "p50": 0.027431411221081333,
+        "p75": 0.04585392542825408,
+        "p90": 0.06441098194128639
+      },
+      "price_quantiles": {
+        "p10": 3.9669463118033526,
+        "p25": 4.037333624125345,
+        "p50": 4.109725644884326,
+        "p75": 4.183415701713017,
+        "p90": 4.257643927765145
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "1f8f3c9c5c9ccbd3ebe0aa63df156a016fa3d4d5b9c372ff408f71d06fdd42f6",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 3.966947780483554,
+            "p25": 4.037335118864999,
+            "p50": 4.109727166425635,
+            "p75": 4.183417250536553,
+            "p90": 4.257645504070155
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -45.790969885073096,
+            "p25": -23.966946424675147,
+            "p50": 0.003702294122600387,
+            "p75": 23.974351012920348,
+            "p90": 45.79837447331829
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2026-09-29T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.1097271664,
+            "point_error": -0.18580716640000006,
+            "abs_error": 0.18580716640000006,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 0.0037022941,
+            "point_error": 9.9962977059,
+            "abs_error": 9.9962977059,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 35,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "180d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.0050138751,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": 0.004169471793330783,
+        "p25": 0.029438078302392538,
+        "p50": 0.05561684130833576,
+        "p75": 0.08246133414006072,
+        "p90": 0.1097000525854753
+      },
+      "price_quantiles": {
+        "p10": 4.016677887173323,
+        "p25": 4.117752313209571,
+        "p50": 4.222467365233343,
+        "p75": 4.3298453365602425,
+        "p90": 4.438800210341901
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "4751f9ceba45c7026f7772c24c88a614a05c3bfb50aed38c0d89bf3ea713b727",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 4.0166778873568445,
+            "p25": 4.11775231339771,
+            "p50": 4.222467365426267,
+            "p75": 4.329845336758073,
+            "p90": 4.438800210544709
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -45.7946717222963,
+            "p25": -23.970648261898354,
+            "p50": 4.568993923413789e-07,
+            "p75": 23.97064917569714,
+            "p90": 45.794672636095086
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2026-12-28T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.2224673654,
+            "point_error": -0.29854736540000015,
+            "abs_error": 0.29854736540000015,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 4.569e-07,
+            "point_error": 9.9999995431,
+            "abs_error": 9.9999995431,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 36,
+      "asset_type": "fund",
+      "canonical_id": "fund:SSE:510300.SH:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "365d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "fund.official_adj_nav_return_ratio",
+      "unit": "ratio",
+      "return_basis": "official_adj_nav",
+      "price_basis": "adj_nav_equiv_cny",
+      "currency": "CNY",
+      "base_reference_value": 4.8,
+      "neutral_band_tau": 0.0071350382,
+      "cost_rate_assumed": 0.001,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": 0.03941078715041407,
+        "p25": 0.07682863702710274,
+        "p50": 0.11600615651696543,
+        "p75": 0.15660904489153388,
+        "p90": 0.19824592623122017
+      },
+      "price_quantiles": {
+        "p10": 4.1576431486016565,
+        "p25": 4.307314548108411,
+        "p50": 4.464024626067862,
+        "p75": 4.626436179566135,
+        "p90": 4.792983704924881
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE_FUND_NAV",
+      "head_spec_hash": "d63cdda9984502cdca198bf36b2745d0f3fcd35f37abb28288b07052c16b34fc",
+      "auxiliary_projections": [
+        {
+          "metric_code": "fund.etf_market_price_cny",
+          "unit": "CNY",
+          "quantiles": {
+            "p10": 4.1576431486016565,
+            "p25": 4.307314548108411,
+            "p50": 4.464024626067862,
+            "p75": 4.626436179566135,
+            "p90": 4.792983704924881
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "fund.etf_premium_discount_bps",
+          "unit": "bps",
+          "quantiles": {
+            "p10": -45.794672179195686,
+            "p25": -23.970648718797744,
+            "p50": 4.2205851373384404e-15,
+            "p75": 23.97064871879775,
+            "p90": 45.7946721791957
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": 0.03,
+        "total_cost": 0.001,
+        "net_return": 0.029,
+        "exit_observed_at": "2027-07-01T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "fund.etf_market_price_cny",
+            "unit": "CNY",
+            "status": "SCORED",
+            "actual_value": 3.92392,
+            "point_estimate": 4.4640246261,
+            "point_error": -0.5401046260999998,
+            "abs_error": 0.5401046260999998,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "fund.etf_premium_discount_bps",
+            "unit": "bps",
+            "status": "SCORED",
+            "actual_value": 10.0,
+            "point_estimate": 0.0,
+            "point_error": 10.0,
+            "abs_error": 10.0,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 37,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "1d",
+      "requested_horizon_code": "1d",
+      "effective_horizon_code": "1d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": 0.333554164,
+      "flat_probability": 0.054977517,
+      "down_probability": 0.611468319,
+      "gross_up_probability": 0.360271962,
+      "return_quantiles": {
+        "p10": -0.686082357411468,
+        "p25": -0.5089396466570091,
+        "p50": -0.21408397963453307,
+        "p75": 0.22343381130469808,
+        "p90": 0.7803295729072517
+      },
+      "price_quantiles": {
+        "p10": 0.0014446281197557087,
+        "p25": 0.002259827096963471,
+        "p50": 0.00361673327253742,
+        "p75": 0.005630161057202182,
+        "p90": 0.008192958325778543
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "a312ca0f32a32bbf9519d5df1a33b66e5e68f8f75323539bef3b9193a4c67c9d",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {
+            "p10": -1.3756340402463918,
+            "p25": -0.8876340402463918,
+            "p50": -0.3516340402463918,
+            "p75": 0.18436595975360826,
+            "p90": 0.6723659597536082
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.024032649177183396,
+            "p25": -0.012804437418650227,
+            "p50": -0.00017751848830349637,
+            "p75": 0.012610907531131588,
+            "p90": 0.024260692423192065
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -0.7831346324,
+        "total_cost": 0.0462869937,
+        "net_return": -0.8294216261,
+        "exit_observed_at": "2026-07-02T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "SCORED",
+            "actual_value": -2.0,
+            "point_estimate": -0.3516340402,
+            "point_error": -1.6483659598,
+            "abs_error": 1.6483659598,
+            "in_p10_p90": false,
+            "in_p25_p75": false
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0001775185,
+            "point_error": -0.0198224815,
+            "abs_error": 0.0198224815,
+            "in_p10_p90": true,
+            "in_p25_p75": false
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 38,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "7d",
+      "requested_horizon_code": "7d",
+      "effective_horizon_code": "7d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": 0.194613014,
+      "flat_probability": 0.011478756,
+      "down_probability": 0.79390823,
+      "gross_up_probability": 0.200243131,
+      "return_quantiles": {
+        "p10": -0.998784840945731,
+        "p25": -0.9878275233120789,
+        "p50": -0.8921822441580902,
+        "p75": -0.34824913415842307,
+        "p90": 1.4217465946351644
+      },
+      "price_quantiles": {
+        "p10": 5.592081175487776e-06,
+        "p25": 5.601692840657198e-05,
+        "p50": 0.000496170143907255,
+        "p75": 0.0029993141516547195,
+        "p90": 0.011144716813888289
+      },
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "maturity_reason": "HORIZON_REACHED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "797cc309f1a952e60c7073de2700ff91348b81fd09b403b83c3794f5d35ade39",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {
+            "p10": -4.538452946477539,
+            "p25": -3.4740575981533146,
+            "p50": -2.3049676254037568,
+            "p75": -1.135877652654199,
+            "p90": -0.0714823043299746
+          },
+          "reason_codes": []
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.06305805655037755,
+            "p25": -0.03426822117836248,
+            "p50": -0.0012419678447963545,
+            "p75": 0.03291372270226178,
+            "p90": 0.06465252598457227
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -0.7831346324,
+        "total_cost": 0.0462869937,
+        "net_return": -0.8294216261,
+        "exit_observed_at": "2026-07-08T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "SCORED",
+            "actual_value": -2.0,
+            "point_estimate": -2.3049676254,
+            "point_error": 0.3049676254000002,
+            "abs_error": 0.3049676254000002,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0012419678,
+            "point_error": -0.0187580322,
+            "abs_error": 0.0187580322,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 39,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "30d",
+      "requested_horizon_code": "30d",
+      "effective_horizon_code": "EXPIRY_CAPPED_14d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -1.0,
+        "p25": -1.0,
+        "p50": -1.0,
+        "p75": -1.0,
+        "p90": -1.0
+      },
+      "price_quantiles": {
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "44fbe90269b7a866f978e26d9ee638b3b9d97bc5fbe6565233ce0ca3fdfe0f7b",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {},
+          "reason_codes": [
+            "OPTION.IV_NOT_APPLICABLE_AT_EXPIRY"
+          ]
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.08866188896108795,
+            "p25": -0.04880900234145358,
+            "p50": -0.002482393205465172,
+            "p75": 0.046100497496814,
+            "p90": 0.09184655377877671
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -1.0,
+        "total_cost": 0.0462869937,
+        "net_return": -1.0462869937,
+        "exit_observed_at": "2026-07-15T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "NOT_APPLICABLE",
+            "reason_code": "OPTION.IV_EXPIRED_NOT_APPLICABLE"
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0024823932,
+            "point_error": -0.017517606800000002,
+            "abs_error": 0.017517606800000002,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 40,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "90d",
+      "requested_horizon_code": "90d",
+      "effective_horizon_code": "EXPIRY_CAPPED_14d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -1.0,
+        "p25": -1.0,
+        "p50": -1.0,
+        "p75": -1.0,
+        "p90": -1.0
+      },
+      "price_quantiles": {
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "198c2d089aaf090d5002e1396aaf6a6301ed1d9ac0c139975d3c1fde1a6d99aa",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {},
+          "reason_codes": [
+            "OPTION.IV_NOT_APPLICABLE_AT_EXPIRY"
+          ]
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.08866188896108795,
+            "p25": -0.04880900234145358,
+            "p50": -0.002482393205465172,
+            "p75": 0.046100497496814,
+            "p90": 0.09184655377877671
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -1.0,
+        "total_cost": 0.0462869937,
+        "net_return": -1.0462869937,
+        "exit_observed_at": "2026-07-15T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "NOT_APPLICABLE",
+            "reason_code": "OPTION.IV_EXPIRED_NOT_APPLICABLE"
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0024823932,
+            "point_error": -0.017517606800000002,
+            "abs_error": 0.017517606800000002,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "SHADOW_QUALIFYING_PENDING_60_MATURED_OUTCOMES"
+    },
+    {
+      "cell_index": 41,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "180d",
+      "requested_horizon_code": "180d",
+      "effective_horizon_code": "EXPIRY_CAPPED_14d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -1.0,
+        "p25": -1.0,
+        "p50": -1.0,
+        "p75": -1.0,
+        "p90": -1.0
+      },
+      "price_quantiles": {
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "a937666d89dc9362e6c71d9c834daa790afa5adcab9ededb4826f77a9d63a362",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {},
+          "reason_codes": [
+            "OPTION.IV_NOT_APPLICABLE_AT_EXPIRY"
+          ]
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.08866188896108795,
+            "p25": -0.04880900234145358,
+            "p50": -0.002482393205465172,
+            "p75": 0.046100497496814,
+            "p90": 0.09184655377877671
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -1.0,
+        "total_cost": 0.0462869937,
+        "net_return": -1.0462869937,
+        "exit_observed_at": "2026-07-15T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "NOT_APPLICABLE",
+            "reason_code": "OPTION.IV_EXPIRED_NOT_APPLICABLE"
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0024823932,
+            "point_error": -0.017517606800000002,
+            "abs_error": 0.017517606800000002,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "cell_index": 42,
+      "asset_type": "option",
+      "canonical_id": "option:SSE:10007501.SH:CNY",
+      "horizon_code": "365d",
+      "requested_horizon_code": "365d",
+      "effective_horizon_code": "EXPIRY_CAPPED_14d",
+      "delivery_sub_iteration": "209C",
+      "delivery_task": "IT209-14",
+      "primary_metric_code": "option.contract_bounded_return_ratio",
+      "unit": "ratio",
+      "return_basis": "long_contract_ask_to_bid_or_settlement",
+      "price_basis": "option_contract_premium",
+      "currency": "CNY",
+      "base_reference_value": 0.0046019335,
+      "neutral_band_tau": 0.0462869937,
+      "cost_rate_assumed": 0.0462869937,
+      "up_probability": null,
+      "flat_probability": null,
+      "down_probability": null,
+      "gross_up_probability": null,
+      "return_quantiles": {
+        "p10": -1.0,
+        "p25": -1.0,
+        "p50": -1.0,
+        "p75": -1.0,
+        "p90": -1.0
+      },
+      "price_quantiles": {
+        "p10": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p90": 0.0
+      },
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "maturity_reason": "EXPIRY_CAPPED",
+      "calendar_code": "SSE",
+      "head_spec_hash": "e2e8ef727b1fc97035f66bc618518dc9db0ec5eeed24a5ad529c682f680650d1",
+      "auxiliary_projections": [
+        {
+          "metric_code": "option.iv_change_vol_pts",
+          "unit": "vol_pts",
+          "quantiles": {},
+          "reason_codes": [
+            "OPTION.IV_NOT_APPLICABLE_AT_EXPIRY"
+          ]
+        },
+        {
+          "metric_code": "option.underlying_return_ratio",
+          "unit": "ratio",
+          "quantiles": {
+            "p10": -0.08866188896108795,
+            "p25": -0.04880900234145358,
+            "p50": -0.002482393205465172,
+            "p75": 0.046100497496814,
+            "p90": 0.09184655377877671
+          },
+          "reason_codes": []
+        }
+      ],
+      "outcome_scoring": {
+        "status": "SCORED",
+        "gross_return": -1.0,
+        "total_cost": 0.0462869937,
+        "net_return": -1.0462869937,
+        "exit_observed_at": "2026-07-15T07:00:00+00:00",
+        "auxiliary_outcomes": [
+          {
+            "metric_code": "option.iv_change_vol_pts",
+            "unit": "vol_pts",
+            "status": "NOT_APPLICABLE",
+            "reason_code": "OPTION.IV_EXPIRED_NOT_APPLICABLE"
+          },
+          {
+            "metric_code": "option.underlying_return_ratio",
+            "unit": "ratio",
+            "status": "SCORED",
+            "actual_value": -0.02,
+            "point_estimate": -0.0024823932,
+            "point_error": -0.017517606800000002,
+            "abs_error": 0.017517606800000002,
+            "in_p10_p90": true,
+            "in_p25_p75": true
+          }
+        ]
+      },
+      "e5_promotion_status": "PENDING_WALL_CLOCK_MATURITY"
+    }
+  ],
+  "content_sha256": "9732ff2b3247fdfc5ea5982ddff082e1a9ee4ee3cc240d1828c2a3b06c7a96aa"
+}

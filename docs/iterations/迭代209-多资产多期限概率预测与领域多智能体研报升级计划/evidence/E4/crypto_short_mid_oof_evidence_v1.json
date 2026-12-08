@@ -1,0 +1,1110 @@
+{
+  "calibrated_non_skillful_heads": [
+    "BTC:90d",
+    "ETH:30d",
+    "ETH:90d"
+  ],
+  "engineering_pipeline_passed": true,
+  "evidence_data_source": "DETERMINISTIC_PIT_HARNESS_LOCAL_WAREHOUSE_DETACHED",
+  "experiment_id": "it209d-crypto-short-mid-12head-v1",
+  "fdr_alpha": 0.05,
+  "fdr_method": "BH-FDR",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "head_verdicts": [
+    {
+      "active_bucket_count": 101,
+      "asset_code": "BTC",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:BTC-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.4778394875739538,
+        "bss_vs_climatology_ci95_lower": 0.4108507407221435,
+        "bss_vs_vol_rw": 0.4760729020874641,
+        "bss_vs_vol_rw_ci95_lower": 0.4110363478157054,
+        "climatology_mean_brier": 0.5422319565762921,
+        "dual_bss_ci95_lower": 0.4108507407221435,
+        "dual_bss_min": 0.4760729020874641,
+        "model_mean_brier": 0.2831321162996543,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5404036504844424
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1565049600000,
+          "max_train_maturity_ms": 1559520000000,
+          "min_cal_open_ms": 1559606400000,
+          "min_test_open_ms": 1565136000000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1573689600000,
+          "max_train_maturity_ms": 1565568000000,
+          "min_cal_open_ms": 1565654400000,
+          "min_test_open_ms": 1573776000000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "1d",
+      "mean_paired_net_utility_delta": 0.01784055876332854,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8514851485148515,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "btc:1d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "BTC",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:BTC-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.4790005235590499,
+        "bss_vs_climatology_ci95_lower": 0.39186260235652365,
+        "bss_vs_vol_rw": 0.47754426348157963,
+        "bss_vs_vol_rw_ci95_lower": 0.3894540251678824,
+        "climatology_mean_brier": 0.5482912678958247,
+        "dual_bss_ci95_lower": 0.3894540251678824,
+        "dual_bss_min": 0.47754426348157963,
+        "model_mean_brier": 0.2856594635108694,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5467629954921508
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1621555200000,
+          "max_train_maturity_ms": 1599436800000,
+          "min_cal_open_ms": 1599523200000,
+          "min_test_open_ms": 1621641600000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1656115200000,
+          "max_train_maturity_ms": 1623628800000,
+          "min_cal_open_ms": 1623715200000,
+          "min_test_open_ms": 1656201600000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "7d",
+      "mean_paired_net_utility_delta": 0.060639751955639684,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8118811881188119,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "btc:7d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "BTC",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:BTC-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.44091329499527565,
+        "bss_vs_climatology_ci95_lower": 0.35212276834982287,
+        "bss_vs_vol_rw": 0.44140593741700185,
+        "bss_vs_vol_rw_ci95_lower": 0.34784197261625294,
+        "climatology_mean_brier": 0.5653424364813098,
+        "dual_bss_ci95_lower": 0.34784197261625294,
+        "dual_bss_min": 0.44091329499527565,
+        "model_mean_brier": 0.31607544001167814,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5658410305152758
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 1835481600000,
+          "max_train_maturity_ms": 1749772800000,
+          "min_cal_open_ms": 1749859200000,
+          "min_test_open_ms": 1838246400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 1969401600000,
+          "max_train_maturity_ms": 1843516800000,
+          "min_cal_open_ms": 1843603200000,
+          "min_test_open_ms": 1972166400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "30d",
+      "mean_paired_net_utility_delta": 0.0953102289867682,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8514851485148515,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "btc:30d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "BTC",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.6972568578553616,
+      "canonical_id": "crypto:COMPOSITE:BTC-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_CALIBRATED",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": -0.0010666749722323399,
+        "bss_vs_climatology_ci95_lower": -0.05216188065431634,
+        "bss_vs_vol_rw": -0.0011020135495474204,
+        "bss_vs_vol_rw_ci95_lower": -0.05495870048542249,
+        "climatology_mean_brier": 0.572220574724212,
+        "dual_bss_ci95_lower": -0.05495870048542249,
+        "dual_bss_min": -0.0011020135495474204,
+        "model_mean_brier": 0.5728309480898667,
+        "one_sided_p_value": 0.5810473815461347,
+        "vol_rw_mean_brier": 0.5722003755229842
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 2395353600000,
+          "max_train_maturity_ms": 2143756800000,
+          "min_cal_open_ms": 2143843200000,
+          "min_test_open_ms": 2403302400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 2788473600000,
+          "max_train_maturity_ms": 2418940800000,
+          "min_cal_open_ms": 2419027200000,
+          "min_test_open_ms": 2796422400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "90d",
+      "mean_paired_net_utility_delta": -0.004110770091755403,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.7623762376237624,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.OOF_NO_SIGNIFICANT_BASELINE_GAIN"
+      ],
+      "registry_status": "SHADOW_ONLY",
+      "skill_challenge_passed": false,
+      "trial_id": "btc:90d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "ETH",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:ETH-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "BASELINE_UNCALIBRATED",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.5420637698871821,
+        "bss_vs_climatology_ci95_lower": 0.46400873480291394,
+        "bss_vs_vol_rw": 0.5472059868780518,
+        "bss_vs_vol_rw_ci95_lower": 0.46427156346043347,
+        "climatology_mean_brier": 0.540623332848062,
+        "dual_bss_ci95_lower": 0.46400873480291394,
+        "dual_bss_min": 0.5420637698871821,
+        "model_mean_brier": 0.24757101095546866,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5467629954921508
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1565049600000,
+          "max_train_maturity_ms": 1559520000000,
+          "min_cal_open_ms": 1559606400000,
+          "min_test_open_ms": 1565136000000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1573689600000,
+          "max_train_maturity_ms": 1565568000000,
+          "min_cal_open_ms": 1565654400000,
+          "min_test_open_ms": 1573776000000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "1d",
+      "mean_paired_net_utility_delta": 0.019051008815564596,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.693069306930693,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.OOF_INTERVAL_COVERAGE_OUT_OF_BAND"
+      ],
+      "registry_status": "CANDIDATE_UNVERIFIED",
+      "skill_challenge_passed": true,
+      "trial_id": "eth:1d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "ETH",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:ETH-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.38723147521326573,
+        "bss_vs_climatology_ci95_lower": 0.3162588184642379,
+        "bss_vs_vol_rw": 0.3916383457535282,
+        "bss_vs_vol_rw_ci95_lower": 0.31307077519584414,
+        "climatology_mean_brier": 0.55545803994167,
+        "dual_bss_ci95_lower": 0.31307077519584414,
+        "dual_bss_min": 0.38723147521326573,
+        "model_mean_brier": 0.34036720371598805,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5594816855075675
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1621555200000,
+          "max_train_maturity_ms": 1599436800000,
+          "min_cal_open_ms": 1599523200000,
+          "min_test_open_ms": 1621641600000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1656115200000,
+          "max_train_maturity_ms": 1623628800000,
+          "min_cal_open_ms": 1623715200000,
+          "min_test_open_ms": 1656201600000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "7d",
+      "mean_paired_net_utility_delta": 0.03680243836736618,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8712871287128713,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "eth:7d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "ETH",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.9127182044887782,
+      "canonical_id": "crypto:COMPOSITE:ETH-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_CALIBRATED",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.005219228759713923,
+        "bss_vs_climatology_ci95_lower": -0.034367364303967286,
+        "bss_vs_vol_rw": -0.03567950138000242,
+        "bss_vs_vol_rw_ci95_lower": -0.06851037424563426,
+        "climatology_mean_brier": 0.6155878230815116,
+        "dual_bss_ci95_lower": -0.06851037424563426,
+        "dual_bss_min": -0.03567950138000242,
+        "model_mean_brier": 0.6123749294111549,
+        "one_sided_p_value": 0.912718204488778,
+        "vol_rw_mean_brier": 0.5912784105461093
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 1835481600000,
+          "max_train_maturity_ms": 1749772800000,
+          "min_cal_open_ms": 1749859200000,
+          "min_test_open_ms": 1838246400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 1969401600000,
+          "max_train_maturity_ms": 1843516800000,
+          "min_cal_open_ms": 1843603200000,
+          "min_test_open_ms": 1972166400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "30d",
+      "mean_paired_net_utility_delta": 0.00019577670977366355,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8118811881188119,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.OOF_NO_SIGNIFICANT_BASELINE_GAIN"
+      ],
+      "registry_status": "SHADOW_ONLY",
+      "skill_challenge_passed": false,
+      "trial_id": "eth:30d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "ETH",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.8868737247789618,
+      "canonical_id": "crypto:COMPOSITE:ETH-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_CALIBRATED",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": -0.023060958894001393,
+        "bss_vs_climatology_ci95_lower": -0.049552405909537044,
+        "bss_vs_vol_rw": -0.012502666543036334,
+        "bss_vs_vol_rw_ci95_lower": -0.03928047515897983,
+        "climatology_mean_brier": 0.5537076686718692,
+        "dual_bss_ci95_lower": -0.049552405909537044,
+        "dual_bss_min": -0.023060958894001393,
+        "model_mean_brier": 0.5664766984584044,
+        "one_sided_p_value": 0.8129675810473815,
+        "vol_rw_mean_brier": 0.5594816855075674
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 2395353600000,
+          "max_train_maturity_ms": 2143756800000,
+          "min_cal_open_ms": 2143843200000,
+          "min_test_open_ms": 2403302400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 2788473600000,
+          "max_train_maturity_ms": 2418940800000,
+          "min_cal_open_ms": 2419027200000,
+          "min_test_open_ms": 2796422400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "90d",
+      "mean_paired_net_utility_delta": -0.010681775704075018,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.7821782178217822,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.OOF_NO_SIGNIFICANT_BASELINE_GAIN"
+      ],
+      "registry_status": "SHADOW_ONLY",
+      "skill_challenge_passed": false,
+      "trial_id": "eth:90d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "SOL",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:SOL-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.4567862970024634,
+        "bss_vs_climatology_ci95_lower": 0.390310516443765,
+        "bss_vs_vol_rw": 0.46691079420819914,
+        "bss_vs_vol_rw_ci95_lower": 0.3965829531245852,
+        "climatology_mean_brier": 0.5365723460488229,
+        "dual_bss_ci95_lower": 0.390310516443765,
+        "dual_bss_min": 0.4567862970024634,
+        "model_mean_brier": 0.29147345102325667,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5467629954921508
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1565049600000,
+          "max_train_maturity_ms": 1559520000000,
+          "min_cal_open_ms": 1559606400000,
+          "min_test_open_ms": 1565136000000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1573689600000,
+          "max_train_maturity_ms": 1565568000000,
+          "min_cal_open_ms": 1565654400000,
+          "min_test_open_ms": 1573776000000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "1d",
+      "mean_paired_net_utility_delta": 0.018963876987026337,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.7029702970297029,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "sol:1d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "SOL",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:SOL-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.38760257842192714,
+        "bss_vs_climatology_ci95_lower": 0.3415123195887612,
+        "bss_vs_vol_rw": 0.3921689238486713,
+        "bss_vs_vol_rw_ci95_lower": 0.3507966801433674,
+        "climatology_mean_brier": 0.5553099066170208,
+        "dual_bss_ci95_lower": 0.3415123195887612,
+        "dual_bss_min": 0.38760257842192714,
+        "model_mean_brier": 0.340070354989024,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5594816855075675
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 77,
+          "max_cal_maturity_ms": 1621555200000,
+          "max_train_maturity_ms": 1599436800000,
+          "min_cal_open_ms": 1599523200000,
+          "min_test_open_ms": 1621641600000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 86400000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 112,
+          "max_cal_maturity_ms": 1656115200000,
+          "max_train_maturity_ms": 1623628800000,
+          "min_cal_open_ms": 1623715200000,
+          "min_test_open_ms": 1656201600000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "7d",
+      "mean_paired_net_utility_delta": 0.05395731568294289,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.7821782178217822,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "sol:7d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "SOL",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:SOL-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.5188092801998372,
+        "bss_vs_climatology_ci95_lower": 0.39625869878196446,
+        "bss_vs_vol_rw": 0.5218520367786628,
+        "bss_vs_vol_rw_ci95_lower": 0.3984834356016078,
+        "climatology_mean_brier": 0.5369864674527002,
+        "dual_bss_ci95_lower": 0.39625869878196446,
+        "dual_bss_min": 0.5188092801998372,
+        "model_mean_brier": 0.2583929047965115,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5404036504844424
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 1835481600000,
+          "max_train_maturity_ms": 1749772800000,
+          "min_cal_open_ms": 1749859200000,
+          "min_test_open_ms": 1838246400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 259200000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 1969401600000,
+          "max_train_maturity_ms": 1843516800000,
+          "min_cal_open_ms": 1843603200000,
+          "min_test_open_ms": 1972166400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "30d",
+      "mean_paired_net_utility_delta": 0.08738049635330217,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.7722772277227723,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "sol:30d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    },
+    {
+      "active_bucket_count": 101,
+      "asset_code": "SOL",
+      "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+      "bh_fdr_q_value": 0.0033250207813798837,
+      "canonical_id": "crypto:COMPOSITE:SOL-USD:USD",
+      "cdf_invariants_verified": true,
+      "disclosure_tier": "OOF_SKILLFUL_PENDING_SHADOW",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.4423598292567684,
+        "bss_vs_climatology_ci95_lower": 0.37842622010261157,
+        "bss_vs_vol_rw": 0.44554197484109326,
+        "bss_vs_vol_rw_ci95_lower": 0.37290030377258465,
+        "climatology_mean_brier": 0.5436429199612604,
+        "dual_bss_ci95_lower": 0.37290030377258465,
+        "dual_bss_min": 0.4423598292567684,
+        "model_mean_brier": 0.3031571307105462,
+        "one_sided_p_value": 0.0024937655860349127,
+        "vol_rw_mean_brier": 0.5467629954921508
+      },
+      "embargo_applied": true,
+      "fold_audits": [
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 0,
+          "inner_cal_count": 32,
+          "inner_train_count": 76,
+          "max_cal_maturity_ms": 2395353600000,
+          "max_train_maturity_ms": 2143756800000,
+          "min_cal_open_ms": 2143843200000,
+          "min_test_open_ms": 2403302400000,
+          "outer_test_count": 50,
+          "train_cal_purged": true
+        },
+        {
+          "cal_test_purged_and_embargoed": true,
+          "embargo_ms_applied": 777600000,
+          "fold_index": 1,
+          "inner_cal_count": 47,
+          "inner_train_count": 111,
+          "max_cal_maturity_ms": 2788473600000,
+          "max_train_maturity_ms": 2418940800000,
+          "min_cal_open_ms": 2419027200000,
+          "min_test_open_ms": 2796422400000,
+          "outer_test_count": 51,
+          "train_cal_purged": true
+        }
+      ],
+      "horizon_code": "90d",
+      "mean_paired_net_utility_delta": 0.14445545079967062,
+      "n_eff": 101.0,
+      "oof_interval_80_coverage": 0.8514851485148515,
+      "oof_sample_count": 101,
+      "overlap_purged": true,
+      "probabilities_allowed": true,
+      "quantiles_allowed": true,
+      "reason_codes": [
+        "COMMON.SHADOW_WALL_CLOCK_DAYS_PENDING",
+        "COMMON.SHADOW_MATURED_OUTCOMES_PENDING",
+        "COMMON.PROMOTION_SAMPLE_SIZE_PENDING",
+        "COMMON.MULTI_ROLE_APPROVAL_PENDING"
+      ],
+      "registry_status": "SHADOW_QUALIFYING",
+      "skill_challenge_passed": true,
+      "trial_id": "sol:90d:direct-hgb-har-gjr-v1",
+      "unique_evaluation_days": 101,
+      "walk_forward_train_before_test": true
+    }
+  ],
+  "live_warehouse_e4_human_signoff_required": true,
+  "report_sha256": "da33451168fc99e504a913917930b8da409c72e3a0e3885768e329f1a24876c2",
+  "schema_version": "crypto-short-mid-oof-evidence-v1",
+  "trial_manifest": {
+    "attempts": [
+      {
+        "metadata": {
+          "coverage_80": 0.8515,
+          "dual_bss_min": 0.476073,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "BTC",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "1d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "d0bd20930801124e44beed6dbbfc7b94842bb5096503e38f63b222d0d952b2aa"
+        },
+        "oos_brier_score": 0.2831321162996543,
+        "oos_sharpe": null,
+        "params_hash": "d0bd20930801124e44beed6dbbfc7b94842bb5096503e38f63b222d0d952b2aa",
+        "trial_id": "btc:1d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.8119,
+          "dual_bss_min": 0.477544,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "BTC",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "7d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "4b449a267f3502b1a231ea583046057738ace8e3e981c9e5b417bf4405f27d75"
+        },
+        "oos_brier_score": 0.2856594635108694,
+        "oos_sharpe": null,
+        "params_hash": "4b449a267f3502b1a231ea583046057738ace8e3e981c9e5b417bf4405f27d75",
+        "trial_id": "btc:7d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.8515,
+          "dual_bss_min": 0.440913,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "BTC",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 3,
+            "horizon_code": "30d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "d9c42669d34d7942d6495bbcb822dc453397896486ad8e0cea177c32796f3691"
+        },
+        "oos_brier_score": 0.31607544001167814,
+        "oos_sharpe": null,
+        "params_hash": "d9c42669d34d7942d6495bbcb822dc453397896486ad8e0cea177c32796f3691",
+        "trial_id": "btc:30d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.7624,
+          "dual_bss_min": -0.001102,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "BTC",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 9,
+            "horizon_code": "90d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "e26e535e4af825b7424f69fed727df2f063d40b257d15af3f03422a67735af36"
+        },
+        "oos_brier_score": 0.5728309480898667,
+        "oos_sharpe": null,
+        "params_hash": "e26e535e4af825b7424f69fed727df2f063d40b257d15af3f03422a67735af36",
+        "trial_id": "btc:90d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.6931,
+          "dual_bss_min": 0.542064,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "ETH",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "1d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "37ef097ee909f63f9ca79b88f68e0df59492eb3a9c3d2aebb5486412c77b8b8f"
+        },
+        "oos_brier_score": 0.24757101095546866,
+        "oos_sharpe": null,
+        "params_hash": "37ef097ee909f63f9ca79b88f68e0df59492eb3a9c3d2aebb5486412c77b8b8f",
+        "trial_id": "eth:1d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.8713,
+          "dual_bss_min": 0.387231,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "ETH",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "7d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "0cb86336df74dd739a39e7605f0c23dc85bc0b3673b07066bb75c0f8f8e2997d"
+        },
+        "oos_brier_score": 0.34036720371598805,
+        "oos_sharpe": null,
+        "params_hash": "0cb86336df74dd739a39e7605f0c23dc85bc0b3673b07066bb75c0f8f8e2997d",
+        "trial_id": "eth:7d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.8119,
+          "dual_bss_min": -0.03568,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "ETH",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 3,
+            "horizon_code": "30d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "88ed92654baaa91cc02924e29b39bc291d815ece5a900c270b7dbb277ae5839a"
+        },
+        "oos_brier_score": 0.6123749294111549,
+        "oos_sharpe": null,
+        "params_hash": "88ed92654baaa91cc02924e29b39bc291d815ece5a900c270b7dbb277ae5839a",
+        "trial_id": "eth:30d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.7822,
+          "dual_bss_min": -0.023061,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "ETH",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 9,
+            "horizon_code": "90d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "db4ba69a96770df9c5bca8c33dd868995778ce3615842af16b1b943cda7d0692"
+        },
+        "oos_brier_score": 0.5664766984584044,
+        "oos_sharpe": null,
+        "params_hash": "db4ba69a96770df9c5bca8c33dd868995778ce3615842af16b1b943cda7d0692",
+        "trial_id": "eth:90d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.703,
+          "dual_bss_min": 0.456786,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "SOL",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "1d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "7f441cc07a1a69aab0ba2e169ca6bae13cb862e75ed48d9b05233f1fdeb5704e"
+        },
+        "oos_brier_score": 0.29147345102325667,
+        "oos_sharpe": null,
+        "params_hash": "7f441cc07a1a69aab0ba2e169ca6bae13cb862e75ed48d9b05233f1fdeb5704e",
+        "trial_id": "sol:1d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.7822,
+          "dual_bss_min": 0.387603,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "SOL",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 1,
+            "horizon_code": "7d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "6143a5dbcfa9878e4437b2a3f888ce8b93ba9efb3273d47edc33754c844724a5"
+        },
+        "oos_brier_score": 0.340070354989024,
+        "oos_sharpe": null,
+        "params_hash": "6143a5dbcfa9878e4437b2a3f888ce8b93ba9efb3273d47edc33754c844724a5",
+        "trial_id": "sol:7d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.7723,
+          "dual_bss_min": 0.518809,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "SOL",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 3,
+            "horizon_code": "30d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "1e8e12960c15e205ae4a5fa217b2fc5936bbe87472202a99808881087e6306de"
+        },
+        "oos_brier_score": 0.2583929047965115,
+        "oos_sharpe": null,
+        "params_hash": "1e8e12960c15e205ae4a5fa217b2fc5936bbe87472202a99808881087e6306de",
+        "trial_id": "sol:30d:direct-hgb-har-gjr-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.8515,
+          "dual_bss_min": 0.44236,
+          "n_eff": 101.0,
+          "params": {
+            "asset_code": "SOL",
+            "benchmark_id": "CRYPTO_COMPOSITE_SPOT_USD_V1",
+            "conformal": true,
+            "embargo_days": 9,
+            "horizon_code": "90d",
+            "max_depth": 3,
+            "max_iter": 14
+          },
+          "params_hash": "a0367b7f1cad128b51a449f376cc8af3b0d435e95e1be3d4ba9c3de8fe6aa296"
+        },
+        "oos_brier_score": 0.3031571307105462,
+        "oos_sharpe": null,
+        "params_hash": "a0367b7f1cad128b51a449f376cc8af3b0d435e95e1be3d4ba9c3de8fe6aa296",
+        "trial_id": "sol:90d:direct-hgb-har-gjr-v1"
+      }
+    ],
+    "experiment_id": "it209d-crypto-short-mid-12head-v1",
+    "fdr_alpha": 0.05,
+    "fdr_method": "BH-FDR",
+    "manifest_sha256": "91c3d0314907c092a2c16eefa9a377f65ffa1aaf22114a205cc452217c5d7c9a",
+    "schema": "trial-manifest-v1",
+    "trial_count": 12
+  },
+  "trial_manifest_sha256": "91c3d0314907c092a2c16eefa9a377f65ffa1aaf22114a205cc452217c5d7c9a",
+  "uncalibrated_or_gated_heads": [
+    "ETH:1d"
+  ],
+  "winning_heads": [
+    "BTC:1d",
+    "BTC:7d",
+    "BTC:30d",
+    "ETH:7d",
+    "SOL:1d",
+    "SOL:7d",
+    "SOL:30d",
+    "SOL:90d"
+  ]
+}

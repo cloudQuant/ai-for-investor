@@ -1,0 +1,162 @@
+{
+  "e5_forward_shadow_status": "PENDING_WALL_CLOCK_MATURITY",
+  "engineering_pipeline_passed": true,
+  "experiment_id": "it209e-crypto-long-pooled-loco-v1",
+  "fdr_alpha": 0.05,
+  "fdr_method": "BH-FDR",
+  "generated_at_utc": "2026-12-08T00:00:00Z",
+  "horizon_verdicts": [
+    {
+      "active_bucket_count": 2,
+      "active_coin_count": 6,
+      "bh_fdr_q_value": 0.3840399,
+      "cdf_invariants_verified": true,
+      "degraded_to_single_instrument": false,
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.5274157343943885,
+        "bss_vs_climatology_ci95_lower": 0.41483714001647193,
+        "bss_vs_vol_rw": 0.018731558771577617,
+        "bss_vs_vol_rw_ci95_lower": -0.04375807242737509,
+        "climatology_mean_brier": 1.332534052757765,
+        "dual_bss_ci95_lower": -0.04375807242737509,
+        "dual_bss_min": 0.018731558771577617,
+        "model_mean_brier": 0.6297346267169975,
+        "one_sided_p_value": 0.38403990024937656,
+        "vol_rw_mean_brier": 0.6417557115447945
+      },
+      "held_out_coins_evaluated": [
+        "ADA",
+        "BNB",
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP"
+      ],
+      "horizon_code": "180d",
+      "loco_zero_cross_coin_overlap": true,
+      "max_eval_sample_share": 0.166667,
+      "max_training_weight": 0.25,
+      "n_eff": 2.666667,
+      "oof_interval_80_coverage": 0.791667,
+      "oof_sample_count": 48,
+      "pit_excluded_sample_count": 0,
+      "probabilities_nullified": true,
+      "reason_codes": [
+        "FORECAST.CORRELATION_FALLBACK_070",
+        "COMMON.NEFF_BELOW_PROBABILITY_THRESHOLD"
+      ],
+      "registry_status": "INELIGIBLE",
+      "skill_challenge_passed": false,
+      "trial_id": "pooled:180d:loco-cone-hgb-v1",
+      "wall_clock_forward_shadow_status": "PENDING_WALL_CLOCK_MATURITY"
+    },
+    {
+      "active_bucket_count": 1,
+      "active_coin_count": 6,
+      "bh_fdr_q_value": 0.16957606,
+      "cdf_invariants_verified": true,
+      "degraded_to_single_instrument": false,
+      "disclosure_tier": "SCENARIO_CONE_ONLY",
+      "dual_baseline_stats": {
+        "bss_vs_climatology": 0.19267519170223169,
+        "bss_vs_climatology_ci95_lower": 0.04988830401483269,
+        "bss_vs_vol_rw": 0.09191130701754058,
+        "bss_vs_vol_rw_ci95_lower": -0.014351847669118773,
+        "climatology_mean_brier": 0.6666666666666669,
+        "dual_bss_ci95_lower": -0.014351847669118773,
+        "dual_bss_min": 0.09191130701754058,
+        "model_mean_brier": 0.5382165388651791,
+        "one_sided_p_value": 0.08478802992518704,
+        "vol_rw_mean_brier": 0.5926915983256001
+      },
+      "held_out_coins_evaluated": [
+        "ADA",
+        "BNB",
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP"
+      ],
+      "horizon_code": "365d",
+      "loco_zero_cross_coin_overlap": true,
+      "max_eval_sample_share": 0.166667,
+      "max_training_weight": 0.25,
+      "n_eff": 1.333333,
+      "oof_interval_80_coverage": 0.638889,
+      "oof_sample_count": 36,
+      "pit_excluded_sample_count": 0,
+      "probabilities_nullified": true,
+      "reason_codes": [
+        "FORECAST.CORRELATION_FALLBACK_070",
+        "COMMON.NEFF_BELOW_PROBABILITY_THRESHOLD"
+      ],
+      "registry_status": "INELIGIBLE",
+      "skill_challenge_passed": false,
+      "trial_id": "pooled:365d:loco-cone-hgb-v1",
+      "wall_clock_forward_shadow_status": "PENDING_WALL_CLOCK_MATURITY"
+    }
+  ],
+  "live_warehouse_e4_human_signoff_required": true,
+  "report_sha256": "b042acecd5dfdb23aa9e39bde5a4b34666d300552bcb6577d3092f7e5e947845",
+  "schema_version": "crypto-long-pooled-oof-evidence-v1",
+  "trial_manifest": {
+    "attempts": [
+      {
+        "metadata": {
+          "coverage_80": 0.7917,
+          "n_eff": 2.6667,
+          "params": {
+            "active_coins": [
+              "ADA",
+              "BNB",
+              "BTC",
+              "ETH",
+              "SOL",
+              "XRP"
+            ],
+            "horizon_code": "180d",
+            "max_eval_sample_share": 0.166667,
+            "max_training_weight": 0.25
+          },
+          "params_hash": "346b0c5948e224b9486e377fff27e3b702e1ea65628c7dee425dc586348e4421"
+        },
+        "oos_brier_score": 0.6297346267169975,
+        "oos_sharpe": null,
+        "params_hash": "346b0c5948e224b9486e377fff27e3b702e1ea65628c7dee425dc586348e4421",
+        "trial_id": "pooled:180d:loco-cone-hgb-v1"
+      },
+      {
+        "metadata": {
+          "coverage_80": 0.6389,
+          "n_eff": 1.3333,
+          "params": {
+            "active_coins": [
+              "ADA",
+              "BNB",
+              "BTC",
+              "ETH",
+              "SOL",
+              "XRP"
+            ],
+            "horizon_code": "365d",
+            "max_eval_sample_share": 0.166667,
+            "max_training_weight": 0.25
+          },
+          "params_hash": "87d2248b9d95729aedd1e81f46c1735460f009854cbb1a4017ea89fddf0a7418"
+        },
+        "oos_brier_score": 0.5382165388651791,
+        "oos_sharpe": null,
+        "params_hash": "87d2248b9d95729aedd1e81f46c1735460f009854cbb1a4017ea89fddf0a7418",
+        "trial_id": "pooled:365d:loco-cone-hgb-v1"
+      }
+    ],
+    "experiment_id": "it209e-crypto-long-pooled-loco-v1",
+    "fdr_alpha": 0.05,
+    "fdr_method": "BH-FDR",
+    "manifest_sha256": "1176984ef45da3ecd0f6b33ddd743304173a5decc05c4f3cdf4ca127ce8dd266",
+    "schema": "trial-manifest-v1",
+    "trial_count": 2
+  },
+  "trial_manifest_sha256": "1176984ef45da3ecd0f6b33ddd743304173a5decc05c4f3cdf4ca127ce8dd266"
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "it209.e5_shadow_schedule_maturity_ledger.v1",
+  "iteration": "209",
+  "plan_version": "v2.1",
+  "cutoff_policy": "crypto-utc-daily-v1",
+  "business_idempotency_contract": "(canonical_id, schedule_version, business_date_utc, nominal_cutoff_at=00:00:00Z)",
+  "execution_disabled": true,
+  "monitoring_three_counters": {
+    "trigger_count": 3,
+    "predictions_emitted_count": 1,
+    "outcomes_matured_count": 2,
+    "duplicate_reused_triggers_count": 1,
+    "failed_triggers_count": 1,
+    "lease_fenced_rejections_count": 0,
+    "term_outcomes_matured_count": 2,
+    "term_outcomes_pending_count": 4,
+    "term_outcomes_matured_by_horizon": {
+      "1d": 1,
+      "7d": 1,
+      "30d": 0,
+      "90d": 0,
+      "180d": 0,
+      "365d": 0
+    },
+    "term_outcomes_pending_by_horizon": {
+      "1d": 0,
+      "7d": 0,
+      "30d": 1,
+      "90d": 1,
+      "180d": 1,
+      "365d": 1
+    },
+    "pending_wall_clock_horizons": [
+      "1d",
+      "7d",
+      "30d",
+      "90d",
+      "180d",
+      "365d"
+    ]
+  },
+  "fault_recovery_verifications": {
+    "same_day_duplicate_trigger_idempotent": true,
+    "delayed_yesterday_close_cross_day_retry_locked_to_0000z": true,
+    "requested_historical_cutoffs_utc": [
+      "2026-10-05T00:00:00+00:00",
+      "2026-10-05T00:00:00+00:00"
+    ],
+    "expired_lease_stale_worker_single_tx_cas_rolled_back_zero_partial_rows": true,
+    "maturity_catchup_exact_historical_close_binding": true
+  },
+  "horizon_promotion_status": {
+    "1d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 90,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "SHADOW_QUALIFYING"
+    },
+    "7d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 90,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "SHADOW_QUALIFYING"
+    },
+    "30d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 90,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "SHADOW_QUALIFYING"
+    },
+    "90d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 90,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "SHADOW_ONLY"
+    },
+    "180d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 180,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "INELIGIBLE_OR_SHADOW_QUALIFYING"
+    },
+    "365d": {
+      "e1_e3_engineering": "DELIVERED",
+      "matured_forward_outcomes_required": 60,
+      "real_wall_clock_shadow_days_required": 365,
+      "e5_promotion_state": "PENDING_WALL_CLOCK_MATURITY",
+      "runtime_registry_status": "INELIGIBLE_OR_SHADOW_QUALIFYING"
+    }
+  },
+  "content_sha256": "6fa0efe11232511ad780b9ea46708ec5191d35324e6f93b90ca6755661b55c9a"
+}
