@@ -18,7 +18,7 @@ def _query_local_futures_spec(symbol: str) -> dict[str, Any]:
     try:
         import pymysql
 
-        from app.data_fetch.configs.db_config import DB_CONFIG
+        from app.services.asset_info._warehouse_db_config import DB_CONFIG
     except Exception:
         return {}
 

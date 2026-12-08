@@ -25,7 +25,7 @@ import traceback
 from collections.abc import Callable
 from typing import Any
 
-from app.data_fetch.utils.akshare_network_proxy import configure_akshare_network_proxy
+from app.services.akshare._network_proxy import configure_akshare_network_proxy
 from app.services.akshare.write_fence import (
     committed_mysql_writes,
     record_committed_write,

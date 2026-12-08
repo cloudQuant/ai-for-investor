@@ -1,1 +1,0 @@
-"""Akshare data fetch package."""

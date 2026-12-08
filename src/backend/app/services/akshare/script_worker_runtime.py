@@ -38,8 +38,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from app.data_fetch.utils.akshare_network_proxy import configure_akshare_network_proxy
 from app.models.akshare_mgmt import DataScript
+from app.services.akshare._network_proxy import configure_akshare_network_proxy
 from app.services.akshare.write_fence import merge_committed_mysql_writes
 from app.utils.invariants import log_suppressed
 

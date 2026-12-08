@@ -621,7 +621,7 @@ async def _fx_history_from_boc_safe(
     """
     import pandas as pd
 
-    from app.data_fetch.scripts.common.currency_fallback import (
+    from app.services._currency_fallback import (
         CODE_TO_NAME,
         _boc_rates_for_row,
     )
