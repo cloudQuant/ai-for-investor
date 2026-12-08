@@ -561,6 +561,17 @@ def _calendar_coverage_window(snapshot: MdCalendarSnapshot) -> TimeWindow:
         raise MarketDataStoreError("CALENDAR_INTEGRITY") from exc
 
 
+def read_official_coverage_end_at(snapshot: MdCalendarSnapshot) -> datetime:
+    """Return frozen official published calendar coverage end timestamp (ADR-209-01)."""
+    from app.services.market_data.store import _json_safe_mapping, _parse_timestamp
+
+    definition = _json_safe_mapping(snapshot.definition_json, field_name="calendar definition")
+    explicit = definition.get("official_coverage_end_at")
+    if isinstance(explicit, str) and explicit.strip():
+        return _parse_timestamp(explicit, field_name="calendar official_coverage_end_at")
+    return _calendar_coverage_window(snapshot).end_at
+
+
 def _verified_calendar_source_registry_id(snapshot: MdCalendarSnapshot) -> str:
     """Validate immutable calendar governance before it can prove coverage.
 

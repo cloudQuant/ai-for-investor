@@ -113,6 +113,44 @@
         }
       },
       "enabled": true
+    },
+    {
+      "source_id": "binance_public_spot_archive",
+      "asset_types": ["crypto"],
+      "jurisdictions": ["GLOBAL", "CN"],
+      "license_status": "RESEARCH_APPROVED",
+      "allowed_uses": ["RESEARCH_ONLY", "DERIVED_RESEARCH", "HISTORICAL_TRAINING"],
+      "attribution_text": "Binance public spot historical kline archive (data.binance.vision). Approved for internal historical model training and research-only derived analytics; no raw redistribution.",
+      "redistribution_policy": "NO_REDISTRIBUTION",
+      "derived_data_policy": "ALLOWED",
+      "retention_policy": "research-v1",
+      "effective_from": "2017-07-01T00:00:00+00:00",
+      "freshness_sla": {
+        "daily": {
+          "cron": "10 0 * * *",
+          "timezone": "UTC"
+        }
+      },
+      "enabled": true
+    },
+    {
+      "source_id": "okx_public_spot_archive",
+      "asset_types": ["crypto"],
+      "jurisdictions": ["GLOBAL", "CN"],
+      "license_status": "RESEARCH_APPROVED",
+      "allowed_uses": ["RESEARCH_ONLY", "DERIVED_RESEARCH", "HISTORICAL_TRAINING"],
+      "attribution_text": "OKX public spot historical kline archive. Approved for internal historical model training and research-only derived analytics; no raw redistribution.",
+      "redistribution_policy": "NO_REDISTRIBUTION",
+      "derived_data_policy": "ALLOWED",
+      "retention_policy": "research-v1",
+      "effective_from": "2018-01-01T00:00:00+00:00",
+      "freshness_sla": {
+        "daily": {
+          "cron": "10 0 * * *",
+          "timezone": "UTC"
+        }
+      },
+      "enabled": true
     }
   ],
   "instruments": [

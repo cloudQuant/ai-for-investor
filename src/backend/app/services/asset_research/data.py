@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
-from datetime import date, datetime, timezone
+from collections.abc import Mapping, Sequence
+from datetime import UTC, date, datetime
 from typing import Any, Protocol
 
 from app.schemas.asset_research import (
@@ -58,13 +58,7 @@ def canonical_json_hash(value: Any) -> str:
 
 
 def sanitize_raw_snapshot(snapshot: RawAssetSnapshot) -> RawAssetSnapshot:
-    """Redact untrusted fields and refresh the immutable hash before persistence.
-
-    The generic adapter applies this boundary to its own provider payload, but
-    injected source-specific adapters can return a prebuilt ``RawAssetSnapshot``.
-    Applying it once more after source authorization keeps the persistence
-    contract independent of any individual adapter implementation.
-    """
+    """Redact untrusted fields and refresh the immutable hash before persistence."""
     raw_fields = redact_sensitive_data(snapshot.raw_fields)
     history_rows = redact_sensitive_data(snapshot.history_rows)
     source_manifest = redact_sensitive_data(snapshot.source_manifest)
@@ -117,16 +111,16 @@ def _row_date(row: dict[str, Any]) -> date | None:
 def _timestamp(value: object) -> datetime | None:
     """Parse a provider timestamp without turning an unknown time into ``now``."""
     if isinstance(value, datetime):
-        return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+        return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
     if isinstance(value, date):
-        return datetime.combine(value, datetime.min.time(), tzinfo=timezone.utc)
+        return datetime.combine(value, datetime.min.time(), tzinfo=UTC)
     if value is None or not str(value).strip():
         return None
     try:
         parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError:
         return None
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
 def _scalar_fields(value: object, *, prefix: str = "") -> dict[str, object]:
@@ -140,6 +134,20 @@ def _scalar_fields(value: object, *, prefix: str = "") -> dict[str, object]:
     if isinstance(value, (list, tuple, set)):
         return {}
     return {prefix: value} if prefix else {}
+
+
+def _assign_nested_field(raw_fields: dict[str, Any], field_path: str, value: Any) -> None:
+    parts = [part for part in field_path.split(".") if part]
+    if len(parts) < 2:
+        return
+    cursor = raw_fields
+    for part in parts[:-1]:
+        existing = cursor.get(part)
+        if not isinstance(existing, dict):
+            existing = {}
+            cursor[part] = existing
+        cursor = existing
+    cursor[parts[-1]] = value
 
 
 def _observation(
@@ -173,12 +181,7 @@ def _observation(
 
 
 class StrictMarketDataAdapter:
-    """Fetch data only after confirming that the provider returned the same identity.
-
-    A non-empty provider response is deliberately not enough: legacy market
-    adapters may return a recent bar for a different symbol after an exact
-    query misses.  That response cannot be converted into a research snapshot.
-    """
+    """Fetch data only after confirming that the provider returned the same identity."""
 
     def __init__(
         self,
@@ -191,13 +194,6 @@ class StrictMarketDataAdapter:
 
     @property
     def declared_source_ids(self) -> tuple[str, ...]:
-        """Return the server-configured source identity used before collection.
-
-        Test adapters and future source-specific adapters may omit this value,
-        but the production default always declares its warehouse source.  The
-        orchestrator uses this to evaluate capability before it invokes an
-        adapter that could otherwise reach an upstream provider.
-        """
         return (self._declared_source_id,) if self._declared_source_id else ()
 
     async def collect(
@@ -206,27 +202,22 @@ class StrictMarketDataAdapter:
         """Fetch one frozen raw snapshot, retaining valid missing data for quality gating."""
         if identity.asset_type == "stock":
             raise AssetResearchDataError("INSTRUMENT_UNSUPPORTED")
+        cutoff = cutoff_at if cutoff_at.tzinfo is not None else cutoff_at.replace(tzinfo=UTC)
         payload = await self._market_data.lookup(
             asset_type=identity.asset_type,
             symbol=identity.display_symbol,
-            end_date=cutoff_at.date(),
+            end_date=cutoff.date(),
             period="daily",
             market=identity.venue,
-            # The general market service can contact AkShare when this flag is
-            # true.  Multi-asset research is not permitted to make that
-            # request until a dedicated, source-specific adapter with its own
-            # network controls has been approved and installed.
             refresh_online=False,
         )
         self._validate_identity(identity, payload)
         history = (payload.get("history") or {}).get("rows") or []
         rows = [row for row in history if isinstance(row, dict)]
         rows = [
-            row
-            for row in rows
-            if (row_date := _row_date(row)) is None or row_date <= cutoff_at.date()
+            row for row in rows if (row_date := _row_date(row)) is None or row_date <= cutoff.date()
         ]
-        retrieved_at = datetime.now(timezone.utc)
+        retrieved_at = datetime.now(UTC)
         source_id = str(
             payload.get("source_id")
             or (payload.get("history") or {}).get("provider")
@@ -234,34 +225,35 @@ class StrictMarketDataAdapter:
             or "market_instrument"
         )
         self._validate_declared_source(source_id, payload.get("observations"))
+        self._validate_declared_vintage_sources(source_id, payload.get("vintages"))
         snapshot_values = dict(payload.get("snapshot") or {})
         snapshot_observed_at = _timestamp(
             snapshot_values.get("observed_at")
             or snapshot_values.get("update_time")
             or payload.get("observed_at")
         )
-        if snapshot_observed_at is not None and snapshot_observed_at > cutoff_at:
-            # A current quote returned for an historical request is evidence of
-            # a provider limitation, not a legal historical fact.  Keep the
-            # history separately and let quality reject the absent snapshot.
+        if snapshot_observed_at is not None and snapshot_observed_at > cutoff:
             snapshot_values = {}
         domain_facts = payload.get(identity.asset_type)
-        raw_fields = {
+        raw_fields: dict[str, Any] = {
             "snapshot": snapshot_values,
             "indicators": dict(payload.get("indicators") or {}),
             "warnings": [str(value) for value in payload.get("warnings") or []],
             "provider_symbol": payload.get("symbol"),
             "provider_market": payload.get("market"),
         }
-        # Keep only the domain envelope corresponding to the already-validated
-        # public asset type.  This lets a separately approved adapter carry
-        # terms, NAV, curve, chain, macro or on-chain facts into the matching
-        # plugin without accepting arbitrary provider top-level fields.
         if isinstance(domain_facts, Mapping):
             raw_fields[identity.asset_type] = dict(domain_facts)
-        # A source may accidentally return credentials in a data, warning or
-        # metadata field.  Preserve the field shape for auditability but remove
-        # the value before provenance, hashes and database persistence see it.
+
+        selected_vintages = self._resolve_vintages(
+            vintages=payload.get("vintages"),
+            default_source_id=source_id,
+            cutoff_at=cutoff,
+            retrieved_at=retrieved_at,
+        )
+        for field_path, vintage_obs in selected_vintages.items():
+            _assign_nested_field(raw_fields, field_path, vintage_obs.value)
+
         raw_fields = redact_sensitive_data(raw_fields)
         rows = redact_sensitive_data(rows)
         metadata = payload.get("observations")
@@ -272,18 +264,23 @@ class StrictMarketDataAdapter:
                 continue
             defaults = snapshot_observed_at if section == "snapshot" else None
             for field_name, value in _scalar_fields(raw_fields[section], prefix=section).items():
-                observations[field_name] = _observation(
-                    value=value,
-                    field_name=field_name,
-                    metadata=observation_metadata,
-                    source_id=source_id,
-                    retrieved_at=retrieved_at,
-                    default_observed_at=defaults,
-                )
+                if field_name in selected_vintages:
+                    observations[field_name] = selected_vintages[field_name].model_copy(
+                        update={"value": redact_sensitive_data(value)}
+                    )
+                else:
+                    observations[field_name] = _observation(
+                        value=value,
+                        field_name=field_name,
+                        metadata=observation_metadata,
+                        source_id=source_id,
+                        retrieved_at=retrieved_at,
+                        default_observed_at=defaults,
+                    )
         for row in rows:
             row_date = _row_date(row)
             observed_at = (
-                datetime.combine(row_date, datetime.min.time(), tzinfo=timezone.utc)
+                datetime.combine(row_date, datetime.min.time(), tzinfo=UTC)
                 if row_date is not None
                 else None
             )
@@ -299,9 +296,6 @@ class StrictMarketDataAdapter:
                     retrieved_at=retrieved_at,
                     default_observed_at=observed_at,
                 )
-        cutoff = (
-            cutoff_at if cutoff_at.tzinfo is not None else cutoff_at.replace(tzinfo=timezone.utc)
-        )
         pit_violations = [
             field_name
             for field_name, observation in observations.items()
@@ -346,6 +340,64 @@ class StrictMarketDataAdapter:
         )
 
     @staticmethod
+    def _resolve_vintages(
+        *,
+        vintages: object,
+        default_source_id: str,
+        cutoff_at: datetime,
+        retrieved_at: datetime,
+    ) -> dict[str, RawObservation]:
+        if not isinstance(vintages, Sequence) or isinstance(vintages, (str, bytes)):
+            return {}
+        from app.services.asset_research.providers.akshare_parts.pit_vintage import (
+            ObservedFact,
+            build_observed_fact,
+            select_pit_vintage_facts,
+        )
+
+        parsed_facts: list[ObservedFact] = []
+        for item in vintages:
+            if isinstance(item, ObservedFact):
+                parsed_facts.append(item)
+                continue
+            if not isinstance(item, Mapping):
+                continue
+            field_path = str(item.get("field_path") or "").strip()
+            obs_at = _timestamp(item.get("observed_at"))
+            if not field_path or obs_at is None:
+                continue
+            ingested_at = _timestamp(item.get("first_ingested_at")) or retrieved_at
+            first_pub = _timestamp(item.get("first_published_at"))
+            vint_pub = _timestamp(item.get("vintage_published_at") or item.get("available_at"))
+            parsed_facts.append(
+                build_observed_fact(
+                    field_path=field_path,
+                    value=item.get("value"),
+                    source_id=str(item.get("source_id") or default_source_id),
+                    observed_at=obs_at,
+                    first_ingested_at=ingested_at,
+                    vintage_seq=int(item.get("vintage_seq") or 1),
+                    vintage_id=str(item["vintage_id"]) if item.get("vintage_id") else None,
+                    first_published_at=first_pub,
+                    vintage_published_at=vint_pub,
+                    has_upstream_revision_history=bool(
+                        item.get("has_upstream_revision_history", vint_pub is not None)
+                    ),
+                    is_live=bool(item.get("is_live", False)),
+                    license_tag=str(item.get("license_tag") or "RESEARCH_APPROVED"),
+                )
+            )
+        selected = select_pit_vintage_facts(
+            parsed_facts,
+            requested_cutoff_at=cutoff_at,
+            mode="HISTORICAL",
+        )
+        return {
+            path: fact.to_raw_observation(retrieved_at=retrieved_at)
+            for path, fact in selected.items()
+        }
+
+    @staticmethod
     def _validate_identity(identity: InstrumentIdentity, payload: dict[str, Any]) -> None:
         provider_asset_type = str(payload.get("asset_type") or "").strip().lower()
         provider_symbol = str(payload.get("symbol") or "").strip()
@@ -362,13 +414,6 @@ class StrictMarketDataAdapter:
             raise AssetResearchDataError("INSTRUMENT_UNSUPPORTED")
 
     def _validate_declared_source(self, source_id: str, observations: object) -> None:
-        """Reject a response that switches provider after capability preflight.
-
-        The source registry is an authorization boundary, not an attribution
-        hint.  A default warehouse adapter therefore cannot return a payload
-        or field that claims a different source.  Multi-source collection must
-        instead be implemented as an explicit, separately approved adapter.
-        """
         declared = self._declared_source_id
         if not declared:
             return
@@ -380,5 +425,16 @@ class StrictMarketDataAdapter:
             if not isinstance(metadata, Mapping):
                 continue
             observed_source = str(metadata.get("source_id") or "").strip()
+            if observed_source and observed_source != declared:
+                raise AssetResearchDataError("SOURCE_UNAVAILABLE")
+
+    def _validate_declared_vintage_sources(self, source_id: str, vintages: object) -> None:
+        declared = self._declared_source_id
+        if not declared or not isinstance(vintages, Sequence) or isinstance(vintages, (str, bytes)):
+            return
+        for item in vintages:
+            if not isinstance(item, Mapping):
+                continue
+            observed_source = str(item.get("source_id") or source_id).strip()
             if observed_source and observed_source != declared:
                 raise AssetResearchDataError("SOURCE_UNAVAILABLE")

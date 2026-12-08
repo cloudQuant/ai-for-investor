@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import ValidationError
@@ -26,14 +26,14 @@ from app.schemas.asset_research import InstrumentIdentity, PublicAssetType
 
 def _utc_now() -> datetime:
     """Return the current UTC time through a replaceable dependency for tests."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _as_utc(value: datetime) -> datetime:
     """Normalize SQLite's naive reads and MySQL's timezone-aware values."""
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 def _normalized(value: str) -> str:
@@ -141,7 +141,7 @@ class ApprovedInstrumentCatalog:
         return {
             record.asset_type
             for record in self._current_records(rows)
-            if record.asset_type in {"bond", "fund", "futures", "option", "fx", "crypto"}
+            if record.asset_type in {"stock", "bond", "fund", "futures", "option", "fx", "crypto"}
             and self._candidate_item(record) is not None
         }
 

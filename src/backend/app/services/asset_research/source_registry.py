@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,8 +15,8 @@ from app.schemas.asset_research import RawAssetSnapshot
 def _as_utc(value: datetime) -> datetime:
     """Normalize SQLite's naive timestamps and aware production timestamps."""
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 class AssetSourceRegistryPolicy:
@@ -94,7 +94,7 @@ class AssetSourceRegistryPolicy:
         blocked at collection time.  When an adapter declares source IDs, an
         approval for a different provider cannot make that adapter available.
         """
-        effective_at = at or datetime.now(timezone.utc)
+        effective_at = at or datetime.now(UTC)
         allowed_source_ids = (
             {str(source_id).strip() for source_id in source_ids if str(source_id).strip()}
             if source_ids is not None
@@ -143,6 +143,15 @@ class AssetSourceRegistryPolicy:
         status: str,
         registry: AssetDataSourceRegistry | None = None,
     ) -> RawAssetSnapshot:
+        raw_manifest_sla = manifest.get("freshness_sla")
+        reg_sla = registry.freshness_sla if (status == "ACTIVE" and registry is not None) else None
+        resolved_sla = (
+            dict(reg_sla)
+            if isinstance(reg_sla, dict)
+            else dict(raw_manifest_sla)
+            if isinstance(raw_manifest_sla, dict)
+            else {}
+        )
         frozen_manifest = {
             **manifest,
             "source_id": registry.source_id
@@ -158,6 +167,7 @@ class AssetSourceRegistryPolicy:
             "jurisdictions": list(registry.jurisdictions or [])
             if status == "ACTIVE" and registry is not None
             else [],
+            "freshness_sla": resolved_sla,
             "registry_effective_from": (
                 _as_utc(registry.effective_from).isoformat() if registry is not None else None
             ),

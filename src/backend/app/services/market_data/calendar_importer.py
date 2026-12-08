@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -30,7 +30,7 @@ from app.services.market_data.publication import (
 )
 from app.utils.invariants import require_present
 
-UTC = timezone.utc
+UTC = UTC
 MANIFEST_VERSION: Literal["market-data-calendar-v1"] = "market-data-calendar-v1"
 MAX_CALENDAR_MANIFEST_BYTES = 5 * 1024 * 1024
 _CALENDAR_SOURCE_GOVERNANCE_VERSION = "market-data-calendar-source-governance-v1"
@@ -137,6 +137,7 @@ class MarketDataCalendarManifest(_StrictModel):
     timezone_name: str = Field(min_length=1, max_length=128)
     coverage_start_at: datetime
     coverage_end_at: datetime
+    official_coverage_end_at: datetime | None = None
     events: tuple[MarketDataCalendarEventManifest, ...] = ()
 
     @field_validator(
@@ -180,10 +181,25 @@ class MarketDataCalendarManifest(_StrictModel):
             raise ValueError("calendar coverage timestamps must include a timezone")
         return value.astimezone(UTC)
 
+    @field_validator("official_coverage_end_at")
+    @classmethod
+    def normalize_official_coverage_end(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("official_coverage_end_at must include a timezone")
+        return value.astimezone(UTC)
+
     @model_validator(mode="after")
     def validate_coverage_and_events(self) -> MarketDataCalendarManifest:
         if self.coverage_end_at <= self.coverage_start_at:
             raise ValueError("calendar coverage must be a non-empty half-open window")
+        if self.official_coverage_end_at is not None and not (
+            self.coverage_start_at < self.official_coverage_end_at <= self.coverage_end_at
+        ):
+            raise ValueError(
+                "official_coverage_end_at must fall within (coverage_start_at, coverage_end_at]"
+            )
         keys: set[tuple[date, str, str]] = set()
         coverage_event_starts: set[tuple[str, str, datetime]] = set()
         for event in self.events:
@@ -253,6 +269,7 @@ class MarketDataCalendarImporter:
         *,
         payload: Mapping[str, Any],
         dry_run: bool = True,
+        require_close_times: bool = False,
     ) -> MarketDataCalendarImportReport:
         if not isinstance(payload, Mapping):
             raise MarketDataCalendarImportError("CALENDAR_MANIFEST_INVALID")
@@ -262,7 +279,15 @@ class MarketDataCalendarImporter:
             manifest = MarketDataCalendarManifest.model_validate(payload)
         except ValidationError as exc:
             raise MarketDataCalendarImportError("CALENDAR_MANIFEST_INVALID") from exc
-        manifest_hash = _sha256(_canonical_json(manifest.model_dump(mode="json")))
+        if require_close_times and any(
+            ev.is_trading_day and ev.event_type == "session" and ev.event_end is None
+            for ev in manifest.events
+        ):
+            raise MarketDataCalendarImportError("CALENDAR_CLOSE_TIME_MISSING")
+        manifest_dump = manifest.model_dump(mode="json")
+        if manifest.official_coverage_end_at is None:
+            manifest_dump.pop("official_coverage_end_at", None)
+        manifest_hash = _sha256(_canonical_json(manifest_dump))
 
         caller_owned_transaction = self._db.in_transaction()
         if not dry_run and caller_owned_transaction:
@@ -403,6 +428,11 @@ class MarketDataCalendarImporter:
                     "start_at": manifest.coverage_start_at.isoformat(),
                     "end_at": manifest.coverage_end_at.isoformat(),
                 },
+                **(
+                    {"official_coverage_end_at": manifest.official_coverage_end_at.isoformat()}
+                    if manifest.official_coverage_end_at is not None
+                    else {}
+                ),
                 "event_time_contract": (
                     "trading sessions declare exact (data_kind, frequency, UTC event_start) "
                     "coverage keys"
