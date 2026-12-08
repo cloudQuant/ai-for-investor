@@ -15,6 +15,7 @@ from app.services.asset_research.plugins.option.chain import (
 )
 from app.services.asset_research.plugins.option.costs import parse_option_cost_snapshot
 from app.services.asset_research.plugins.option.pricing import solve_implied_volatility
+from app.services.asset_research.plugins.stock.quality import check_stock_quality
 
 
 class AssetQualityPluginProtocol(Protocol):
@@ -194,7 +195,9 @@ def check_fund_quality(
     )
     track_record_months = plugin._number(fund.get("track_record_months"))
     checks["fund_track_record_months"] = track_record_months
-    if track_record_months is not None and track_record_months < 36:
+    if track_record_months is not None and track_record_months < 6:
+        reasons.append("FUND.TRACK_RECORD_INSUFFICIENT")
+    elif track_record_months is not None and track_record_months < 36:
         reasons.append("FUND.SHORT_TRACK_RECORD")
     return checks, reasons
 
@@ -520,11 +523,13 @@ _ASSET_QUALITY_CHECKERS: dict[
         QualityCheckResult,
     ],
 ] = {
+    "stock": check_stock_quality,
     "bond": check_bond_quality,
     "fund": check_fund_quality,
     "futures": check_futures_quality,
     "option": check_option_quality,
     "fx": check_fx_quality,
+    "crypto": check_crypto_quality,
 }
 
 
@@ -535,6 +540,8 @@ def dispatch_asset_quality_checks(
     fields: Mapping[str, Any],
     quote: Mapping[str, Any],
 ) -> QualityCheckResult:
-    """Route asset quality checks by ``asset_type``."""
-    checker = _ASSET_QUALITY_CHECKERS.get(asset_type, check_crypto_quality)
+    """Route asset quality checks by ``asset_type``; fail closed on unknown types."""
+    checker = _ASSET_QUALITY_CHECKERS.get(asset_type)
+    if checker is None:
+        raise ValueError(f"UNSUPPORTED_ASSET_TYPE:{asset_type}")
     return checker(plugin, snapshot, fields, quote)

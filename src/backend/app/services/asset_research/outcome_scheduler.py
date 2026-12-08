@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any
 from uuid import uuid4
@@ -26,13 +26,13 @@ from app.services.asset_research.orchestrator import AssetResearchOrchestrator
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +41,49 @@ class ClaimedOutcomePrediction:
 
     prediction_id: str
     lease_token: str
+
+
+async def list_due_term_maturity_targets(
+    db: AsyncSession,
+    *,
+    prediction_id: str,
+    evaluated_at: datetime,
+) -> list[datetime]:
+    """Return sorted distinct frozen ``maturity_at`` UTC timestamps for due term outcomes (IT209-09)."""
+    from app.models.asset_forecast import AssetTermForecast
+    from app.services.asset_research.term_outcome_scorer import is_term_distribution_outcome
+
+    cutoff = _as_utc(evaluated_at)
+    forecasts = list(
+        (
+            await db.execute(
+                select(AssetTermForecast).where(AssetTermForecast.prediction_id == prediction_id)
+            )
+        ).scalars()
+    )
+    if not forecasts:
+        return []
+    forecast_by_horizon = {tf.horizon_code: tf for tf in forecasts}
+    pending = list(
+        (
+            await db.execute(
+                select(AssetSignalOutcome).where(
+                    AssetSignalOutcome.prediction_id == prediction_id,
+                    AssetSignalOutcome.status == "PENDING",
+                    AssetSignalOutcome.maturity_at.is_not(None),
+                    AssetSignalOutcome.maturity_at <= cutoff,
+                )
+            )
+        ).scalars()
+    )
+    return sorted(
+        {
+            _as_utc(out.maturity_at)
+            for out in pending
+            if out.maturity_at is not None
+            and is_term_distribution_outcome(out, forecast_by_horizon)
+        }
+    )
 
 
 OrchestratorFactory = Callable[[AsyncSession], AssetResearchOrchestrator]

@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import get_settings
 from app.db.database import async_session_maker
 from app.models.stock_signal import StockSignalPrediction, StockSignalRun
+from app.services.asset_research.stock_dual_write import persist_stock_dual_write_shadow
 from app.services.market_instrument import MarketInstrumentService
 from app.services.stock_analysis.data_collector import StockAnalysisDataCollector
 from app.services.stock_signal.calendar import TradingCalendar
@@ -39,7 +40,7 @@ _SSE50_RUNTIME_CUTOFF_POLICY = "sse50-runtime-after-close-asia-shanghai-v1"
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _digest(value: Any) -> str:
@@ -418,11 +419,16 @@ class Sse50SignalBatchRunner:
                 market_type="A股",
                 analysis_date=as_of_date,
             )
-            prediction = await StockSignalService(
+            dual_mode = getattr(
+                self.settings,
+                "ASSET_RESEARCH_STOCK_DUAL_WRITE_MODE",
+                get_settings().ASSET_RESEARCH_STOCK_DUAL_WRITE_MODE,
+            )
+            prediction, _dual_outcome = await StockSignalService(
                 session,
                 policy=self.policy,
                 quality_gate=self.quality_gate,
-            ).create_prediction(
+            ).create_prediction_with_shadow(
                 snapshot=snapshot,
                 symbol=member["symbol"],
                 market_type="A股",
@@ -432,6 +438,13 @@ class Sse50SignalBatchRunner:
                 universe_code=self.universe_code,
                 next_trading_date=next_trading_date,
                 run_id=run_id,
+                shadow_write=lambda pred: persist_stock_dual_write_shadow(
+                    session,
+                    legacy_prediction=pred,
+                    snapshot=snapshot,
+                    trigger_source=self.source,
+                ),
+                dual_write_mode=str(dual_mode),
             )
             if not prediction.symbol_name and member.get("name"):
                 prediction.symbol_name = member["name"]

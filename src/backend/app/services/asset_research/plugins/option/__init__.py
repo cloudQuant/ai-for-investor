@@ -1,1 +1,1 @@
-"""Deterministic, side-effect-free primitives for exact option contracts."""
+"""Exact-contract option pricing, chain validation, and cost contracts."""

@@ -68,7 +68,7 @@ async def test_prediction_key_is_idempotent_and_keeps_versioned_snapshot() -> No
     assert first.id == second.id
     assert count == 1
     assert first.feature_version == "ohlcv-v1"
-    assert first.decision_policy_version == "baseline-v1"
+    assert first.decision_policy_version == "stock-softmax-heuristic-v2"
     assert first.source_snapshot_hash
     assert first.eligibility_status == "eligible"
 

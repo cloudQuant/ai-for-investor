@@ -5,18 +5,20 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import and_, desc, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.models.stock_signal import StockSignalPrediction, StockSignalRun
 from app.services.asset_research.stock_dual_write import (
     DualWriteMode,
     DualWriteOutcome,
     StockDualWriteCoordinator,
+    persist_stock_dual_write_shadow,
 )
 from app.services.stock_signal.decision_policy import SignalPolicy
 from app.services.stock_signal.features import calculate_features
@@ -32,7 +34,7 @@ from app.services.stock_signal.types import ACTION_LABELS
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _digest(value: Any) -> str:
@@ -72,6 +74,7 @@ class StockSignalService:
         universe_code: str,
         next_trading_date: date | None = None,
         run_id: str | None = None,
+        _skip_auto_dual_write: bool = False,
     ) -> StockSignalPrediction:
         """Persist exactly one deterministic prediction for a source/version/date key."""
         rows = (snapshot.get("history") or {}).get("rows") or []
@@ -148,7 +151,31 @@ class StockSignalService:
             if existing is not None:
                 return existing
             raise
+        if not _skip_auto_dual_write:
+            mode_raw = str(
+                getattr(get_settings(), "ASSET_RESEARCH_STOCK_DUAL_WRITE_MODE", "OFF") or "OFF"
+            ).upper()
+            if mode_raw != "OFF":
+                coordinator = StockDualWriteCoordinator(DualWriteMode(mode_raw))
+                await coordinator.write(
+                    primary_write=self._return_prediction(prediction),
+                    shadow_write=lambda: persist_stock_dual_write_shadow(
+                        self.db,
+                        legacy_prediction=prediction,
+                        snapshot=snapshot,
+                        trigger_source=source,
+                    ),
+                )
         return prediction
+
+    @staticmethod
+    def _return_prediction(
+        prediction: StockSignalPrediction,
+    ) -> Callable[[], Awaitable[StockSignalPrediction]]:
+        async def _primary() -> StockSignalPrediction:
+            return prediction
+
+        return _primary
 
     async def create_prediction_with_shadow(
         self,
@@ -162,7 +189,7 @@ class StockSignalService:
         universe_code: str,
         next_trading_date: date | None = None,
         run_id: str | None = None,
-        shadow_write: Callable[[StockSignalPrediction], Awaitable[None]],
+        shadow_write: Callable[[StockSignalPrediction], Awaitable[Any]],
         dual_write_mode: str = "OFF",
     ) -> tuple[StockSignalPrediction, DualWriteOutcome]:
         """Create a legacy prediction and apply OFF/SHADOW/ENFORCE shadow policy."""
@@ -176,6 +203,7 @@ class StockSignalService:
             universe_code=universe_code,
             next_trading_date=next_trading_date,
             run_id=run_id,
+            _skip_auto_dual_write=True,
         )
         coordinator = StockDualWriteCoordinator(DualWriteMode(dual_write_mode.upper()))
 

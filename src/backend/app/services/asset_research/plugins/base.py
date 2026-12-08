@@ -26,8 +26,10 @@ from app.schemas.asset_research import (
     PredictionHead,
     QualityAssessment,
     RawAssetSnapshot,
+    ReferenceSeriesPoint,
     ReportSection,
     ResearchDecision,
+    TermForecastRecord,
 )
 from app.services.asset_research.calendar import resolve_horizon_maturity
 from app.services.asset_research.data import canonical_json_hash
@@ -82,6 +84,12 @@ class ConfiguredAssetResearchPlugin(AssetResearchPlugin):
         checks["point_in_time_status"] = str(pit_status) if pit_status is not None else None
         if pit_status not in {None, "VERIFIED"}:
             hard_reasons.append("COMMON.PIT_UNVERIFIED")
+        raw_pit_reasons = snapshot.source_manifest.get("pit_reason_codes")
+        if isinstance(raw_pit_reasons, list):
+            for pit_reason in raw_pit_reasons:
+                if pit_reason in {"COMMON.SNAPSHOT_EMPTY", "COMMON.SNAPSHOT_STALE"}:
+                    hard_reasons.append(str(pit_reason))
+        hard_reasons.extend(self._check_snapshot_freshness_and_emptiness(snapshot))
         snapshot_price = (snapshot.raw_fields.get("snapshot") or {}).get("price")
         closes = self._closing_prices(snapshot)
         if snapshot_price is None and not closes:
@@ -275,6 +283,36 @@ class ConfiguredAssetResearchPlugin(AssetResearchPlugin):
             )
             for head in heads
         ]
+
+    def extract_reference_series(
+        self,
+        snapshot: RawAssetSnapshot,
+        *,
+        cutoff_at: datetime | None = None,
+    ) -> tuple[str, str, str | None, list[ReferenceSeriesPoint]]:
+        """Extract strictly PIT-truncated historical reference points up to cutoff_at."""
+        from app.services.asset_research.term_forecast_builder import (
+            extract_pit_reference_points,
+        )
+
+        points = extract_pit_reference_points(
+            history_rows=snapshot.history_rows,
+            cutoff_at=cutoff_at or snapshot.cutoff_at,
+        )
+        return (f"{self.asset_type}.return_ratio", "close", None, points)
+
+    def build_term_forecasts(
+        self,
+        *,
+        snapshot: RawAssetSnapshot,
+        features: FeatureSet | None,
+        quality: QualityAssessment,
+        pre_resolved_maturities: Mapping[str, Any] | None = None,
+        oof_by_horizon: Mapping[str, Any] | None = None,
+    ) -> list[TermForecastRecord]:
+        """Default hook returning empty list for second-batch assets prior to 209C."""
+        del snapshot, features, quality, pre_resolved_maturities, oof_by_horizon
+        return []
 
     def _research_only_reason(self, snapshot: RawAssetSnapshot) -> str | None:
         """Return the reason when a generic model may not publish an action.
@@ -646,14 +684,42 @@ class ConfiguredAssetResearchPlugin(AssetResearchPlugin):
         except (KeyError, TypeError, ValueError):
             return False
 
+    def _check_snapshot_freshness_and_emptiness(self, snapshot: RawAssetSnapshot) -> list[str]:
+        from app.services.asset_research.providers.akshare_parts.pit_vintage import (
+            as_utc,
+            assess_snapshot_pit_reasons,
+        )
+
+        observed_raw = (
+            (snapshot.raw_fields.get("snapshot") or {}).get("quote_at")
+            or (snapshot.raw_fields.get("snapshot") or {}).get("observed_at")
+            or snapshot.source_manifest.get("observed_at")
+        )
+        observed_at: datetime | None = None
+        if isinstance(observed_raw, datetime):
+            observed_at = as_utc(observed_raw)
+        elif isinstance(observed_raw, str) and observed_raw.strip():
+            try:
+                observed_at = as_utc(datetime.fromisoformat(observed_raw.replace("Z", "+00:00")))
+            except ValueError:
+                observed_at = None
+        return assess_snapshot_pit_reasons(
+            asset_type=self.asset_type,
+            raw_fields=snapshot.raw_fields,
+            history_rows=snapshot.history_rows,
+            cutoff_at=snapshot.cutoff_at,
+            observed_at=observed_at,
+            freshness_sla=snapshot.source_manifest.get("freshness_sla"),
+        )
+
     def _missing_capability_reason(self) -> str:
         return {
             "bond": "BOND.REQUIRED_SOURCE_CAPABILITY_MISSING",
             "fund": "FUND.REQUIRED_SOURCE_CAPABILITY_MISSING",
             "futures": "FUTURES.REQUIRED_SOURCE_CAPABILITY_MISSING",
-            "option": "OPTION.CHAIN_INCOMPLETE",
-            "fx": "FX.PRICE_CONVENTION_UNKNOWN",
-            "crypto": "CRYPTO.VENUE_UNVERIFIED",
+            "option": "OPTION.REQUIRED_SOURCE_CAPABILITY_MISSING",
+            "fx": "FX.REQUIRED_SOURCE_CAPABILITY_MISSING",
+            "crypto": "CRYPTO.REQUIRED_SOURCE_CAPABILITY_MISSING",
         }[self.asset_type]
 
     def _asset_feature_values(self, snapshot: RawAssetSnapshot) -> dict[str, float | str | None]:
