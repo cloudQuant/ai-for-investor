@@ -1,6 +1,6 @@
 """Schema-level contracts for Iteration 191 persistence."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from pydantic import ValidationError
@@ -28,6 +28,8 @@ def test_all_asset_research_tables_have_lifecycle_columns() -> None:
         "asset_signal_outcomes",
         "asset_model_registry",
         "asset_model_status_events",
+        "asset_term_forecasts",
+        "asset_term_metric_projections",
     }
 
     assert ASSET_RESEARCH_TABLES == expected_tables
@@ -70,13 +72,17 @@ def test_outcome_maturity_reason_uses_the_architecture_owned_enum() -> None:
         "horizon_code": "standard",
         "evaluator_version": "outcome-v1",
         "status": "SCORED",
-        "maturity_at": datetime(2026, 8, 2, tzinfo=timezone.utc),
+        "maturity_at": datetime(2026, 8, 2, tzinfo=UTC),
     }
 
     assert OutcomeEvaluation(maturity_reason="HORIZON_REACHED", **payload).maturity_reason == (
         "HORIZON_REACHED"
     )
     assert OutcomeEvaluation(maturity_reason="EXERCISE", **payload).maturity_reason == "EXERCISE"
+    assert (
+        OutcomeEvaluation(maturity_reason="EXPIRY_CAPPED", **payload).maturity_reason
+        == "EXPIRY_CAPPED"
+    )
     with pytest.raises(ValidationError, match="maturity_reason"):
         OutcomeEvaluation(maturity_reason="MATURED", **payload)
 

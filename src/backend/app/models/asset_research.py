@@ -7,7 +7,7 @@ models in this module form the new, append-oriented asset-research context.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -36,7 +36,7 @@ def _uuid() -> str:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 _OWNER_SCOPE_CHECK = (
@@ -315,9 +315,18 @@ class AssetAnalysisReport(RetentionMixin, Base):
         index=True,
     )
     report_version: Mapped[str] = mapped_column(String(64), nullable=False, default="v1")
+    report_schema_version: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="v1", server_default="v1"
+    )
     sections_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=list)
     rendered_markdown: Mapped[str] = mapped_column(Text, nullable=False, default="")
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    evidence_registry_json: Mapped[Any] = mapped_column(JSON, nullable=True)
+    evidence_registry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    canonical_id: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    cutoff_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    jurisdiction_policy_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    disclosure_mode: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now
     )
@@ -576,14 +585,7 @@ class AssetSignalSchedule(RetentionMixin, Base):
 
 
 class AssetSignalRun(RetentionMixin, Base):
-    """An idempotent task- or schedule-sourced run audit record.
-
-    A terminal successful run keeps its single immutable prediction directly on
-    this row.  Keeping the terminal-state cardinality in one table allows
-    MySQL to enforce it with a normal CHECK and foreign key instead of a
-    binary-log-sensitive trigger.  A prediction remains reusable: multiple
-    successful run rows may reference the same immutable prediction.
-    """
+    """Idempotent run audit record; terminal SUCCEEDED rows reference an immutable prediction."""
 
     __tablename__ = "asset_signal_runs"
     __table_args__ = (
@@ -791,10 +793,7 @@ class AssetSignalPrediction(RetentionMixin, Base):
     compliance_policy_version: Mapped[str] = mapped_column(String(64), nullable=False)
     cutoff_policy_version: Mapped[str] = mapped_column(String(64), nullable=False)
     cost_snapshot_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=dict)
-    # These coordination fields are operational metadata, not part of the
-    # immutable decision-input hash or the prediction's economic facts.  They
-    # only prevent two outcome workers from collecting/scoring one prediction
-    # concurrently and are cleared after each attempt.
+    # Operational outcome-worker lease fields (excluded from decision_input_hash).
     outcome_lease_token: Mapped[str | None] = mapped_column(String(64), nullable=True)
     outcome_lease_expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -835,7 +834,7 @@ class AssetSignalOutcome(RetentionMixin, Base):
         ),
         CheckConstraint(
             "maturity_reason IS NULL OR maturity_reason IN "
-            "('HORIZON_REACHED', 'EXPIRY', 'MATURITY', 'CALL', 'REDEMPTION', "
+            "('HORIZON_REACHED', 'EXPIRY', 'EXPIRY_CAPPED', 'MATURITY', 'CALL', 'REDEMPTION', "
             "'ROLL', 'DELISTING', 'LIQUIDATION', 'EXERCISE')",
             name="ck_asset_outcome_maturity_reason",
         ),
@@ -894,7 +893,8 @@ class AssetModelRegistry(RetentionMixin, Base):
             "status",
         ),
         CheckConstraint(
-            "status IN ('DRAFT', 'SHADOW', 'PROMOTED', 'SUSPENDED', 'RETIRED')",
+            "status IN ('DRAFT', 'INELIGIBLE', 'CANDIDATE_UNVERIFIED', 'SHADOW', "
+            "'SHADOW_ONLY', 'SHADOW_QUALIFYING', 'PROMOTED', 'SUSPENDED', 'RETIRED')",
             name="ck_asset_model_registry_status",
         ),
     )
@@ -920,7 +920,7 @@ class AssetModelRegistry(RetentionMixin, Base):
     calibration_version: Mapped[str] = mapped_column(String(64), nullable=False)
     calibration_artifact_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     training_cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    status: Mapped[str] = mapped_column(String(16), nullable=False, default="DRAFT")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="DRAFT")
     metrics_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=dict)
     approval_set_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=dict)
     evidence_uri: Mapped[str | None] = mapped_column(String(2048), nullable=True)
@@ -945,8 +945,8 @@ class AssetModelStatusEvent(RetentionMixin, Base):
         ForeignKey("asset_model_registry.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    from_status: Mapped[str] = mapped_column(String(16), nullable=False)
-    to_status: Mapped[str] = mapped_column(String(16), nullable=False)
+    from_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    to_status: Mapped[str] = mapped_column(String(32), nullable=False)
     reason_codes_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=list)
     metrics_snapshot_json: Mapped[Any] = mapped_column(JSON, nullable=False, default=dict)
     evidence_uri: Mapped[str | None] = mapped_column(String(2048), nullable=True)
@@ -975,4 +975,6 @@ ASSET_RESEARCH_TABLES = {
     "asset_signal_outcomes",
     "asset_model_registry",
     "asset_model_status_events",
+    "asset_term_forecasts",
+    "asset_term_metric_projections",
 }

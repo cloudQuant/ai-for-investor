@@ -37,6 +37,11 @@ dependencies = [
     "opendata-client>=0.1.0,<0.2.0",
     "mysql-connector-python>=8.0.0",
     "PyMySQL>=1.2.3",
+    "numpy>=1.26.0,<2.0",
+    "pandas>=2.1.0",
+    "scipy>=1.11.0",
+    "scikit-learn>=1.4.0",
+    "statsmodels>=0.14.0",
     "purgedcv>=0.1.0",
     "opentelemetry-api>=1.20.0",
     "opentelemetry-sdk>=1.20.0",
@@ -76,8 +81,6 @@ redis = ["redis>=5.0.0"]
 # calibrated on numpy 1.x), so the locks pin numpy==1.26.4.
 backtrader = [
     "backtrader @ git+https://github.com/cloudQuant/backtrader.git@4f3e6a1ca3c41c1e5a726d11cce162faec25b140",
-    "pandas>=2.1.0",
-    "numpy>=1.26.0",
 ]
 data = [
     "akshare>=1.18.96,<1.19",

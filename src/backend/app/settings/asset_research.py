@@ -69,6 +69,14 @@ class AssetResearchSettingsMixin:
         description="Allow public FX/crypto directions outside mainland China after approvals",
     )
 
+    ASSET_RESEARCH_RESTRICTED_DISTRIBUTION_VIEW_APPROVED: bool = Field(
+        default=False,
+        description=(
+            "Allow objective distribution research view (HOLD/NONE) in restricted "
+            "jurisdictions after explicit legal sign-off"
+        ),
+    )
+
     ASSET_RESEARCH_SCHEDULE_POLL_SECONDS: int = Field(
         default=60,
         ge=10,
@@ -137,6 +145,15 @@ class AssetResearchSettingsMixin:
         description="Enable approved AkShare-backed futures/bond providers for asset research",
     )
 
+    ASSET_RESEARCH_STOCK_DUAL_WRITE_MODE: str = Field(
+        default="OFF",
+        pattern=r"^(?i:OFF|SHADOW|ENFORCE)$",
+        description=(
+            "Controlled dual-write mode (OFF, SHADOW, ENFORCE) mirroring legacy stock "
+            "signal predictions into multi-asset 6-horizon forecast tables"
+        ),
+    )
+
     ASSET_RESEARCH_OUTCOME_EVALUATOR_ENABLED: bool = Field(
         default=False,
         description="Enable the database-backed multi-asset outcome evaluator worker",
@@ -166,6 +183,19 @@ class AssetResearchSettingsMixin:
     ASSET_RESEARCH_LLM_REPORT_ENABLED: bool = Field(
         default=False,
         description="Enable optional LLM-generated multi-asset report sections",
+    )
+
+    ASSET_RESEARCH_MULTI_AGENT_ENABLED: bool = Field(
+        default=False,
+        description="Enable 4-stage parallel domain multi-agent report generation pipeline",
+    )
+
+    ASSET_RESEARCH_LLM_PUBLIC_OUTPUT_ENABLED: bool = Field(
+        default=False,
+        description=(
+            "Publish verified LLM report sections to end users; when False, "
+            "LLM runs only on the internal shadow path while public endpoints return deterministic templates"
+        ),
     )
 
     ASSET_RESEARCH_LLM_MODEL: str = Field(
@@ -202,6 +232,27 @@ class AssetResearchSettingsMixin:
         description="Per-task LLM token budget for asset-research reports",
     )
 
+    ASSET_RESEARCH_LLM_FAST_TOKENS: int = Field(
+        default=15000,
+        ge=1000,
+        le=200000,
+        description="Per-task LLM token budget for FAST asset-research depth",
+    )
+
+    ASSET_RESEARCH_LLM_STANDARD_TOKENS: int = Field(
+        default=35000,
+        ge=1000,
+        le=500000,
+        description="Per-task LLM token budget for STANDARD asset-research depth",
+    )
+
+    ASSET_RESEARCH_LLM_DEEP_TOKENS: int = Field(
+        default=65000,
+        ge=1000,
+        le=1000000,
+        description="Per-task LLM token budget for DEEP asset-research depth",
+    )
+
     ASSET_RESEARCH_LLM_DAILY_TOKENS: int = Field(
         default=100000,
         ge=1000,
@@ -221,6 +272,27 @@ class AssetResearchSettingsMixin:
         ge=0,
         le=100,
         description="Per-task LLM cost budget in USD for asset-research reports",
+    )
+
+    ASSET_RESEARCH_LLM_FAST_COST_USD: float = Field(
+        default=0.08,
+        ge=0,
+        le=100,
+        description="Per-task LLM cost budget in USD for FAST asset-research depth",
+    )
+
+    ASSET_RESEARCH_LLM_STANDARD_COST_USD: float = Field(
+        default=0.20,
+        ge=0,
+        le=100,
+        description="Per-task LLM cost budget in USD for STANDARD asset-research depth",
+    )
+
+    ASSET_RESEARCH_LLM_DEEP_COST_USD: float = Field(
+        default=0.40,
+        ge=0,
+        le=100,
+        description="Per-task LLM cost budget in USD for DEEP asset-research depth",
     )
 
     ASSET_RESEARCH_LLM_DAILY_COST_USD: float = Field(

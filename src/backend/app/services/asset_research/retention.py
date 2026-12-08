@@ -10,13 +10,14 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import func, inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.middleware.metrics import record_asset_research_lifecycle
+from app.models.asset_forecast import AssetTermForecast, AssetTermMetricProjection
 from app.models.asset_research import (
     AssetAnalysisExport,
     AssetAnalysisReport,
@@ -74,17 +75,15 @@ _RETENTION_MODELS: tuple[type[Any], ...] = (
     AssetSignalOutcome,
     AssetModelRegistry,
     AssetModelStatusEvent,
+    AssetTermForecast,
+    AssetTermMetricProjection,
 )
 _RETENTION_MODELS_BY_TABLE = {model.__tablename__: model for model in _RETENTION_MODELS}
 
 
 def _as_utc(value: datetime) -> datetime:
     """Normalize SQLite test values without changing the retention instant."""
-    return (
-        value.replace(tzinfo=timezone.utc)
-        if value.tzinfo is None
-        else value.astimezone(timezone.utc)
-    )
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
 class AssetResearchRetentionService:

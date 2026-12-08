@@ -62,6 +62,12 @@ from app.models.akshare_mgmt import (
 from app.models.akshare_scheduler import AkshareSchedulerControl, AkshareTaskRunClaim
 from app.models.alerts import Alert, AlertNotification, AlertRule
 from app.models.approved_target_http_operation import ApprovedTargetHttpOperation
+from app.models.asset_forecast import (
+    AIBudgetReservation,
+    AssetTermForecast,
+    AssetTermMetricProjection,
+    KBChunkSnapshot,
+)
 from app.models.asset_research import (
     AssetAnalysisExport,
     AssetAnalysisReport,
@@ -186,6 +192,7 @@ from app.models.workspace import StrategyUnit, Workspace
 
 __all__ = [
     "Account",
+    "AIBudgetReservation",
     "AICallLog",
     "AITradingLog",
     "AkshareSchedulerControl",
@@ -205,6 +212,9 @@ __all__ = [
     "AssetSignalRun",
     "AssetSignalSchedule",
     "AssetSourceSnapshot",
+    "AssetTermForecast",
+    "AssetTermMetricProjection",
+    "KBChunkSnapshot",
     "AIStrategyResearchVersion",
     "AIStrategyResearchVersionComparison",
     "ResearchArtifact",

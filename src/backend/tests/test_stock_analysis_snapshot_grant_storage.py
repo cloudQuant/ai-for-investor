@@ -49,9 +49,12 @@ _PRE_GRANT_REVISION = "20261017_legacy_paper_import_cutover"
 _GRANT_REVISION = "20261030_stock_analysis_snapshot_grants"
 _STOCK_DAILY_REVISION = "20261031_stock_daily_snapshot_grants"
 _REPORT_EVIDENCE_REVISION = "20261101_stock_analysis_report_evidence_vector"
-#: Chain head once the run-coordinator revision exists.  Pinned together with its parent
-#: below, so re-pointing this constant cannot silently drop the grant/evidence ordering.
-_CURRENT_HEAD = "20261106_akshare_run_coordinator_claims"
+_COORDINATOR_REVISION = "20261106_akshare_run_coordinator_claims"
+_IT209_EVIDENCE_BUDGET_REVISION = "20261207_01_report_evidence_and_budget_reservations"
+_IT209_TERM_FORECASTS_REVISION = "20261207_02_term_forecasts_and_metric_projections"
+#: Chain head once Iteration 209 KB snapshot revision exists.  Pinned together with its
+#: parents below, so re-pointing this constant cannot silently drop the grant/evidence ordering.
+_CURRENT_HEAD = "20261208_01_kb_chunk_snapshots"
 _STOCK_DAILY_DATASET = "cn-equity-stock-daily"
 _STOCK_DAILY_SOURCE = "akshare.daily"
 _TABLES = (
@@ -1294,6 +1297,9 @@ def test_grant_revision_chain_round_trips_on_empty_sqlite_database(tmp_path) -> 
         ]
         assert walk == [
             _CURRENT_HEAD,
+            _IT209_TERM_FORECASTS_REVISION,
+            _IT209_EVIDENCE_BUDGET_REVISION,
+            _COORDINATOR_REVISION,
             _REPORT_EVIDENCE_REVISION,
             _STOCK_DAILY_REVISION,
             _GRANT_REVISION,

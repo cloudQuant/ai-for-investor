@@ -40,16 +40,35 @@ EXCLUDED_PARTS = {
 }
 
 
+def _strip_inline_code(line: str) -> str:
+    """Remove inline backtick code spans so regex literals like `[¥](...)` are not parsed as links."""
+    return re.sub(r"(`+)([^`]*?)\1", "", line)
+
+
 def extract_links(content: str, base_path: Path) -> list[tuple[int, str, str]]:
-    """Extract [text](path) and [text](path#anchor) markdown links.
+    """Extract [text](path) and [text](path#anchor) markdown links outside code blocks/spans.
 
     Returns list of (line_no, link_text, path_without_anchor).
     """
     # Match [text](path) or [text](path#anchor)
     pattern = re.compile(r"\[([^\]]*)\]\(([^)#]+)(?:#([^)]*))?\)")
+    fence_pattern = re.compile(r"^\s*(`{3,}|~{3,})")
+    in_fence: str | None = None
     results = []
     for i, line in enumerate(content.splitlines(), 1):
-        for m in pattern.finditer(line):
+        fence_match = fence_pattern.match(line)
+        if fence_match:
+            marker = fence_match.group(1)
+            if in_fence is None:
+                in_fence = marker[0] * len(marker)
+                continue
+            if marker[0] == in_fence[0] and len(marker) >= len(in_fence):
+                in_fence = None
+                continue
+        if in_fence is not None:
+            continue
+        scan_line = _strip_inline_code(line)
+        for m in pattern.finditer(scan_line):
             path_part = m.group(2).strip()
             # Markdown permits angle-bracket destinations, including absolute
             # local evidence paths such as </home/...>. Strip them before
@@ -85,6 +104,28 @@ def iter_markdown_files() -> list[Path]:
     return sorted(files)
 
 
+# Historical point-in-time review manuscripts (FINAL_REVIEW.md / 评审-*.md) are
+# frozen against their reviewed baseline commit and must not be rewritten when
+# later commits physically decommission legacy trees (e.g. OpenData WP6-17
+# c647f51cb removing src/backend/app/data_fetch/** and crypto_full_history_recovery.py).
+HISTORICAL_REVIEW_DOC_RE = re.compile(r"^(?:FINAL_REVIEW|评审-[^/]+)\.md$")
+WP6_17_DECOMMISSIONED_PREFIXES = (
+    "src/backend/app/data_fetch/",
+    "src/backend/scripts/crypto_full_history_recovery.py",
+)
+
+
+def is_historical_decommissioned_target(md_file: Path, resolved: Path) -> bool:
+    """Allow frozen review manuscripts to cite paths later decommissioned in WP6-17."""
+    if not HISTORICAL_REVIEW_DOC_RE.match(md_file.name):
+        return False
+    try:
+        rel_target = resolved.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return False
+    return rel_target.startswith(WP6_17_DECOMMISSIONED_PREFIXES)
+
+
 def main() -> int:
     """Validate all local links in repo *.md files."""
     if not PROJECT_ROOT.is_dir():
@@ -106,6 +147,8 @@ def main() -> int:
             except ValueError:
                 continue
             if not resolved.exists():
+                if is_historical_decommissioned_target(md_file, resolved):
+                    continue
                 rel = md_file.relative_to(PROJECT_ROOT)
                 errors.append((str(rel), line_no, path, str(resolved)))
 

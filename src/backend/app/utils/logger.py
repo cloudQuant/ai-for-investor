@@ -18,7 +18,7 @@ import sys
 import traceback
 from collections.abc import Callable
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from types import FrameType
 from typing import Any
@@ -213,7 +213,7 @@ def _redact_exception_record(exception: Any) -> Any:
         return None
 
 
-class LogLevel(str, Enum):
+class LogLevel(StrEnum):
     """Log level enumeration."""
 
     DEBUG = "DEBUG"
@@ -484,40 +484,25 @@ def _add_file_handler(
 
     filt: Callable[[Any], bool] = _tag_filter if tag_filter else _patch_record
 
+    sink_kwargs: dict[str, Any] = {
+        "rotation": rotation,
+        "retention": retention,
+        "compression": "zip",
+        "format": "{message}" if use_json else (fmt_override or _PLAIN_FORMAT),
+        "level": level,
+        "catch": True,
+        "filter": filt,
+        "backtrace": backtrace,
+        "diagnose": False,
+    }
     if use_json:
-        # For JSON output, use "{message}" as format and serialize in a custom
-        # format function. Loguru applies .format_map() on the returned string,
-        # so we must avoid raw braces. Instead, we use the `serialize` parameter
-        # which writes the record as-is without format interpolation.
-        logger.add(
-            logs_path / filename,
-            rotation=rotation,
-            retention=retention,
-            compression="zip",
-            format="{message}",
-            level=level,
-            enqueue=True,
-            catch=True,
-            filter=filt,
-            backtrace=backtrace,
-            diagnose=False,
-            serialize=True,
-        )
-    else:
-        fmt = fmt_override or _PLAIN_FORMAT
-        logger.add(
-            logs_path / filename,
-            rotation=rotation,
-            retention=retention,
-            compression="zip",
-            format=fmt,
-            level=level,
-            enqueue=True,
-            catch=True,
-            filter=filt,
-            backtrace=backtrace,
-            diagnose=False,
-        )
+        # Loguru applies .format_map() on custom format strings, so use
+        # `serialize=True` with "{message}" to avoid brace interpolation errors.
+        sink_kwargs["serialize"] = True
+    try:
+        logger.add(logs_path / filename, enqueue=True, **sink_kwargs)
+    except PermissionError:
+        logger.add(logs_path / filename, enqueue=False, **sink_kwargs)
 
 
 def _resolve_log_format(settings: Any) -> tuple[bool, bool]:

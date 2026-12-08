@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import os
 from collections.abc import Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -26,7 +26,7 @@ from app.services.asset_research.orchestrator import AssetResearchOrchestrator
 from app.services.asset_research.task_runner import AssetResearchTaskRunner
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
-_HEAD = "20261106_akshare_run_coordinator_claims"
+_HEAD = "20261208_01_kb_chunk_snapshots"
 _MYSQL_VERSION = "9.4.0"
 _DATABASE_URL_ENV = "ASSET_RESEARCH_MYSQL_SHARED_SCHEMA_URL"
 _CONFIRM_ENV = "ASSET_RESEARCH_MYSQL_SHARED_SCHEMA_CONFIRM"
@@ -93,7 +93,7 @@ async def test_mysql_interactive_task_runner_claims_and_releases_a_durable_lease
             assert task.lease_token == lease_token
             task.status = "SUCCEEDED"
             task.progress = 100
-            task.completed_at = datetime.now(timezone.utc)
+            task.completed_at = datetime.now(UTC)
 
     try:
         async with session_maker() as db:
@@ -114,7 +114,7 @@ async def test_mysql_interactive_task_runner_claims_and_releases_a_durable_lease
                     identity_json={"fixture": fixture_prefix},
                     metadata_version="mysql-task-runner-v1",
                     lifecycle_status="ACTIVE",
-                    valid_from=datetime(2026, 8, 3, tzinfo=timezone.utc),
+                    valid_from=datetime(2026, 8, 3, tzinfo=UTC),
                 )
             )
             await db.flush()
@@ -187,7 +187,7 @@ async def test_mysql_interactive_task_runner_does_not_revive_a_cancelled_task() 
             await release.wait()
             task.status = "SUCCEEDED"
             task.progress = 100
-            task.completed_at = datetime.now(timezone.utc)
+            task.completed_at = datetime.now(UTC)
 
     worker: asyncio.Task[int] | None = None
     try:
@@ -209,7 +209,7 @@ async def test_mysql_interactive_task_runner_does_not_revive_a_cancelled_task() 
                     identity_json={"fixture": fixture_prefix},
                     metadata_version="mysql-task-runner-v1",
                     lifecycle_status="ACTIVE",
-                    valid_from=datetime(2026, 8, 3, tzinfo=timezone.utc),
+                    valid_from=datetime(2026, 8, 3, tzinfo=UTC),
                 )
             )
             await db.flush()
@@ -296,9 +296,7 @@ def test_mysql_asset_research_constraints_are_enforced_transactionally() -> None
     option_valid_prediction_id = f"{fixture_prefix}-opt-valid-pred"
     option_canonical_id = "option:TEST:MYSQL-C-100:CALL:2027-08-01:100:USD"
     option_foreign_canonical_id = "option:TEST:MYSQL-C-110:CALL:2027-08-01:110:USD"
-    context_as_of_at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0) - timedelta(
-        hours=1
-    )
+    context_as_of_at = datetime.now(UTC).replace(tzinfo=None, microsecond=0) - timedelta(hours=1)
     context_expired_at = context_as_of_at + timedelta(minutes=1)
     prediction_as_of_at = context_as_of_at + timedelta(hours=2)
     context_valid_expires_at = prediction_as_of_at + timedelta(days=1)

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from app.schemas.asset_research import (
     EligibleAssetSnapshot,
@@ -11,11 +12,13 @@ from app.schemas.asset_research import (
     OutcomeEvaluation,
     QualityAssessment,
     RawAssetSnapshot,
+    ReferenceSeriesPoint,
     ReportSection,
     ResearchDecision,
+    TermForecastRecord,
 )
 
-AssetResearchAssetType = Literal["bond", "fund", "futures", "option", "fx", "crypto"]
+AssetResearchAssetType = Literal["stock", "bond", "fund", "futures", "option", "fx", "crypto"]
 
 
 class AssetResearchPlugin(Protocol):
@@ -54,6 +57,23 @@ class AssetResearchPlugin(Protocol):
         as_of: datetime,
         snapshot: RawAssetSnapshot,
     ) -> list[OutcomeEvaluation]: ...
+
+    def extract_reference_series(
+        self,
+        snapshot: RawAssetSnapshot,
+        *,
+        cutoff_at: datetime | None = None,
+    ) -> tuple[str, str, str | None, list[ReferenceSeriesPoint]]: ...
+
+    def build_term_forecasts(
+        self,
+        *,
+        snapshot: RawAssetSnapshot,
+        features: FeatureSet | None,
+        quality: QualityAssessment,
+        pre_resolved_maturities: Mapping[str, Any] | None = None,
+        oof_by_horizon: Mapping[str, Any] | None = None,
+    ) -> list[TermForecastRecord]: ...
 
 
 class AssetResearchPluginRegistry:
