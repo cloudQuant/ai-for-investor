@@ -13,6 +13,8 @@ import ast
 from pathlib import Path
 from typing import Final
 
+import pytest
+
 SCRIPT_ROOT: Final = Path(__file__).resolve().parents[1] / "app" / "data_fetch" / "scripts"
 
 #: The two names the script driver treats as entry points. The census is limited to them
@@ -119,6 +121,10 @@ def test_the_census_finds_the_shape_it_is_meant_to_prevent() -> None:
     assert _defects(BROKEN_SAMPLE) == (0, 1)
 
 
+@pytest.mark.skipif(
+    not SCRIPT_ROOT.exists(),
+    reason="app/data_fetch/scripts decommissioned in WP6-17",
+)
 def test_no_collection_script_calls_an_entry_point_its_class_does_not_define() -> None:
     unknown_total = 0
     broken: list[str] = []
@@ -164,6 +170,10 @@ def test_the_handle_census_finds_the_dereferences_and_lets_the_guard_pass() -> N
     ]
 
 
+@pytest.mark.skipif(
+    not SCRIPT_ROOT.exists(),
+    reason="app/data_fetch/scripts decommissioned in WP6-17",
+)
 def test_no_collection_script_dereferences_a_nullable_database_handle() -> None:
     offenders: list[str] = []
     files = 0

@@ -27,6 +27,12 @@ from app.models.akshare_mgmt import (
 from app.services.akshare import script_worker_runtime
 from app.services.akshare.data import AkshareDataService
 from app.services.akshare.execution import AkshareExecutionService, failure_frame_trace
+from app.services.akshare.standalone_fallback import (
+    ensure_interfaces_bootstrapped_if_empty,
+    is_decommissioned_default_script_root,
+    resolve_callable_from_akshare_package,
+    resolve_callable_from_interface,
+)
 from app.services.akshare.write_fence import (
     committed_mysql_writes,
     committed_row_count,
@@ -323,6 +329,8 @@ class AkshareScriptService:
                         updated += 1
                 except Exception as exc:
                     errors.append(f"{file_path.name}: {exc}")
+        elif is_decommissioned_default_script_root(settings.AKSHARE_SCRIPT_ROOT):
+            await ensure_interfaces_bootstrapped_if_empty(self.db)
         else:
             errors.append(f"Script root not found: {root}")
 
@@ -334,21 +342,7 @@ class AkshareScriptService:
         return {"registered": registered, "updated": updated, "errors": errors}
 
     async def _resolve_callable_from_interface(self, script: DataScript) -> Any | None:
-        filters = [DataInterface.name == script.script_id]
-        if script.function_name:
-            filters.append(DataInterface.function_name == script.function_name)
-        result = await self.db.execute(
-            select(DataInterface).where(or_(*filters)).order_by(DataInterface.id.asc())
-        )
-        interface = result.scalar_one_or_none()
-        if interface is None:
-            return None
-
-        module_name = str(interface.module_path or "akshare")
-        function_name = str(interface.function_name or interface.name)
-        module = importlib.import_module(module_name)
-        candidate = getattr(module, function_name, None)
-        return candidate if callable(candidate) else None
+        return await resolve_callable_from_interface(self.db, script)
 
     def _resolve_module_callable(self, module: Any, func_name: str) -> Any | None:
         candidate = getattr(module, func_name, None)
@@ -386,9 +380,12 @@ class AkshareScriptService:
                     if callable(candidate):
                         return candidate
 
-            candidate = await self._resolve_callable_from_interface(script)
-            if callable(candidate):
-                return candidate
+            for candidate in (
+                await self._resolve_callable_from_interface(script),
+                resolve_callable_from_akshare_package(script),
+            ):
+                if callable(candidate):
+                    return candidate
 
         if script.module_path:
             try:
@@ -400,9 +397,12 @@ class AkshareScriptService:
                 if callable(candidate):
                     return candidate
 
-        candidate = await self._resolve_callable_from_interface(script)
-        if callable(candidate):
-            return candidate
+        for candidate in (
+            await self._resolve_callable_from_interface(script),
+            resolve_callable_from_akshare_package(script),
+        ):
+            if callable(candidate):
+                return candidate
         raise AttributeError(f"No callable entrypoint found for script {script.script_id}")
 
     def _coerce_to_dataframe(self, result: Any) -> pd.DataFrame:

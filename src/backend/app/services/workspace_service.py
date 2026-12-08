@@ -6,7 +6,7 @@ and workspace-level run orchestration (Phase 3).
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -66,7 +66,7 @@ def _dict_or_empty(value: Any) -> dict[str, Any]:
     return dict(value) if isinstance(value, dict) else {}
 
 
-_DEFAULT_UNIT_START_DATE = datetime(2020, 1, 1, tzinfo=timezone.utc)
+_DEFAULT_UNIT_START_DATE = datetime(2020, 1, 1, tzinfo=UTC)
 _ACTIVE_OPTIMIZATION_STATUSES = {"pending", "queued", "running"}
 _TERMINAL_OPTIMIZATION_STATUSES = {
     TaskStatus.COMPLETED.value,
@@ -109,7 +109,10 @@ class WorkspaceService(WorkspaceRunOpsMixin):
             logger.debug("Failed to resolve unit log dir for task %s: %s", task_id, exc)
 
         persisted_log_dir = Path(task.log_dir)
-        return persisted_log_dir if persisted_log_dir.is_dir() else None
+        try:
+            return persisted_log_dir if persisted_log_dir.is_dir() else None
+        except OSError:
+            return None
 
     @staticmethod
     def _db_task_elapsed_seconds(task: BacktestTask | OptimizationTask | None) -> float | None:
