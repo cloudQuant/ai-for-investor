@@ -1,9 +1,150 @@
 import api from './index'
 
 export type AssetResearchAssetType = 'bond' | 'fund' | 'futures' | 'option' | 'fx' | 'crypto'
+export type AssetForecastHorizonCode = '1d' | '7d' | '30d' | '90d' | '180d' | '365d'
+export type AssetPublicDisclosureTier =
+  | 'INSUFFICIENT_DATA'
+  | 'SCENARIO_CONE_ONLY'
+  | 'BASELINE_UNCALIBRATED'
+  | 'LOW_POWER_RESEARCH'
+  | 'OOF_CALIBRATED'
+  | 'OOF_SKILLFUL_PENDING_SHADOW'
+  | 'PROMOTED_SKILLFUL'
+  | 'REGION_RESTRICTED'
+export type AssetMaturityReason =
+  | 'HORIZON_REACHED'
+  | 'EXPIRY'
+  | 'EXPIRY_CAPPED'
+  | 'MATURITY'
+  | 'CALL'
+  | 'REDEMPTION'
+  | 'ROLL'
+  | 'DELISTING'
+  | 'LIQUIDATION'
+  | 'EXERCISE'
 export type AssetResearchTaskStatus = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED'
 export type AssetResearchRecommendation = 'BUY' | 'SELL' | 'HOLD' | 'AVOID'
 export type AssetResearchActionability = 'ACTIONABLE' | 'RESEARCH_ONLY' | 'INSUFFICIENT_DATA' | 'REGION_RESTRICTED'
+export type AssetPositionContextValue = 'FLAT' | 'LONG' | 'SHORT' | 'UNKNOWN'
+export type AssetResearchDepthTier = 'FAST' | 'STANDARD' | 'DEEP'
+export type NumericClaimRole = 'primary_forecast' | 'auxiliary_forecast' | 'snapshot_fact'
+
+export interface PublicNumericClaimItem {
+  claim_id: string
+  claim_role?: NumericClaimRole
+  metric_code: string
+  horizon_code?: string | null
+  quantile_key?: string | null
+  value: number
+  unit: string
+  tolerance?: number
+  canonical_id: string
+  as_of_at?: string | null
+  evidence_id: string
+  stage_id?: string | null
+  agent_id?: string | null
+}
+
+export interface AgentStageTraceItem {
+  stage_id: string
+  agent_id: string
+  role_title: string
+  status: string
+  latency_ms: number
+  error_code?: string | null
+}
+
+export interface SectionDegradationItem {
+  section_id: string
+  stage_id: string
+  agent_id: string
+  degraded?: boolean
+  fallback_reason_code: string
+}
+
+export interface AgentPipelineMetadata {
+  pipeline_version: string
+  depth_tier: AssetResearchDepthTier
+  locale?: string
+  verified_agent_section_count: number
+  degraded_section_count: number
+  wall_clock_timed_out: boolean
+  total_latency_ms: number
+  debate_summary?: Record<string, string>
+  degraded_sections: SectionDegradationItem[]
+  stages: AgentStageTraceItem[]
+}
+
+export interface AssetResearchReportSection {
+  section_id: string
+  title: string
+  markdown: string
+  evidence_ids?: string[]
+  claims?: PublicNumericClaimItem[]
+}
+
+export interface TermMetricProjectionItem {
+  metric_code: string
+  unit: string
+  base_value?: string | number | null
+  point_estimate?: number | null
+  quantiles: Record<string, number>
+  outcome_kind?: string | null
+  reason_codes: string[]
+}
+
+export interface PublicTermForecastItem {
+  horizon_code: AssetForecastHorizonCode
+  requested_horizon_code: AssetForecastHorizonCode
+  effective_horizon_code: string
+  primary_metric_code: string
+  unit: 'ratio'
+  return_basis: string
+  price_basis?: string | null
+  currency?: string | null
+  base_reference_value?: string | number | null
+  neutral_band_tau: string | number
+  cost_rate_assumed: string | number
+  up_probability: number | null
+  flat_probability: number | null
+  down_probability: number | null
+  gross_up_probability: number | null
+  return_quantiles: Record<string, number>
+  price_quantiles: Record<string, number>
+  n_eff?: number | null
+  disclosure_tier: AssetPublicDisclosureTier
+  maturity_at?: string | null
+  maturity_reason?: AssetMaturityReason | null
+  calendar_code?: string | null
+  calendar_version?: string | null
+  head_spec_hash: string
+  head_lineage: 'v2_stable' | 'v1_legacy_cutoff_bound'
+  model_version: string
+  calibration_version: string
+  reason_codes: string[]
+  auxiliary_projections: TermMetricProjectionItem[]
+}
+
+export interface ReferenceSeriesPoint {
+  observed_at: string
+  value: number
+  high?: number | null
+  low?: number | null
+  auxiliary_values: Record<string, number>
+  vintage_available_at?: string | null
+}
+
+export interface AssetReferenceSeriesResponse {
+  prediction_id: string
+  asset_type: AssetResearchAssetType | 'stock'
+  canonical_id: string
+  cutoff_at: string
+  primary_metric_code: string
+  price_basis: string
+  currency?: string | null
+  price_convention?: string | null
+  points: ReferenceSeriesPoint[]
+}
 
 export interface AssetResearchCapability {
   asset_type: AssetResearchAssetType
@@ -53,11 +194,47 @@ export interface InstrumentSearchResponse {
   items: InstrumentSearchCandidate[]
 }
 
+export interface PositionContextCreatePayload {
+  canonical_id: string
+  position_context: AssetPositionContextValue
+  long_quantity: string | number
+  short_quantity: string | number
+  as_of_at: string
+  expires_at?: string | null
+}
+
+export interface PositionContextSnapshot {
+  snapshot_id: string
+  asset_type: AssetResearchAssetType
+  canonical_id: string
+  identity_version: string
+  position_context: AssetPositionContextValue
+  long_quantity: string
+  short_quantity: string
+  as_of_at: string
+  available_at: string
+  expires_at?: string | null
+  source_type: string
+  account_connected: false
+  content_hash: string
+}
+
+export interface AssetModelCard {
+  registry_id: string
+  model_name: string
+  head_spec_hash: string
+  owner: string
+  evaluation_manifest_hash: string
+  model_card_hash: string
+  limitations: string[]
+  failure_modes: string[]
+}
+
 export interface AssetResearchDecision {
   asset_type: AssetResearchAssetType
   market_view: 'BULLISH' | 'BEARISH' | 'NEUTRAL' | 'INDETERMINATE'
   normalized_direction: 'LONG' | 'SHORT' | 'NEUTRAL' | 'INDETERMINATE'
-  position_context: 'FLAT' | 'LONG' | 'SHORT' | 'UNKNOWN'
+  position_context: AssetPositionContextValue
   horizon_code: string
   quality_status: 'ELIGIBLE' | 'DEGRADED' | 'REJECTED'
   recommendation: AssetResearchRecommendation
@@ -91,14 +268,12 @@ export interface AssetResearchResult {
   report_id?: string | null
   prediction_id?: string | null
   published_decision?: AssetResearchDecision | null
+  term_forecasts?: PublicTermForecastItem[]
   report?: {
     meta?: Record<string, unknown>
-    sections?: Array<{
-      section_id: string
-      title: string
-      markdown: string
-      evidence_ids?: string[]
-    }>
+    disclosure_mode?: 'STANDARD_PUBLIC' | 'RESEARCH_DISTRIBUTION_ONLY' | 'REGION_RESTRICTED'
+    agent_pipeline?: AgentPipelineMetadata | null
+    sections?: AssetResearchReportSection[]
     disclaimer?: string
   } | null
 }
@@ -109,12 +284,9 @@ export interface AssetResearchReport {
   prediction_id?: string | null
   report: {
     meta?: Record<string, unknown>
-    sections?: Array<{
-      section_id: string
-      title: string
-      markdown: string
-      evidence_ids?: string[]
-    }>
+    disclosure_mode?: 'STANDARD_PUBLIC' | 'RESEARCH_DISTRIBUTION_ONLY' | 'REGION_RESTRICTED'
+    agent_pipeline?: AgentPipelineMetadata | null
+    sections?: AssetResearchReportSection[]
     disclaimer?: string
     [key: string]: unknown
   }
@@ -220,7 +392,7 @@ export interface AssetResearchCreateTask {
   asset_type: AssetResearchAssetType
   canonical_id: string
   horizon_code?: string
-  position_context?: 'FLAT' | 'LONG' | 'SHORT' | 'UNKNOWN'
+  position_context?: AssetPositionContextValue
   position_context_snapshot_id?: string | null
   request_options?: Record<string, unknown>
 }
@@ -256,6 +428,31 @@ export const assetResearchApi = {
     identity_level?: InstrumentIdentity['identity_level']
   }) {
     return api.post<InstrumentIdentity>('/asset-research/instruments/resolve', data)
+  },
+  createPositionContext(data: PositionContextCreatePayload, idempotencyKey?: string) {
+    return api.post<PositionContextSnapshot>(
+      '/asset-research/position-contexts',
+      data,
+      idempotencyConfig(idempotencyKey),
+    )
+  },
+  getPositionContext(snapshotId: string) {
+    return api.get<PositionContextSnapshot>(`/asset-research/position-contexts/${snapshotId}`)
+  },
+  getPredictionModelCards(predictionId: string) {
+    return api.get<AssetModelCard[]>(`/asset-research/predictions/${predictionId}/model-cards`)
+  },
+  getPredictionTermForecasts(predictionId: string) {
+    return api.get<PublicTermForecastItem[]>(`/asset-research/predictions/${predictionId}/term-forecasts`)
+  },
+  getPredictionReferenceSeries(
+    predictionId: string,
+    params?: { cutoff_at?: string; limit?: number },
+  ) {
+    return api.get<AssetReferenceSeriesResponse>(
+      `/asset-research/predictions/${predictionId}/reference-series`,
+      params ? { params } : undefined,
+    )
   },
   createTask(data: AssetResearchCreateTask, idempotencyKey?: string) {
     return api.post<AssetResearchTask>('/asset-research/tasks', data, idempotencyConfig(idempotencyKey))

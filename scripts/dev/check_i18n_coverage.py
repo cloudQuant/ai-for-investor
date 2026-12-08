@@ -35,6 +35,17 @@ LOCALE_FILES = {
     "zh-CN": FRONTEND_SRC / "i18n" / "locales" / "zh-CN.ts",
     "en-US": FRONTEND_SRC / "i18n" / "locales" / "en-US.ts",
 }
+SEVEN_LOCALE_OVERRIDE_FILES = {
+    "ja-JP": FRONTEND_SRC / "i18n" / "locales" / "ja-JP.ts",
+    "de-DE": FRONTEND_SRC / "i18n" / "locales" / "de-DE.ts",
+    "fr-FR": FRONTEND_SRC / "i18n" / "locales" / "fr-FR.ts",
+    "it-IT": FRONTEND_SRC / "i18n" / "locales" / "it-IT.ts",
+    "ru-RU": FRONTEND_SRC / "i18n" / "locales" / "ru-RU.ts",
+}
+REQUIRED_SEVEN_LOCALE_PREFIXES = (
+    "assetResearch.multiHorizon.",
+    "assetResearch.agentTimeline.",
+)
 
 # Identify CJK-Unified-Ideograph blocks and "user-visible" English text.
 CJK = re.compile(r"[\u4e00-\u9fff]+")
@@ -63,7 +74,9 @@ def _suggested_key(path: Path, line: int, snippet: str) -> str:
     module = cleanish[0] if cleanish else "common"
     page = cleanish[-1].split(".")[0] if cleanish else "page"
     # Element identifier: short slug from snippet's leading word(s).
-    snippet_clean = re.sub(r"[^A-Za-z\u4e00-\u9fff0-9]+", "_", snippet).strip("_").lower()
+    snippet_clean = (
+        re.sub(r"[^A-Za-z\u4e00-\u9fff0-9]+", "_", snippet).strip("_").lower()
+    )
     elem = (snippet_clean[:24] or "text") + f"_l{line}"
     key = f"{module}.{page}.{elem}".replace("-", "_")
     if len(key) > 80:
@@ -150,7 +163,9 @@ def _scan_file(path: Path) -> list[Violation]:
             continue
 
         # Skip if the line uses a known a-tag href/src/path-only literal.
-        if re.search(r"(?:href|src|path|to|name|id)\s*=\s*['\"`][\w/\-.:]+['\"`]\s*$", raw):
+        if re.search(
+            r"(?:href|src|path|to|name|id)\s*=\s*['\"`][\w/\-.:]+['\"`]\s*$", raw
+        ):
             continue
 
         # Check exemption against the previous 2 lines (allow comment then
@@ -206,7 +221,7 @@ def cmd_strict(
     if cjk_only:
         total = [v for v in total if v.kind == "cjk"]
 
-    visible = total if max_output is None else total[:max(max_output, 0)]
+    visible = total if max_output is None else total[: max(max_output, 0)]
     for v in visible:
         rel = v.path.relative_to(REPO_ROOT)
         print(
@@ -342,15 +357,74 @@ def _flatten(d: dict, prefix: str = "") -> set[str]:
     return out
 
 
+def _extract_dotted_leaf_keys(path: Path) -> set[str]:
+    """Extract exact nested dotted leaf paths from a TS object / buildLocale({...}) file."""
+    raw = path.read_text(encoding="utf-8")
+    text = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
+    leaves: set[str] = set()
+    stack: list[str] = []
+    pending_key: str | None = None
+    i = 0
+    n = len(text)
+    key_re = re.compile(r"([A-Za-z_][\w-]*|'[^']+'|\"[^\"]+\")\s*:\s*")
+
+    while i < n:
+        ch = text[i]
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            nl = text.find("\n", i)
+            i = n if nl == -1 else nl + 1
+            continue
+        if ch in {"'", '"', "`"}:
+            quote = ch
+            j = i + 1
+            while j < n:
+                if text[j] == "\\":
+                    j += 2
+                    continue
+                if text[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            if pending_key is not None:
+                full = ".".join([*[k for k in stack if k], pending_key])
+                leaves.add(full)
+                pending_key = None
+            i = j
+            continue
+        if ch == "{":
+            stack.append(pending_key or "")
+            pending_key = None
+            i += 1
+            continue
+        if ch == "}":
+            if stack:
+                stack.pop()
+            pending_key = None
+            i += 1
+            continue
+        if ch.isspace() or ch == ",":
+            i += 1
+            continue
+        m = key_re.match(text, i)
+        if m:
+            pending_key = m.group(1).strip("'\"")
+            i = m.end()
+            continue
+        if pending_key is not None:
+            full = ".".join([*[k for k in stack if k], pending_key])
+            leaves.add(full)
+            pending_key = None
+        i += 1
+    return leaves
+
+
 def cmd_check_parity() -> int:
-    zh = _flatten(_load_locale(LOCALE_FILES["zh-CN"]))
-    en = _flatten(_load_locale(LOCALE_FILES["en-US"]))
+    zh = _extract_dotted_leaf_keys(LOCALE_FILES["zh-CN"])
+    en = _extract_dotted_leaf_keys(LOCALE_FILES["en-US"])
     only_zh = sorted(zh - en)
     only_en = sorted(en - zh)
-    if not only_zh and not only_en:
-        print("OK: zh-CN and en-US locale key sets identical")
-        print(f"summary: 0 parity violations  ({len(zh)} keys each side)")
-        return 0
+    violations = len(only_zh) + len(only_en)
+
     if only_zh:
         print("only-in-zh:")
         for k in only_zh:
@@ -359,13 +433,45 @@ def cmd_check_parity() -> int:
         print("only-in-en:")
         for k in only_en:
             print(f"  {k}")
-    print(f"summary: {len(only_zh) + len(only_en)} parity violations")
+
+    required_seven = {
+        k
+        for k in en
+        if any(k.startswith(prefix) for prefix in REQUIRED_SEVEN_LOCALE_PREFIXES)
+    }
+    for locale_code, locale_path in SEVEN_LOCALE_OVERRIDE_FILES.items():
+        overrides = _extract_dotted_leaf_keys(locale_path)
+        extra_keys = sorted(overrides - en)
+        missing_required = sorted(required_seven - overrides)
+        if extra_keys:
+            violations += len(extra_keys)
+            print(f"unknown-keys-in-{locale_code}:")
+            for k in extra_keys:
+                print(f"  {k}")
+        if missing_required:
+            violations += len(missing_required)
+            print(f"missing-7locale-keys-in-{locale_code}:")
+            for k in missing_required:
+                print(f"  {k}")
+
+    if violations == 0:
+        print("OK: zh-CN and en-US locale key sets identical")
+        print(
+            "OK: 7-locale parity verified across en-US, zh-CN, ja-JP, de-DE, fr-FR, it-IT, ru-RU "
+            f"({len(required_seven)} multi-horizon keys explicitly localized)"
+        )
+        print(f"summary: 0 parity violations  ({len(en)} keys each side)")
+        return 0
+
+    print(f"summary: {violations} parity violations")
     return 1
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description="i18n coverage / parity lint")
-    p.add_argument("--strict", action="store_true", help="run scan mode (CJK + English)")
+    p.add_argument(
+        "--strict", action="store_true", help="run scan mode (CJK + English)"
+    )
     p.add_argument(
         "--cjk-only",
         action="store_true",

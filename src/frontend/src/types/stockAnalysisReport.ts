@@ -48,10 +48,43 @@ export interface ReportSection {
   score?: number | null
 }
 
+export interface StockTradingAgentsCompat {
+  market_report?: string
+  sentiment_report?: string
+  news_report?: string
+  fundamentals_report?: string
+  bull_researcher?: string
+  bear_researcher?: string
+  research_team_decision?: string
+  investment_plan?: string
+  trader_investment_plan?: string
+  risky_analyst?: string
+  safe_analyst?: string
+  neutral_analyst?: string
+  risk_management_decision?: string
+  final_trade_decision?: string
+}
+
+export interface StockAiStageEntry {
+  status?: string
+  latency_ms?: number
+  error_code?: string | null
+  role_title?: string
+}
+
+export interface StockAiStageGeneration {
+  enabled?: boolean
+  locale?: string
+  stages?: Record<string, StockAiStageEntry | string | boolean | null>
+}
+
 export interface StockAnalysisReport {
   meta?: ReportMeta
   executive_summary?: string
   decision?: ReportDecision
   sections?: ReportSection[]
   disclaimer?: string
+  tradingagents_compat?: StockTradingAgentsCompat
+  ai_stage_generation?: StockAiStageGeneration
+  stage_order?: string[]
 }

@@ -16,6 +16,7 @@ ENTRY_INITIAL_JS_BUDGET=4
 LOGIN_INITIAL_JS_BUDGET=4
 INITIAL_CLOSURE_GZIP_BUDGET_BYTES=$((640 * 1024))
 SINGLE_INITIAL_JS_GZIP_BUDGET_BYTES=$((540 * 1024))
+ASSET_WORKSPACE_ASYNC_GZIP_BUDGET_BYTES=$((180 * 1024))
 
 # Existing advisory thresholds (uncompressed).
 MAX_TOTAL_KB=20000
@@ -193,6 +194,49 @@ else
   print_row 'largest initial JS gzip-9 bytes' "<= $SINGLE_INITIAL_JS_GZIP_BUDGET_BYTES" "$MAX_INITIAL_JS_GZIP ($MAX_INITIAL_JS_FILE)" '[FAIL]'
   echo "::error::initial JS gzip $MAX_INITIAL_JS_GZIP bytes > $SINGLE_INITIAL_JS_GZIP_BUDGET_BYTES bytes (540 KiB): $MAX_INITIAL_JS_FILE"
   STATUS=FAIL
+fi
+
+HAS_ASSET_WORKSPACE_VIEW="$(node -e 'const fs = require("node:fs"); const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); process.stdout.write(Object.hasOwn(m, "src/views/investment/AssetAnalysisPage.vue") ? "1" : "0")' "$DIST_DIR/.vite/manifest.json")"
+if [ "$HAS_ASSET_WORKSPACE_VIEW" = "1" ] || [ -f "$DIST_DIR/../package.json" ]; then
+  ASSET_WS_REPORT="$(node "$ROUTE_ASSETS_HELPER" /asset-analysis "$DIST_DIR" --format=json)"
+  ASSET_WORKSPACE_JS_FILES="$(node -e '
+    const fs = require("node:fs");
+    const manifest = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    const report = JSON.parse(process.argv[2]);
+    const shellSources = new Set();
+    const shellFiles = new Set(report.entryInitialJsFiles);
+    const visitShell = (src) => {
+      if (shellSources.has(src) || !manifest[src]) return;
+      shellSources.add(src);
+      if (/\.(?:c|m)?js$/i.test(manifest[src].file || "")) shellFiles.add(manifest[src].file);
+      for (const dep of manifest[src].imports || []) visitShell(dep);
+    };
+    visitShell(report.entrySource);
+    if (Object.hasOwn(manifest, "src/components/common/AppLayout.vue")) {
+      visitShell("src/components/common/AppLayout.vue");
+    }
+    const wsFiles = new Set();
+    const visitWs = (src, seen = new Set()) => {
+      if (seen.has(src) || shellSources.has(src) || !manifest[src]) return;
+      seen.add(src);
+      const f = manifest[src].file || "";
+      if (/\.(?:c|m)?js$/i.test(f) && !shellFiles.has(f)) wsFiles.add(f);
+      for (const dep of [...(manifest[src].imports || []), ...(manifest[src].dynamicImports || [])]) {
+        visitWs(dep, seen);
+      }
+    };
+    visitWs("src/views/investment/AssetAnalysisPage.vue");
+    process.stdout.write([...wsFiles].sort().join("\n"));
+  ' "$DIST_DIR/.vite/manifest.json" "$ASSET_WS_REPORT")"
+  ASSET_WORKSPACE_ASYNC_GZIP="$(sum_sizes "$ASSET_WORKSPACE_JS_FILES" gzip)"
+  ASSET_WORKSPACE_ASYNC_COUNT="$(asset_count "$ASSET_WORKSPACE_JS_FILES")"
+  if [ "$ASSET_WORKSPACE_ASYNC_GZIP" -le "$ASSET_WORKSPACE_ASYNC_GZIP_BUDGET_BYTES" ]; then
+    print_row '/asset-analysis async JS gzip-9 bytes' "<= $ASSET_WORKSPACE_ASYNC_GZIP_BUDGET_BYTES" "$ASSET_WORKSPACE_ASYNC_GZIP (${ASSET_WORKSPACE_ASYNC_COUNT} chunks)" PASS
+  else
+    print_row '/asset-analysis async JS gzip-9 bytes' "<= $ASSET_WORKSPACE_ASYNC_GZIP_BUDGET_BYTES" "$ASSET_WORKSPACE_ASYNC_GZIP (${ASSET_WORKSPACE_ASYNC_COUNT} chunks)" '[FAIL]'
+    echo "::error::/asset-analysis async route closure gzip $ASSET_WORKSPACE_ASYNC_GZIP bytes > $ASSET_WORKSPACE_ASYNC_GZIP_BUDGET_BYTES bytes (180 KiB)"
+    STATUS=FAIL
+  fi
 fi
 
 echo ""

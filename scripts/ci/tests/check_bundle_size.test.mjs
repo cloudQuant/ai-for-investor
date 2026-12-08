@@ -88,4 +88,32 @@ describe('check_bundle_size initial closure budgets', () => {
     assert.match(result.stdout, /entry static initial JS chunks \(all\)[\s\S]*\[FAIL\]/)
     assert.match(result.stdout, /\/login initial JS chunks \(all\)[\s\S]*\[FAIL\]/)
   })
+
+  it('enforces the 180 KiB async route closure budget for /asset-analysis including lazy sub-chunks', () => {
+    const passRoot = makeDist()
+    const passManifest = JSON.parse(fs.readFileSync(path.join(passRoot, '.vite', 'manifest.json'), 'utf8'))
+    passManifest['src/main.ts'].dynamicImports.push(
+      'src/components/common/AppLayout.vue',
+      'src/views/investment/AssetAnalysisPage.vue',
+    )
+    passManifest['src/components/common/AppLayout.vue'] = { file: 'assets/app-layout.js' }
+    passManifest['src/views/investment/AssetAnalysisPage.vue'] = {
+      file: 'assets/asset-analysis.js',
+      dynamicImports: ['src/components/asset-research/PriceFanChart.vue'],
+    }
+    passManifest['src/components/asset-research/PriceFanChart.vue'] = { file: 'assets/fan-chart.js' }
+    fs.writeFileSync(path.join(passRoot, '.vite', 'manifest.json'), JSON.stringify(passManifest))
+    fs.writeFileSync(path.join(passRoot, 'assets/app-layout.js'), randomBytes(40 * 1024))
+    fs.writeFileSync(path.join(passRoot, 'assets/asset-analysis.js'), randomBytes(60 * 1024))
+    fs.writeFileSync(path.join(passRoot, 'assets/fan-chart.js'), randomBytes(50 * 1024))
+
+    const passRes = runGate(passRoot)
+    assert.equal(passRes.status, 0, passRes.stdout + passRes.stderr)
+    assert.match(passRes.stdout, /\/asset-analysis async JS gzip-9 bytes[\s\S]*PASS/)
+
+    fs.writeFileSync(path.join(passRoot, 'assets/fan-chart.js'), randomBytes(140 * 1024))
+    const failRes = runGate(passRoot)
+    assert.equal(failRes.status, 1)
+    assert.match(failRes.stdout, /\/asset-analysis async JS gzip-9 bytes[\s\S]*\[FAIL\]/)
+  })
 })

@@ -30,6 +30,12 @@ const ROUTES = {
   '/workspace-detail': {
     views: ['src/components/common/AppLayout.vue', 'src/views/workspace/WorkspaceDetailPage.vue'],
   },
+  '/asset-analysis': {
+    views: [
+      'src/components/common/AppLayout.vue',
+      'src/views/investment/AssetAnalysisPage.vue',
+    ],
+  },
 }
 
 const SUPPORTED_KINDS = new Set([

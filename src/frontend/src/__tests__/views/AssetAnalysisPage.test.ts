@@ -23,6 +23,9 @@ const mocks = vi.hoisted(() => ({
   getSignalHistory: vi.fn(),
   getSignalSummary: vi.fn(),
   getSignalEvidence: vi.fn(),
+  getPredictionModelCards: vi.fn(),
+  createPositionContext: vi.fn(),
+  getPositionContext: vi.fn(),
   createReportExport: vi.fn(),
   createReportPublication: vi.fn(),
   downloadReportExport: vi.fn(),
@@ -162,6 +165,18 @@ describe('AssetAnalysisPage', () => {
       },
       reason_codes: ['COMMON.MODEL_NOT_PROMOTED'],
     })
+    mocks.createPositionContext.mockImplementation(async (payload: Record<string, unknown>) => ({
+      snapshot_id: 'pos-snapshot-1',
+      canonical_id: String(payload.canonical_id ?? ''),
+      position_context: payload.position_context,
+      long_quantity: String(payload.long_quantity ?? '0'),
+      short_quantity: String(payload.short_quantity ?? '0'),
+      as_of_at: String(payload.as_of_at ?? '2026-08-01T10:00:00Z'),
+      expires_at: String(payload.expires_at ?? '2026-08-02T10:00:00Z'),
+      source: 'MANUAL_USER_DECLARED',
+    }))
+    mocks.getPositionContext.mockResolvedValue(null)
+    mocks.getPredictionModelCards.mockResolvedValue([])
     knowledgeBaseMocks.list.mockResolvedValue({
       total: 1,
       items: [
@@ -687,7 +702,7 @@ describe('AssetAnalysisPage', () => {
     })
 
     const vm = wrapper.vm as unknown as {
-      form: { positionContext: string; horizonCode: string }
+      form: { positionContext: string; positionQuantity: string; horizonCode: string }
     }
     vm.form.positionContext = 'SHORT'
     vm.form.horizonCode = 'standard'
@@ -696,12 +711,30 @@ describe('AssetAnalysisPage', () => {
     await submitButton!.trigger('click')
     await flushPromises()
 
+    expect(mocks.createPositionContext).not.toHaveBeenCalled()
+    expect(mocks.createTask).not.toHaveBeenCalled()
+
+    vm.form.positionQuantity = '2'
+    await wrapper.vm.$nextTick()
+    await submitButton!.trigger('click')
+    await flushPromises()
+
+    expect(mocks.createPositionContext).toHaveBeenCalledWith(
+      expect.objectContaining({
+        canonical_id: 'option:CFFEX:IO2609-C-3800:CNY',
+        position_context: 'SHORT',
+        long_quantity: '0',
+        short_quantity: '2',
+      }),
+      expect.any(String),
+    )
     expect(mocks.createTask).toHaveBeenCalledWith(
       {
         asset_type: 'option',
         canonical_id: 'option:CFFEX:IO2609-C-3800:CNY',
         horizon_code: 'standard',
         position_context: 'SHORT',
+        position_context_snapshot_id: 'pos-snapshot-1',
       },
       expect.any(String),
     )
@@ -747,6 +780,231 @@ describe('AssetAnalysisPage', () => {
     expect(wrapper.find('.resolved-instrument').exists()).toBe(false)
     expect(wrapper.find('.task-panel').exists()).toBe(false)
     expect(mocks.getTask).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('submits FLAT snapshot without quantity, renders ModelCardPanel, and shows position downgrade notice', async () => {
+    mocks.getPredictionModelCards.mockResolvedValue([
+      {
+        prediction_id: 'prediction-1',
+        signal_head: 'futures.contract_pnl',
+        horizon_code: 'standard',
+        head_spec_hash: 'a'.repeat(64),
+        model_name: 'futures.contract_pnl (fixture-model-v1)',
+        model_version: 'fixture-model-v1',
+        calibration_version: 'calibration-v1',
+        status: 'SHADOW',
+        owner: 'quant-team',
+        evaluation_manifest_hash: '3'.repeat(64),
+        model_card_hash: '4'.repeat(64),
+        training_cutoff_at: '2026-07-01T00:00:00Z',
+        limitations: ['仅适用于单合约到期前窗口'],
+        failure_modes: ['交易所临时提高保证金'],
+      },
+    ])
+    mocks.getTaskResult.mockResolvedValueOnce({
+      task_id: 'task-1',
+      status: 'SUCCEEDED',
+      report_id: 'report-1',
+      prediction_id: 'prediction-1',
+      published_decision: {
+        asset_type: 'futures',
+        market_view: 'NEUTRAL',
+        normalized_direction: 'NEUTRAL',
+        position_context: 'UNKNOWN',
+        horizon_code: 'standard',
+        quality_status: 'ELIGIBLE',
+        recommendation: 'HOLD',
+        actionability: 'RESEARCH_ONLY',
+        trade_intent: 'NONE',
+        reason_codes: ['COMMON.POSITION_CONTEXT_DOWNGRADED'],
+        invalidation_conditions: [],
+        execution_disabled: true,
+      },
+      report: null,
+    })
+
+    const wrapper = mountPage('futures')
+    await flushPromises()
+    await wrapper.find('.instrument-input input').setValue('IF2609')
+    await wrapper.findAll('button').find((b) => b.text().includes('搜索候选'))!.trigger('click')
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text().includes('确认 IF2609'))!.trigger('click')
+    await flushPromises()
+
+    const vm = wrapper.vm as unknown as {
+      form: { positionContext: string; positionQuantity: string }
+    }
+    vm.form.positionContext = 'FLAT'
+    await wrapper.vm.$nextTick()
+    await wrapper.findAll('button').find((b) => b.text().includes('开始 期货研究'))!.trigger('click')
+    await flushPromises()
+
+    expect(mocks.createPositionContext).toHaveBeenCalledWith(
+      expect.objectContaining({
+        canonical_id: 'futures:CFFEX:IF2609:CNY',
+        position_context: 'FLAT',
+        long_quantity: '0',
+        short_quantity: '0',
+      }),
+      expect.any(String),
+    )
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        position_context: 'FLAT',
+        position_context_snapshot_id: 'pos-snapshot-1',
+      }),
+      expect.any(String),
+    )
+    expect(mocks.getPredictionModelCards).toHaveBeenCalledWith('prediction-1')
+    expect(wrapper.find('.position-downgraded-notice').exists()).toBe(true)
+    expect(wrapper.find('.model-card-panel').text()).toContain('quant-team')
+    expect(wrapper.find('.model-card-panel').text()).toContain('仅适用于单合约到期前窗口')
+    wrapper.unmount()
+  })
+
+  it('submits selected DEEP depth_tier and renders AgentDebateTimeline plus chapter degradation badges', async () => {
+    mocks.getTaskResult.mockResolvedValueOnce({
+      task_id: 'task-1',
+      status: 'SUCCEEDED',
+      report_id: 'report-1',
+      prediction_id: 'prediction-1',
+      published_decision: {
+        asset_type: 'futures',
+        market_view: 'NEUTRAL',
+        normalized_direction: 'NEUTRAL',
+        position_context: 'UNKNOWN',
+        horizon_code: 'standard',
+        quality_status: 'ELIGIBLE',
+        recommendation: 'HOLD',
+        actionability: 'RESEARCH_ONLY',
+        trade_intent: 'NONE',
+        reason_codes: [],
+        invalidation_conditions: ['基差与持仓量背离扩大'],
+        execution_disabled: true,
+      },
+      report: {
+        sections: [
+          {
+            section_id: 'summary',
+            title: '合约概览',
+            markdown: '基差处于中性区间。',
+            evidence_ids: ['ev-basis-1'],
+            claims: [
+              {
+                claim_id: 'claim-basis-1',
+                claim_role: 'auxiliary_forecast',
+                metric_code: 'futures_basis_ratio',
+                value: -0.0042,
+                unit: 'ratio',
+                horizon_code: '5d',
+                tolerance: 0.0005,
+                canonical_id: 'futures:CFFEX:IF2609:CNY',
+                evidence_id: 'ev-basis-1',
+                stage_id: 'stage_1_domain_analysts',
+                agent_id: 'futures_basis_carry',
+              },
+            ],
+          },
+          {
+            section_id: 'risk',
+            title: '展期与保证金风险',
+            markdown: '该章节因上游专家超时降级为模板说明。',
+            evidence_ids: ['ev-risk-1'],
+            claims: [],
+          },
+        ],
+        evidence_pack: { items: [] },
+        agent_pipeline: {
+          pipeline_version: 'v2-4stage',
+          depth_tier: 'DEEP',
+          locale: 'zh-CN',
+          wall_clock_timed_out: false,
+          total_latency_ms: 612,
+          verified_agent_section_count: 1,
+          degraded_section_count: 1,
+          stages: [
+            {
+              stage_id: 'stage_1_domain_analysts',
+              agent_id: 'futures_basis_carry',
+              role_title: '基差与展期收益分析师',
+              status: 'SUCCEEDED',
+              latency_ms: 215,
+              error_code: null,
+            },
+            {
+              stage_id: 'stage_2_debate',
+              agent_id: 'futures_bull_researcher',
+              role_title: '多头研究员',
+              status: 'SUCCEEDED',
+              latency_ms: 241,
+              error_code: null,
+            },
+            {
+              stage_id: 'stage_3_risk_compliance',
+              agent_id: 'futures_risk_officer',
+              role_title: '风控合规官',
+              status: 'SUCCEEDED',
+              latency_ms: 82,
+              error_code: null,
+            },
+            {
+              stage_id: 'stage_4_synthesis',
+              agent_id: 'chief_synthesizer',
+              role_title: '首席期货综合员',
+              status: 'DEGRADED',
+              latency_ms: 74,
+              error_code: 'AGENT.STAGE2_TIMEOUT_FALLBACK',
+            },
+          ],
+          debate_summary: {
+            futures_bull_researcher: '贴水收敛提供展期缓冲（ev-basis-1）',
+            futures_bear_researcher: '交割月前保证金上调压缩流动性（ev-risk-1）',
+          },
+          degraded_sections: [
+            {
+              section_id: 'risk',
+              degraded: true,
+              fallback_reason_code: 'AGENT.STAGE2_TIMEOUT_FALLBACK',
+              stage_id: 'stage_1_domain_analysts',
+              agent_id: 'futures_margin_roll',
+            },
+          ],
+        },
+      },
+    })
+
+    const wrapper = mountPage('futures')
+    await flushPromises()
+    await wrapper.find('.instrument-input input').setValue('IF2609')
+    await wrapper.findAll('button').find((b) => b.text().includes('搜索候选'))!.trigger('click')
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text().includes('确认 IF2609'))!.trigger('click')
+    await flushPromises()
+
+    const vm = wrapper.vm as unknown as {
+      form: { depthTier?: string }
+    }
+    vm.form.depthTier = 'DEEP'
+    await wrapper.vm.$nextTick()
+    await wrapper.findAll('button').find((b) => b.text().includes('开始 期货研究'))!.trigger('click')
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    await flushPromises()
+
+    expect(mocks.createTask).toHaveBeenCalledWith(
+      expect.objectContaining({
+        canonical_id: 'futures:CFFEX:IF2609:CNY',
+        request_options: {
+          depth_tier: 'DEEP',
+          locale: 'zh-CN',
+        },
+      }),
+      expect.any(String),
+    )
+    expect(wrapper.find('[data-testid="agent-debate-timeline"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('贴水收敛提供展期缓冲')
+    expect(wrapper.text()).toContain('已降级：AGENT.STAGE2_TIMEOUT_FALLBACK')
     wrapper.unmount()
   })
 
