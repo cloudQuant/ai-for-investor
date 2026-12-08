@@ -82,15 +82,18 @@ def build_instrument_reference_catalog(
             raise InstrumentReferenceError("OPENDATA_REFERENCE_CONFIG_INVALID") from None
         if credentials is None:
             raise InstrumentReferenceError("OPENDATA_REFERENCE_CONFIG_INVALID")
+        v1_mode = getattr(settings, "MARKET_DATA_OPENDATA_V1_PROTOCOL_ENABLED", False) is True
+        raw_ds = getattr(settings, "MARKET_DATA_OPENDATA_INSTRUMENT_DATASET_ID", "")
+        raw_src = getattr(settings, "MARKET_DATA_OPENDATA_INSTRUMENT_SOURCE_ID", "")
+        raw_sha = getattr(settings, "MARKET_DATA_OPENDATA_INSTRUMENT_CONTRACT_SHA256", "")
         return InstrumentReferenceClient(
             InstrumentReferenceConfig(
                 base_url=credentials.base_url,
                 api_key=credentials.api_key,
-                dataset_id=getattr(settings, "MARKET_DATA_OPENDATA_INSTRUMENT_DATASET_ID", ""),
-                source_id=getattr(settings, "MARKET_DATA_OPENDATA_INSTRUMENT_SOURCE_ID", ""),
-                contract_sha256=getattr(
-                    settings, "MARKET_DATA_OPENDATA_INSTRUMENT_CONTRACT_SHA256", ""
-                ),
+                dataset_id=raw_ds or ("cn.equity.instrument_reference" if v1_mode else ""),
+                source_id=raw_src or ("opendata.v1" if v1_mode else ""),
+                contract_sha256=raw_sha or ("auto" if v1_mode else ""),
+                protocol="v1" if v1_mode else "v2",
             )
         )
 

@@ -56,10 +56,14 @@ from app.services.market_data.identity import (
 )
 from app.services.market_data.openbb_runtime import approved_openbb_runtime_route_permits
 from app.services.market_data.opendata_contracts import (
+    OPENDATA_ALL_BAR_FREQUENCIES,
     OPENDATA_INDEX_BENCHMARK_FAMILY_ID,
     OPENDATA_INDEX_BENCHMARK_FAMILY_VERSION,
     OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT,
     OPENDATA_INDEX_BENCHMARK_ROUTE_ID,
+    OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT,
+    OPENDATA_MINUTE_FREQUENCIES,
+    OPENDATA_STOCK_MINUTE_ENDPOINT,
 )
 from app.services.market_data.opendata_provider import OpendataProvider
 from app.services.market_data.providers import OpenBBSubprocessProvider
@@ -150,6 +154,8 @@ def _default_source_policy_registry(
     ths_enabled: bool = False,
     opendata_enabled: bool = False,
     risk_benchmark_opendata_enabled: bool = False,
+    opendata_minute_enabled: bool = False,
+    opendata_v1_protocol_enabled: bool = False,
 ) -> MarketDataSourcePolicyRegistry:
     """Build the reviewed default policy without importing OpenBB in FastAPI.
 
@@ -188,6 +194,26 @@ def _default_source_policy_registry(
                 family_contract_version=FAMILY_CONTRACT_VERSION,
             )
         ]
+        if opendata_minute_enabled:
+            routes.append(
+                MarketDataProviderRoute(
+                    route_id="opendata-stock-minute-v1",
+                    request_provider="opendata",
+                    expected_result_provider_ids=frozenset({"opendata"}),
+                    asset_types=frozenset({"stock"}),
+                    data_kinds=frozenset({"bars"}),
+                    frequencies=OPENDATA_MINUTE_FREQUENCIES,
+                    markets=frozenset({"CN-SSE", "CN-SZSE"}),
+                    adjustments=_STOCK_FUND_ADJUSTMENTS,
+                    price_bases=_CLOSE_OR_UNDECLARED,
+                    currencies=_CNY_OR_UNDECLARED,
+                    units=_SHARE_OR_UNDECLARED,
+                    adapter=_shared_opendata_provider(),
+                    family_id="stock.realtime",
+                    family_contract_version=FAMILY_CONTRACT_VERSION,
+                    provider_endpoint=OPENDATA_STOCK_MINUTE_ENDPOINT,
+                )
+            )
         if risk_benchmark_opendata_enabled:
             routes.append(
                 MarketDataProviderRoute(
@@ -205,7 +231,11 @@ def _default_source_policy_registry(
                     adapter=_shared_opendata_provider(),
                     family_id=OPENDATA_INDEX_BENCHMARK_FAMILY_ID,
                     family_contract_version=OPENDATA_INDEX_BENCHMARK_FAMILY_VERSION,
-                    provider_endpoint=OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT,
+                    provider_endpoint=(
+                        OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT
+                        if opendata_v1_protocol_enabled
+                        else OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT
+                    ),
                 )
             )
         allowed_purposes = _PUBLIC_MARKET_DATA_PURPOSES
@@ -536,6 +566,12 @@ def _source_policies_from_settings(settings: object) -> MarketDataSourcePolicyRe
         risk_benchmark_opendata_enabled=bool(
             getattr(settings, "MARKET_DATA_RISK_BENCHMARK_OPENDATA_ENABLED", False)
         ),
+        opendata_minute_enabled=bool(
+            getattr(settings, "MARKET_DATA_OPENDATA_MINUTE_ENABLED", False)
+        ),
+        opendata_v1_protocol_enabled=bool(
+            getattr(settings, "MARKET_DATA_OPENDATA_V1_PROTOCOL_ENABLED", False)
+        ),
     )
 
 
@@ -811,9 +847,15 @@ async def query_market_data(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail={"code": "MARKET_DATA_PRIVATE_FAMILY"},
         )
+    effective_settings = get_settings()
+    allowed_opendata_frequencies = (
+        OPENDATA_ALL_BAR_FREQUENCIES
+        if bool(getattr(effective_settings, "MARKET_DATA_OPENDATA_MINUTE_ENABLED", False))
+        else _DAILY_ONLY_FREQUENCIES
+    )
     if (
-        bool(getattr(get_settings(), "MARKET_DATA_OPENDATA_ENABLED", False))
-        and request.frequency != "1d"
+        bool(getattr(effective_settings, "MARKET_DATA_OPENDATA_ENABLED", False))
+        and request.frequency not in allowed_opendata_frequencies
     ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

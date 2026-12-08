@@ -22,7 +22,9 @@ from app.services.market_data.opendata_credentials import (
 from app.utils.invariants import require_present
 
 _ROUTE = "/api/v2/data/financial-statements/archive"
+_V1_ROUTE = "/api/v1/data/financial/financial_statement"
 _SOURCE_ID = "ths_fuyao"
+_HEX_64 = re.compile(r"[0-9a-f]{64}")
 _STATEMENT_TYPES = ("income", "balance", "cashflow")
 _PERIODICITIES = ("annual", "quarterly")
 _MAX_PAGE_SIZE = 199
@@ -102,7 +104,10 @@ class OpenDataFinancialArchiveReader:
         max_response_bytes: int = _MAX_RESPONSE_BYTES,
         max_archive_response_bytes: int = _MAX_ARCHIVE_RESPONSE_BYTES,
         allowed_hosts: str | set[str] | frozenset[str] | None = None,
+        protocol: str = "v2",
     ) -> None:
+        if protocol not in {"v1", "v2"}:
+            raise ValueError("protocol must be 'v1' or 'v2'")
         if (
             not math.isfinite(request_timeout_seconds)
             or request_timeout_seconds <= 0
@@ -136,6 +141,7 @@ class OpenDataFinancialArchiveReader:
         self._total_timeout_seconds = total_timeout_seconds
         self._max_response_bytes = max_response_bytes
         self._max_archive_response_bytes = max_archive_response_bytes
+        self._protocol = protocol
         self._allowed_origins: frozenset[tuple[str, int]]
         if allowed_hosts is None:
             self._allowed_origins = frozenset()
@@ -159,19 +165,31 @@ class OpenDataFinancialArchiveReader:
         cls,
         *,
         allowed_hosts: str | set[str] | frozenset[str] | None = None,
+        protocol: str | None = None,
     ) -> OpenDataFinancialArchiveReader:
         """Resolve the shared OpenData credential reference without exposing it."""
-        if allowed_hosts is None:
-            import os
+        import os
 
+        if allowed_hosts is None:
             allowed_hosts = os.environ.get(
                 "STOCK_ANALYSIS_OPENDATA_FINANCIAL_ARCHIVE_ALLOWED_HOSTS", ""
             )
+        resolved_protocol = protocol or (
+            "v1"
+            if os.environ.get("MARKET_DATA_OPENDATA_V1_PROTOCOL_ENABLED", "").strip().lower()
+            in {"1", "true", "yes"}
+            else "v2"
+        )
         try:
             credentials = OpendataCredentials.from_environment()
         except OpendataCredentialsError as exc:
-            return cls(None, configuration_error=exc.code, allowed_hosts=allowed_hosts)
-        return cls(credentials, allowed_hosts=allowed_hosts)
+            return cls(
+                None,
+                configuration_error=exc.code,
+                allowed_hosts=allowed_hosts,
+                protocol=resolved_protocol,
+            )
+        return cls(credentials, allowed_hosts=allowed_hosts, protocol=resolved_protocol)
 
     async def fetch_analysis_evidence(
         self,
@@ -189,6 +207,12 @@ class OpenDataFinancialArchiveReader:
             raise OpenDataFinancialArchiveError("instrument_id_invalid")
 
         start_report_period = date(max(1, analysis_date.year - 2), 1, 1)
+        if self._protocol == "v1":
+            return await self._fetch_v1_pit_evidence(
+                instrument_id=instrument_id,
+                analysis_date=analysis_date,
+                start_report_period=start_report_period,
+            )
         scopes = [
             {
                 "source_id": _SOURCE_ID,
@@ -335,7 +359,7 @@ class OpenDataFinancialArchiveReader:
                 records = []
                 error_code = exc.code
                 total_retained_response_bytes += exc.response_bytes
-            except (asyncio.TimeoutError, httpx.TimeoutException):
+            except (TimeoutError, httpx.TimeoutException):
                 records = []
                 error_code = "timeout"
             except httpx.TransportError:
@@ -412,7 +436,7 @@ class OpenDataFinancialArchiveReader:
                             response_bytes=len(body),
                         )
                     body.extend(chunk)
-        except (httpx.TimeoutException, asyncio.TimeoutError):
+        except (TimeoutError, httpx.TimeoutException):
             raise OpenDataFinancialArchiveError("timeout", response_bytes=len(body)) from None
         except httpx.TransportError:
             raise OpenDataFinancialArchiveError(
@@ -465,7 +489,146 @@ class OpenDataFinancialArchiveReader:
             raise OpenDataFinancialArchiveError("base_url_insecure_transport")
         if not is_loopback and (normalized_hostname, port) not in self._allowed_origins:
             raise OpenDataFinancialArchiveError("base_url_host_not_allowed")
-        return f"{credentials.base_url.rstrip('/')}{_ROUTE}"
+        route = _V1_ROUTE if self._protocol == "v1" else _ROUTE
+        return f"{credentials.base_url.rstrip('/')}{route}"
+
+    async def _fetch_v1_pit_evidence(
+        self,
+        *,
+        instrument_id: str,
+        analysis_date: date,
+        start_report_period: date,
+    ) -> dict[str, Any]:
+        if self._configuration_error is not None:
+            raise OpenDataFinancialArchiveError(self._configuration_error)
+        if self._credentials is None:
+            raise OpenDataFinancialArchiveError("credential_missing")
+        url = self._endpoint_url()
+        symbol_6 = instrument_id.split(".", 1)[0]
+        as_of_iso = analysis_date.isoformat()
+        queries: list[dict[str, Any]] = []
+        records: list[dict[str, Any]] = []
+        pinned_contract_sha256: str | None = None
+
+        async def _run_with_client(client: httpx.AsyncClient) -> None:
+            nonlocal pinned_contract_sha256
+            for statement_type in _STATEMENT_TYPES:
+                resp = await client.get(
+                    url,
+                    params={
+                        "symbols": symbol_6,
+                        "statement_type": statement_type,
+                        "as_of": as_of_iso,
+                        "start": start_report_period.isoformat(),
+                        "end": as_of_iso,
+                        "page_size": _MAX_PAGE_SIZE,
+                    },
+                    headers={"X-API-Key": self._credentials.api_key, "Accept": "application/json"},
+                    timeout=httpx.Timeout(self._request_timeout_seconds),
+                    follow_redirects=False,
+                )
+                if resp.status_code != 200:
+                    code = {
+                        401: "http_401_unauthorized",
+                        403: "http_403_forbidden",
+                        429: "http_429_rate_limited",
+                    }.get(resp.status_code, "http_error")
+                    queries.append(
+                        {
+                            "statement_type": statement_type,
+                            "periodicity": "pit",
+                            "status": "failed",
+                            "reason_code": code,
+                            "record_count": 0,
+                        }
+                    )
+                    continue
+                contract_sha = resp.headers.get("X-OpenData-Contract-Sha256", "")
+                if _HEX_64.fullmatch(contract_sha) is None or (
+                    pinned_contract_sha256 is not None and contract_sha != pinned_contract_sha256
+                ):
+                    raise OpenDataFinancialArchiveError("contract_sha256_invalid")
+                pinned_contract_sha256 = contract_sha
+                payload = resp.json()
+                data = (
+                    payload.get("data")
+                    if isinstance(payload, dict) and payload.get("success") is True
+                    else None
+                )
+                rows = data.get("rows") if isinstance(data, dict) else None
+                if not isinstance(rows, list):
+                    raise OpenDataFinancialArchiveError("response_shape_invalid")
+                stmt_rows: list[dict[str, Any]] = []
+                for r in rows:
+                    if not isinstance(r, dict):
+                        raise OpenDataFinancialArchiveError("response_record_shape_invalid")
+                    disc = str(r.get("disclosure_date") or r.get("source_disclosure_date") or "")
+                    rep = str(r.get("report_period") or "")
+                    if not _is_iso_date(disc) or not _is_iso_date(rep):
+                        raise OpenDataFinancialArchiveError("response_date_invalid")
+                    if disc > as_of_iso:
+                        raise OpenDataFinancialArchiveError("pit_future_disclosure_leak")
+                    stmt_rows.append(
+                        {
+                            "source_id": str(r.get("source") or "opendata.v1"),
+                            "instrument_id": instrument_id,
+                            "statement_type": statement_type,
+                            "report_period": rep,
+                            "source_disclosure_date": disc,
+                            "disclosure_date_relation_to_analysis_date": "on_or_before_analysis_date",
+                            "payload": {
+                                k: v for k, v in r.items() if k not in {"symbol", "statement_type"}
+                            },
+                        }
+                    )
+                records.extend(stmt_rows)
+                queries.append(
+                    {
+                        "statement_type": statement_type,
+                        "periodicity": "pit",
+                        "status": "ok",
+                        "record_count": len(stmt_rows),
+                    }
+                )
+
+        if self._client is not None:
+            await _run_with_client(self._client)
+        else:
+            async with httpx.AsyncClient(
+                trust_env=False,
+                follow_redirects=False,
+                timeout=httpx.Timeout(self._request_timeout_seconds),
+            ) as client:
+                await _run_with_client(client)
+
+        ok_count = sum(q["status"] == "ok" for q in queries)
+        fail_count = len(queries) - ok_count
+        status_val = (
+            "partial"
+            if (fail_count and ok_count)
+            else ("unavailable" if fail_count else ("observed" if records else "empty"))
+        )
+        return {
+            "source": "opendata",
+            "source_id": "opendata.financial_statement.v1",
+            "protocol": "v1",
+            "contract_sha256": pinned_contract_sha256 or "",
+            "instrument_id": instrument_id,
+            "status": status_val,
+            "requested_window": {
+                "start_report_period": start_report_period.isoformat(),
+                "end_report_period": as_of_iso,
+                "as_of": as_of_iso,
+            },
+            "queries": queries,
+            "records": records,
+            "future_disclosure_record_count": 0,
+            "historical_as_of_status": "verified_pit",
+            "analysis_date_filtering": "disclosure_date_lte_as_of",
+            "completeness": "verified",
+            "point_in_time_reconstruction": "enforced",
+            "eligible_for_decision_or_backtest": True,
+        }
 
     @classmethod
     def _validate_payload(

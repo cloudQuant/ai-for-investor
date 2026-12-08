@@ -159,6 +159,8 @@ numpy==1.26.4
     #   scikit-learn
     #   scipy
     #   statsmodels
+opendata-client==0.1.0
+    # via ai-for-investor-backend (pyproject.toml)
 openpyxl==3.1.5
     # via akshare
 opentelemetry-api==1.45.2

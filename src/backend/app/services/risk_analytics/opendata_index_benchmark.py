@@ -7,7 +7,7 @@ import json
 import math
 import re
 from collections.abc import Mapping
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from app.services.market_data.access import (
@@ -21,6 +21,7 @@ from app.services.market_data.opendata_contracts import (
     OPENDATA_INDEX_BENCHMARK_FAMILY_VERSION,
     OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT,
     OPENDATA_INDEX_BENCHMARK_ROUTE_ID,
+    OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT,
     has_complete_business_history_coverage,
 )
 from app.services.market_data.opendata_provider import (
@@ -34,7 +35,7 @@ from app.services.market_data.source_policy import (
     MarketDataSourcePolicy,
 )
 
-UTC = timezone.utc
+UTC = UTC
 OPENDATA_INDEX_DAILY_ROUTE_ID = OPENDATA_INDEX_BENCHMARK_ROUTE_ID
 OPENDATA_INDEX_DAILY_SOURCE_ID = "opendata"
 OPENDATA_INDEX_DAILY_POLICY_ID = "market-default-v1"
@@ -156,6 +157,14 @@ class OpenDataIndexBenchmarkReader:
             start_at=start,
             end_at=end_exclusive,
         )
+        if self._route.provider_endpoint == OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT:
+            return await self._fetch_v1_prices(
+                request,
+                dataset_id=identity[1],
+                provider_symbol=identity[0],
+                start=start.date(),
+                end=end_exclusive.date(),
+            )
         fetch_snapshot = getattr(self._route.adapter, "fetch_published_index_snapshot", None)
         if not callable(fetch_snapshot):
             raise OpenDataIndexBenchmarkError("opendata_route_contract_invalid")
@@ -224,7 +233,11 @@ class OpenDataIndexBenchmarkReader:
             or route not in self._policy.routes
             or route.route_id != OPENDATA_INDEX_DAILY_ROUTE_ID
             or route.request_provider != "opendata"
-            or route.provider_endpoint != OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT
+            or route.provider_endpoint
+            not in {
+                OPENDATA_INDEX_BENCHMARK_PROVIDER_ENDPOINT,
+                OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT,
+            }
             or route.expected_result_provider_ids != frozenset({OPENDATA_INDEX_DAILY_SOURCE_ID})
             or route.asset_types != frozenset({"index"})
             or route.data_kinds != frozenset({"bars"})
@@ -236,7 +249,15 @@ class OpenDataIndexBenchmarkReader:
             or route.units != frozenset({"point"})
             or route.family_id != OPENDATA_INDEX_BENCHMARK_FAMILY_ID
             or route.family_contract_version != OPENDATA_INDEX_BENCHMARK_FAMILY_VERSION
-            or not callable(getattr(route.adapter, "fetch_published_index_snapshot", None))
+            or not callable(
+                getattr(
+                    route.adapter,
+                    "fetch_v1_index_daily"
+                    if route.provider_endpoint == OPENDATA_INDEX_BENCHMARK_V1_ENDPOINT
+                    else "fetch_published_index_snapshot",
+                    None,
+                )
+            )
         ):
             raise OpenDataIndexBenchmarkError("opendata_route_contract_invalid")
         purpose = self._grant.purpose
@@ -328,6 +349,41 @@ class OpenDataIndexBenchmarkReader:
         )
         if current_grant.policy_descriptor_hash != self._grant.policy_descriptor_hash:
             raise MarketDataAuthorizationError("MARKET_DATA_ACCESS_CHANGED_DURING_FETCH")
+
+    async def _fetch_v1_prices(
+        self,
+        request: MarketDataProviderRequest,
+        *,
+        dataset_id: str,
+        provider_symbol: str,
+        start: date,
+        end: date,
+    ) -> list[dict[str, Any]]:
+        fetch_v1 = getattr(self._route.adapter, "fetch_v1_index_daily", None)
+        if not callable(fetch_v1):
+            raise OpenDataIndexBenchmarkError("opendata_route_contract_invalid")
+        try:
+            fetched = await fetch_v1(request, dataset_id=dataset_id)
+        except OpendataProviderError as exc:
+            mapped = {
+                "OPENDATA_FORBIDDEN": "opendata_dataset_grant_denied",
+                "OPENDATA_UNAUTHORIZED": "opendata_credentials_rejected",
+                "OPENDATA_CONTRACT_SHA256_MISMATCH": "opendata_snapshot_contract_mismatch",
+                "OPENDATA_CONTRACT_SHA256_DRIFT": "opendata_snapshot_contract_mismatch",
+            }.get(exc.code, "opendata_fetch_failed")
+            raise OpenDataIndexBenchmarkError(mapped) from exc
+        except Exception as exc:
+            raise OpenDataIndexBenchmarkError("opendata_fetch_failed") from exc
+        if (
+            _HEX_64.fullmatch(str(fetched.attestation.contract_sha256 or "")) is None
+            or _HEX_64.fullmatch(str(fetched.attestation.content_sha256 or "")) is None
+        ):
+            raise OpenDataIndexBenchmarkError("opendata_snapshot_contract_mismatch")
+        records = _records_from_v1_rows(
+            fetched.rows, provider_symbol=provider_symbol, start=start, end=end
+        )
+        await self._reauthorize_after_fetch()
+        return records
 
 
 def _date_window(start_date: str, end_date: str) -> tuple[datetime, datetime]:
@@ -525,6 +581,52 @@ def _records_from_snapshot(
         output.append({"date": business_date, "close": payload["close"]})
         seen_dates.add(business_date)
         previous_date = business_date
+    return output
+
+
+def _records_from_v1_rows(
+    rows: list[Mapping[str, Any]],
+    *,
+    provider_symbol: str,
+    start: date,
+    end: date,
+) -> list[dict[str, Any]]:
+    output: list[dict[str, Any]] = []
+    seen_dates: set[str] = set()
+    previous_date: str | None = None
+    for row in rows:
+        if not isinstance(row, Mapping) or row.get("symbol") != provider_symbol:
+            raise OpenDataIndexBenchmarkError("opendata_record_identity_invalid")
+        trade_date = row.get("trade_date")
+        if not isinstance(trade_date, str):
+            raise OpenDataIndexBenchmarkError("opendata_record_date_invalid")
+        try:
+            parsed_date = date.fromisoformat(trade_date)
+        except ValueError as exc:
+            raise OpenDataIndexBenchmarkError("opendata_record_date_invalid") from exc
+        if (
+            parsed_date.isoformat() != trade_date
+            or not start <= parsed_date < end
+            or trade_date in seen_dates
+            or (previous_date is not None and trade_date <= previous_date)
+        ):
+            raise OpenDataIndexBenchmarkError("opendata_record_date_invalid")
+        nums: dict[str, float] = {}
+        for fn in ("open", "high", "low", "close", "volume"):
+            val = row.get(fn)
+            if not isinstance(val, (int, float)) or isinstance(val, bool):
+                raise OpenDataIndexBenchmarkError("opendata_record_value_invalid")
+            num = float(val)
+            if not math.isfinite(num) or num < 0 or (fn != "volume" and num == 0):
+                raise OpenDataIndexBenchmarkError("opendata_record_value_invalid")
+            nums[fn] = num
+        if nums["high"] < max(nums["open"], nums["close"], nums["low"]) or nums["low"] > min(
+            nums["open"], nums["close"], nums["high"]
+        ):
+            raise OpenDataIndexBenchmarkError("opendata_record_ohlc_invalid")
+        output.append({"date": trade_date, "close": row["close"]})
+        seen_dates.add(trade_date)
+        previous_date = trade_date
     return output
 
 

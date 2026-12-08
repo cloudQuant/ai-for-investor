@@ -105,6 +105,23 @@ class MarketDataSettingsMixin:
         ),
     )
 
+    MARKET_DATA_OPENDATA_MINUTE_ENABLED: bool = Field(
+        default=False,
+        description=(
+            "Default-off OpenData v1 minute-bar route selector (1m/5m/15m/30m/60m). "
+            "Requires MARKET_DATA_OPENDATA_ENABLED, durable capability ledger attestation, "
+            "and current source governance authorization."
+        ),
+    )
+
+    MARKET_DATA_OPENDATA_V1_PROTOCOL_ENABLED: bool = Field(
+        default=False,
+        description=(
+            "Default-off OpenData v1 protocol cutover selector for risk index benchmarks, "
+            "instrument reference catalog, temporal identity, and PIT financial statements."
+        ),
+    )
+
     MARKET_DATA_RISK_BENCHMARK_OPENDATA_ENABLED: bool = Field(
         default=False,
         description=(
