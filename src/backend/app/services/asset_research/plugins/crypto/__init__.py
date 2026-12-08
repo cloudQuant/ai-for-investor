@@ -1,13 +1,177 @@
-"""Deterministic digital-asset research primitives."""
+"""Deterministic digital-asset research primitives, PIT universe, composite benchmarks, and OOF models."""
 
+from app.services.asset_research.plugins.crypto.adapters import (
+    InMemoryOnchainMetricsAdapter,
+    InMemoryOrderBookDepthAdapter,
+    OnchainFlowObservation,
+    OrderBookDepthObservation,
+)
+from app.services.asset_research.plugins.crypto.composite_price import (
+    CRYPTO_COMPOSITE_SPOT_USD_V1,
+    CRYPTO_SINGLE_VENUE_BINANCE_USDT,
+    CompositeSpotUsdBar,
+    VenueBarInput,
+    build_composite_spot_usd_series,
+    compute_capped_sqrt_turnover_weights,
+    compute_composite_spot_usd_bar,
+)
+from app.services.asset_research.plugins.crypto.features_tier_a import (
+    CryptoTierAFeatureVector,
+    TierAHourlyPoint,
+    build_tier_a_features,
+    points_from_composite_bars,
+    points_from_single_venue_bars,
+)
+from app.services.asset_research.plugins.crypto.features_tier_b import (
+    CryptoTierBFeatureStore,
+    CryptoTierBFeatureVector,
+    ForwardOnlyFeatureAccessError,
+)
+from app.services.asset_research.plugins.crypto.forecaster_long_pooled import (
+    LONG_HORIZON_DAYS,
+    LONG_POOLED_HORIZONS,
+    MAX_COIN_POOL_SHARE,
+    MIN_POOLED_COINS,
+    CryptoLongHorizonPooledForecaster,
+    CryptoLongPooledSample,
+    LongPooledPrediction,
+    PooledCohortWeightSummary,
+    build_pooled_cohort_weights,
+    filter_pit_visible_pooled_samples,
+    waterfill_capped_simplex_weights,
+)
+from app.services.asset_research.plugins.crypto.forecaster_short_mid import (
+    SHORT_MID_HORIZONS,
+    CryptoShortMidDirectForecaster,
+    CryptoShortMidTrainingSample,
+    DirectHorizonPrediction,
+    SingleHorizonDirectQuantileHead,
+)
+from app.services.asset_research.plugins.crypto.history_audit import (
+    AuditedArchiveBar,
+    CryptoFullHistoryAuditReport,
+    PairIntervalGapAudit,
+    audit_single_pair_interval,
+    run_per_key_crypto_history_audit,
+    write_per_key_gap_audit_report,
+)
+from app.services.asset_research.plugins.crypto.long_pooled_loco_runner import (
+    CryptoLongPooledOofReport,
+    LongPooledHorizonVerdict,
+    run_leave_one_coin_out_pooled_oof,
+    write_long_pooled_oof_evidence_bundle,
+)
 from app.services.asset_research.plugins.crypto.market_quality import (
     CryptoMarketQualityInput,
     CryptoVenueQuote,
     calculate_crypto_market_quality,
 )
+from app.services.asset_research.plugins.crypto.report_claims import (
+    AUX_PERP_FUNDING_CODE,
+    AUX_STABLECOIN_DEPEG_CODE,
+    CRYPTO_PRIMARY_METRIC_CANDIDATES,
+    CRYPTO_STAGE1_SPECIALIST_IDS,
+    CryptoAttributedReportBundle,
+    build_crypto_attributed_report_bundle,
+    make_crypto_domain_agent_responder,
+)
+from app.services.asset_research.plugins.crypto.universe import (
+    CryptoPitUniverseRegistry,
+    CryptoSourceLicensePolicy,
+    CryptoUniverseGovernanceError,
+    PitTurnoverObservation,
+)
+from app.services.asset_research.plugins.crypto.volatility_har_garch import (
+    SHORT_MID_HORIZON_DAYS,
+    HarGjrGarchScaleForecast,
+    HarGjrGarchScaleModel,
+)
+from app.services.asset_research.plugins.crypto.walk_forward_runner import (
+    CoinHorizonOofVerdict,
+    CryptoShortMidOofReport,
+    NestedPurgedFoldAudit,
+    build_nested_purged_folds,
+    run_crypto_short_mid_walk_forward_oof,
+    write_short_mid_oof_evidence_bundle,
+)
+from app.services.asset_research.plugins.crypto.warehouse_pit_reader import (
+    CryptoWarehouseBar,
+    CryptoWarehousePitReader,
+    InMemoryWarehouseChunkSource,
+    SqlAlchemyWarehouseChunkSource,
+)
 
 __all__ = [
+    "AUX_PERP_FUNDING_CODE",
+    "AUX_STABLECOIN_DEPEG_CODE",
+    "AuditedArchiveBar",
+    "CRYPTO_COMPOSITE_SPOT_USD_V1",
+    "CRYPTO_PRIMARY_METRIC_CANDIDATES",
+    "CRYPTO_SINGLE_VENUE_BINANCE_USDT",
+    "CRYPTO_STAGE1_SPECIALIST_IDS",
+    "CoinHorizonOofVerdict",
+    "CompositeSpotUsdBar",
+    "CryptoAttributedReportBundle",
+    "CryptoFullHistoryAuditReport",
+    "CryptoLongHorizonPooledForecaster",
+    "CryptoLongPooledOofReport",
+    "CryptoLongPooledSample",
     "CryptoMarketQualityInput",
+    "CryptoPitUniverseRegistry",
+    "CryptoShortMidDirectForecaster",
+    "CryptoShortMidOofReport",
+    "CryptoShortMidTrainingSample",
+    "CryptoSourceLicensePolicy",
+    "CryptoTierAFeatureVector",
+    "CryptoTierBFeatureStore",
+    "CryptoTierBFeatureVector",
+    "CryptoUniverseGovernanceError",
     "CryptoVenueQuote",
+    "CryptoWarehouseBar",
+    "CryptoWarehousePitReader",
+    "DirectHorizonPrediction",
+    "ForwardOnlyFeatureAccessError",
+    "HarGjrGarchScaleForecast",
+    "HarGjrGarchScaleModel",
+    "InMemoryOnchainMetricsAdapter",
+    "InMemoryOrderBookDepthAdapter",
+    "InMemoryWarehouseChunkSource",
+    "LONG_HORIZON_DAYS",
+    "LONG_POOLED_HORIZONS",
+    "LongPooledHorizonVerdict",
+    "LongPooledPrediction",
+    "MAX_COIN_POOL_SHARE",
+    "MIN_POOLED_COINS",
+    "NestedPurgedFoldAudit",
+    "OnchainFlowObservation",
+    "OrderBookDepthObservation",
+    "PairIntervalGapAudit",
+    "PitTurnoverObservation",
+    "PooledCohortWeightSummary",
+    "SHORT_MID_HORIZONS",
+    "SHORT_MID_HORIZON_DAYS",
+    "SingleHorizonDirectQuantileHead",
+    "SqlAlchemyWarehouseChunkSource",
+    "TierAHourlyPoint",
+    "VenueBarInput",
+    "audit_single_pair_interval",
+    "build_composite_spot_usd_series",
+    "build_crypto_attributed_report_bundle",
+    "build_nested_purged_folds",
+    "build_pooled_cohort_weights",
+    "build_tier_a_features",
     "calculate_crypto_market_quality",
+    "compute_capped_sqrt_turnover_weights",
+    "compute_composite_spot_usd_bar",
+    "filter_pit_visible_pooled_samples",
+    "make_crypto_domain_agent_responder",
+    "points_from_composite_bars",
+    "points_from_single_venue_bars",
+    "run_crypto_short_mid_walk_forward_oof",
+    "run_leave_one_coin_out_pooled_oof",
+    "run_per_key_crypto_history_audit",
+    "waterfill_capped_simplex_weights",
+    "write_long_pooled_oof_evidence_bundle",
+    "write_per_key_gap_audit_report",
+    "write_short_mid_oof_evidence_bundle",
 ]

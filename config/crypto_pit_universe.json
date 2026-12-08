@@ -1,0 +1,367 @@
+{
+  "schema_version": "crypto-pit-universe-v1",
+  "frozen_at_utc": "2026-12-08T00:00:00Z",
+  "governance_policy": {
+    "min_listing_age_days": 30,
+    "min_rolling_30d_usd_turnover": 10000000.0,
+    "max_universe_size": 20,
+    "require_historical_available_at": true,
+    "forbid_backprojected_market_cap": true,
+    "migration_transition_cooldown_days": 30
+  },
+  "licensed_historical_sources": [
+    {
+      "source_id": "binance_public_spot_archive",
+      "venue": "BINANCE",
+      "license_status": "RESEARCH_APPROVED",
+      "allowed_uses": ["RESEARCH_ONLY", "DERIVED_RESEARCH", "HISTORICAL_TRAINING"],
+      "effective_from": "2017-07-01T00:00:00Z",
+      "effective_to": null
+    },
+    {
+      "source_id": "okx_public_spot_archive",
+      "venue": "OKX",
+      "license_status": "RESEARCH_APPROVED",
+      "allowed_uses": ["RESEARCH_ONLY", "DERIVED_RESEARCH", "HISTORICAL_TRAINING"],
+      "effective_from": "2018-01-01T00:00:00Z",
+      "effective_to": null
+    },
+    {
+      "source_id": "coinbase_public_spot_reference",
+      "venue": "COINBASE",
+      "license_status": "RESEARCH_APPROVED",
+      "allowed_uses": ["RESEARCH_ONLY", "DERIVED_RESEARCH", "HISTORICAL_TRAINING"],
+      "effective_from": "2017-01-01T00:00:00Z",
+      "effective_to": null
+    }
+  ],
+  "assets": [
+    {
+      "asset_code": "BTC",
+      "symbol": "BTCUSDT",
+      "canonical_id": "crypto:COMPOSITE:BTC-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:BTCUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2017-08-17T04:00:00Z",
+      "listing_announcement_available_at": "2017-08-17T00:00:00Z",
+      "listing_boundary": "binance_vision_genesis_kline_2017_08_17T04Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1502928000000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1502942400000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "ETH",
+      "symbol": "ETHUSDT",
+      "canonical_id": "crypto:COMPOSITE:ETH-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:ETHUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2017-08-17T04:00:00Z",
+      "listing_announcement_available_at": "2017-08-17T00:00:00Z",
+      "listing_boundary": "binance_vision_genesis_kline_2017_08_17T04Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1502928000000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1502942400000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "BNB",
+      "symbol": "BNBUSDT",
+      "canonical_id": "crypto:COMPOSITE:BNB-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:BNBUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2017-11-06T03:00:00Z",
+      "listing_announcement_available_at": "2017-11-06T00:00:00Z",
+      "listing_boundary": "binance_vision_genesis_kline_2017_11_06T03Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1509926400000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1509937200000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "SOL",
+      "symbol": "SOLUSDT",
+      "canonical_id": "crypto:COMPOSITE:SOL-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:SOLUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2020-08-11T06:00:00Z",
+      "listing_announcement_available_at": "2020-08-11T02:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2020_08_11T06Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1597104000000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1597125600000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "XRP",
+      "symbol": "XRPUSDT",
+      "canonical_id": "crypto:COMPOSITE:XRP-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:XRPUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2018-05-04T08:00:00Z",
+      "listing_announcement_available_at": "2018-05-04T04:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2018_05_04T08Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1525392000000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1525420800000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "ADA",
+      "symbol": "ADAUSDT",
+      "canonical_id": "crypto:COMPOSITE:ADA-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:ADAUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2018-04-17T04:00:00Z",
+      "listing_announcement_available_at": "2018-04-17T00:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2018_04_17T04Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1523923200000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1523937600000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "LUNA",
+      "symbol": "LUNAUSDT",
+      "canonical_id": "crypto:COMPOSITE:LUNA-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:LUNAUSDT:USDT",
+      "status": "DELISTED",
+      "listing_at": "2020-08-19T06:00:00Z",
+      "listing_announcement_available_at": "2020-08-19T02:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2020_08_19T06Z",
+      "delisted_at": "2022-05-13T00:40:00Z",
+      "delisting_announcement_available_at": "2022-05-13T00:30:00Z",
+      "terminal_reason": "COLLAPSE_DELISTED",
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1597795200000, "termination_open_ms": 1652313600000 },
+        "1h": { "first_open_ms": 1597816800000, "termination_open_ms": 1652400000000 }
+      }
+    },
+    {
+      "asset_code": "FTT",
+      "symbol": "FTTUSDT",
+      "canonical_id": "crypto:COMPOSITE:FTT-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:FTTUSDT:USDT",
+      "status": "DELISTED",
+      "listing_at": "2019-12-20T02:00:00Z",
+      "listing_announcement_available_at": "2019-12-19T22:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2019_12_20T02Z",
+      "delisted_at": "2022-11-15T04:30:00Z",
+      "delisting_announcement_available_at": "2022-11-14T10:00:00Z",
+      "terminal_reason": "EXCHANGE_INSOLVENCY_DELISTED",
+      "predecessor_asset": null,
+      "successor_asset": null,
+      "migration_conversion_ratio": null,
+      "intervals": {
+        "1d": { "first_open_ms": 1576800000000, "termination_open_ms": 1668470400000 },
+        "1h": { "first_open_ms": 1576807200000, "termination_open_ms": 1668484800000 }
+      }
+    },
+    {
+      "asset_code": "MATIC",
+      "symbol": "MATICUSDT",
+      "canonical_id": "crypto:COMPOSITE:MATIC-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:MATICUSDT:USDT",
+      "status": "MIGRATED",
+      "listing_at": "2019-04-26T15:00:00Z",
+      "listing_announcement_available_at": "2019-04-26T04:00:00Z",
+      "listing_boundary": "binance_launchpad_listing_2019_04_26T15Z",
+      "delisted_at": "2024-09-10T03:00:00Z",
+      "delisting_announcement_available_at": "2024-08-21T04:00:00Z",
+      "terminal_reason": "TOKEN_MIGRATION",
+      "predecessor_asset": null,
+      "successor_asset": "POL",
+      "migration_conversion_ratio": "1.0",
+      "intervals": {
+        "1d": { "first_open_ms": 1556236800000, "termination_open_ms": 1725840000000 },
+        "1h": { "first_open_ms": 1556290800000, "termination_open_ms": 1725933600000 }
+      }
+    },
+    {
+      "asset_code": "POL",
+      "symbol": "POLUSDT",
+      "canonical_id": "crypto:COMPOSITE:POL-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:POLUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2024-09-13T10:00:00Z",
+      "listing_announcement_available_at": "2024-08-21T04:00:00Z",
+      "listing_boundary": "polygon_matic_to_pol_spot_reopen_2024_09_13T10Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": "MATIC",
+      "successor_asset": null,
+      "migration_conversion_ratio": "1.0",
+      "intervals": {
+        "1d": { "first_open_ms": 1726185600000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1726221600000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "FTM",
+      "symbol": "FTMUSDT",
+      "canonical_id": "crypto:COMPOSITE:FTM-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:FTMUSDT:USDT",
+      "status": "MIGRATED",
+      "listing_at": "2019-06-11T04:00:00Z",
+      "listing_announcement_available_at": "2019-06-10T10:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2019_06_11T04Z",
+      "delisted_at": "2025-01-13T03:00:00Z",
+      "delisting_announcement_available_at": "2024-12-18T04:00:00Z",
+      "terminal_reason": "TOKEN_MIGRATION",
+      "predecessor_asset": null,
+      "successor_asset": "S",
+      "migration_conversion_ratio": "1.0",
+      "intervals": {
+        "1d": { "first_open_ms": 1560211200000, "termination_open_ms": 1736640000000 },
+        "1h": { "first_open_ms": 1560225600000, "termination_open_ms": 1736733600000 }
+      }
+    },
+    {
+      "asset_code": "S",
+      "symbol": "SUSDT",
+      "canonical_id": "crypto:COMPOSITE:S-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:SUSDT:USDT",
+      "status": "ACTIVE",
+      "listing_at": "2025-01-16T08:00:00Z",
+      "listing_announcement_available_at": "2024-12-18T04:00:00Z",
+      "listing_boundary": "sonic_ftm_to_s_spot_reopen_2025_01_16T08Z",
+      "delisted_at": null,
+      "delisting_announcement_available_at": null,
+      "terminal_reason": null,
+      "predecessor_asset": "FTM",
+      "successor_asset": null,
+      "migration_conversion_ratio": "1.0",
+      "intervals": {
+        "1d": { "first_open_ms": 1736985600000, "termination_open_ms": null },
+        "1h": { "first_open_ms": 1737014400000, "termination_open_ms": null }
+      }
+    },
+    {
+      "asset_code": "EOS",
+      "symbol": "EOSUSDT",
+      "canonical_id": "crypto:COMPOSITE:EOS-USD:USD",
+      "baseline_canonical_id": "crypto:BINANCE:EOSUSDT:USDT",
+      "status": "MIGRATED",
+      "listing_at": "2018-05-28T05:00:00Z",
+      "listing_announcement_available_at": "2018-05-28T01:00:00Z",
+      "listing_boundary": "binance_spot_listing_notice_2018_05_28T05Z",
+      "delisted_at": "2025-05-26T03:00:00Z",
+      "delisting_announcement_available_at": "2025-05-14T04:00:00Z",
+      "terminal_reason": "REBRAND_MIGRATION",
+      "predecessor_asset": null,
+      "successor_asset": "A",
+      "migration_conversion_ratio": "1.0",
+      "intervals": {
+        "1d": { "first_open_ms": 1527465600000, "termination_open_ms": 1748131200000 },
+        "1h": { "first_open_ms": 1527483600000, "termination_open_ms": 1748224800000 }
+      }
+    }
+  ],
+  "pit_turnover_snapshots": [
+    {
+      "snapshot_id": "pit-2021-11-01",
+      "as_of_utc": "2021-11-01T00:00:00Z",
+      "vintage_available_at": "2021-11-01T00:05:00Z",
+      "rolling_30d_usd_turnover": {
+        "BTC": 98000000000.0,
+        "ETH": 76000000000.0,
+        "BNB": 19500000000.0,
+        "SOL": 28400000000.0,
+        "LUNA": 16200000000.0,
+        "FTT": 4900000000.0,
+        "MATIC": 12400000000.0,
+        "FTM": 8700000000.0,
+        "ADA": 14100000000.0,
+        "XRP": 13300000000.0,
+        "EOS": 3600000000.0
+      }
+    },
+    {
+      "snapshot_id": "pit-2024-09-05",
+      "as_of_utc": "2024-09-05T00:00:00Z",
+      "vintage_available_at": "2024-09-05T00:05:00Z",
+      "rolling_30d_usd_turnover": {
+        "BTC": 72000000000.0,
+        "ETH": 38000000000.0,
+        "SOL": 24500000000.0,
+        "BNB": 11200000000.0,
+        "XRP": 9600000000.0,
+        "MATIC": 3100000000.0,
+        "FTM": 2400000000.0,
+        "ADA": 2900000000.0,
+        "EOS": 1200000000.0
+      }
+    },
+    {
+      "snapshot_id": "pit-2024-10-20",
+      "as_of_utc": "2024-10-20T00:00:00Z",
+      "vintage_available_at": "2024-10-20T00:05:00Z",
+      "rolling_30d_usd_turnover": {
+        "BTC": 78000000000.0,
+        "ETH": 41000000000.0,
+        "SOL": 29000000000.0,
+        "BNB": 12100000000.0,
+        "XRP": 10200000000.0,
+        "POL": 2850000000.0,
+        "FTM": 2700000000.0,
+        "ADA": 3050000000.0,
+        "EOS": 1150000000.0
+      }
+    },
+    {
+      "snapshot_id": "pit-2026-08-01",
+      "as_of_utc": "2026-08-01T00:00:00Z",
+      "vintage_available_at": "2026-08-01T00:05:00Z",
+      "rolling_30d_usd_turnover": {
+        "BTC": 91000000000.0,
+        "ETH": 47000000000.0,
+        "SOL": 33000000000.0,
+        "BNB": 13500000000.0,
+        "XRP": 12800000000.0,
+        "POL": 3100000000.0,
+        "S": 2600000000.0,
+        "ADA": 3400000000.0
+      }
+    }
+  ]
+}
