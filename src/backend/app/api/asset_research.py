@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from io import BytesIO
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -26,6 +27,7 @@ from app.schemas.asset_research import (
     AssetModelScopeResponse,
     AssetModelStatusTransitionRequest,
     AssetModelStatusTransitionResponse,
+    AssetReferenceSeriesResponse,
     AssetReportPublicationCreateRequest,
     AssetReportPublicationResponse,
     AssetResearchReportResponse,
@@ -45,6 +47,7 @@ from app.schemas.asset_research import (
     PositionContextCreateRequest,
     PositionContextSnapshotResponse,
     PublicAssetType,
+    PublicTermForecastResponse,
     SignalSummaryResponse,
     StockResearchCompatibilityHistoryResponse,
 )
@@ -675,6 +678,70 @@ async def get_signal_outcomes(
     if outcomes is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PREDICTION_NOT_FOUND")
     return outcomes
+
+
+@router.get(
+    "/predictions/{prediction_id}/model-cards",
+    response_model=list[AssetModelCardResponse],
+)
+async def get_prediction_model_cards(
+    prediction_id: str,
+    current_user: TokenPayload = Depends(get_current_user),
+    service: AssetResearchOrchestrator = Depends(get_asset_research_orchestrator),
+) -> list[AssetModelCardResponse]:
+    """Return redacted model-card projections only for predictions visible to the caller."""
+    cards = await service.get_prediction_model_cards(
+        user_id=current_user.sub,
+        prediction_id=prediction_id,
+    )
+    if cards is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PREDICTION_NOT_FOUND")
+    return cards
+
+
+@router.get(
+    "/predictions/{prediction_id}/term-forecasts",
+    response_model=list[PublicTermForecastResponse],
+)
+async def get_prediction_term_forecasts(
+    prediction_id: str,
+    current_user: TokenPayload = Depends(get_current_user),
+    service: AssetResearchOrchestrator = Depends(get_asset_research_orchestrator),
+) -> list[PublicTermForecastResponse]:
+    """Return 6-horizon term forecasts after tenant ACL and jurisdiction compliance redaction."""
+    forecasts = await service.get_prediction_term_forecasts(
+        user_id=current_user.sub,
+        prediction_id=prediction_id,
+    )
+    if forecasts is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PREDICTION_NOT_FOUND")
+    return forecasts
+
+
+@router.get(
+    "/predictions/{prediction_id}/reference-series",
+    response_model=AssetReferenceSeriesResponse,
+)
+async def get_prediction_reference_series(
+    prediction_id: str,
+    cutoff_at: datetime | None = Query(default=None),
+    limit: int = Query(365, ge=1, le=2000),
+    current_user: TokenPayload = Depends(get_current_user),
+    service: AssetResearchOrchestrator = Depends(get_asset_research_orchestrator),
+) -> AssetReferenceSeriesResponse:
+    """Return strictly PIT-truncated historical reference series aligned to prediction cutoff."""
+    try:
+        series = await service.get_prediction_reference_series(
+            user_id=current_user.sub,
+            prediction_id=prediction_id,
+            cutoff_at=cutoff_at,
+            limit=limit,
+        )
+    except AssetResearchOrchestrationError as exc:
+        raise _asset_research_http_error(exc) from exc
+    if series is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PREDICTION_NOT_FOUND")
+    return series
 
 
 @router.post(

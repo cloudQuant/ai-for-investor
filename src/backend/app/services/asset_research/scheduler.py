@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
+from time import perf_counter
 from typing import Any
 from uuid import uuid4
 
@@ -21,19 +23,31 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.db.database import async_session_maker
 from app.middleware.metrics import set_asset_research_queue_depth
-from app.models.asset_research import AssetSignalRun, AssetSignalSchedule
+from app.models.asset_research import AssetSignalSchedule
+from app.services.asset_research.drift import (
+    ShadowScheduleMonitoringSnapshot,
+    collect_shadow_schedule_monitoring,
+)
 from app.services.asset_research.orchestrator import AssetResearchOrchestrator
 from app.services.asset_research.schedule_policy import latest_schedule_fire, next_schedule_fire
+from app.services.asset_research.schedule_runner import (
+    LEASE_FENCED_ERROR_CODE,
+    ActiveScheduleLeaseContext,
+    ScheduleLeaseFencedError,
+    fence_and_finalize_schedule_lease,
+    pop_active_schedule_lease_context,
+    push_active_schedule_lease_context,
+)
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,17 +58,24 @@ class ClaimedSchedule:
     lease_token: str
 
 
+_POLL_TIMING_CTX: ContextVar[tuple[float, bool] | None] = ContextVar(
+    "asset_research_schedule_poll_timing_ctx",
+    default=None,
+)
+
 OrchestratorFactory = Callable[[AsyncSession], AssetResearchOrchestrator]
+ClockCallable = Callable[[], datetime]
 
 
 class AssetResearchScheduleRunner:
-    """Poll due schedules, atomically lease them, and retain retry evidence."""
+    """Poll due schedules, atomically lease & CAS-fence them, and retain retry evidence."""
 
     def __init__(
         self,
         *,
         session_maker: Any = async_session_maker,
         orchestrator_factory: OrchestratorFactory | None = None,
+        clock: ClockCallable | None = None,
         lease_seconds: int | None = None,
         max_retries: int | None = None,
         misfire_grace_seconds: int | None = None,
@@ -66,6 +87,7 @@ class AssetResearchScheduleRunner:
         settings = get_settings()
         self._session_maker = session_maker
         self._orchestrator_factory = orchestrator_factory or AssetResearchOrchestrator
+        self._clock = clock
         self._lease_seconds = (
             lease_seconds
             if lease_seconds is not None
@@ -99,7 +121,32 @@ class AssetResearchScheduleRunner:
         )
         if self._max_concurrency < 1:
             raise ValueError("max_concurrency must be at least 1")
+        self._lease_fenced_count = 0
         self.scheduler: Any = None
+
+    @property
+    def lease_fenced_count(self) -> int:
+        """Number of stale-lease worker transactions fenced and rolled back."""
+        return self._lease_fenced_count
+
+    def _current_utc(self) -> datetime:
+        if self._clock is not None:
+            return _as_utc(self._clock())
+        return _now()
+
+    def _effective_fence_now(
+        self,
+        *,
+        claim_time: datetime,
+        claim_started_monotonic: float,
+        explicit_now_supplied: bool,
+    ) -> datetime:
+        if self._clock is not None:
+            return _as_utc(self._clock())
+        if explicit_now_supplied:
+            elapsed = max(0.0, perf_counter() - claim_started_monotonic)
+            return claim_time + timedelta(seconds=elapsed)
+        return _now()
 
     @staticmethod
     def _lease_available_clause(now: datetime):
@@ -124,7 +171,7 @@ class AssetResearchScheduleRunner:
 
     async def claim_due(self, *, now: datetime | None = None) -> list[ClaimedSchedule]:
         """Atomically lease due user or approved system schedules by expiry."""
-        claim_time = _as_utc(now or _now())
+        claim_time = _as_utc(now) if now is not None else self._current_utc()
         lease_expires_at = claim_time + timedelta(seconds=self._lease_seconds)
         claims: list[ClaimedSchedule] = []
         async with self._session_maker() as db:
@@ -187,7 +234,7 @@ class AssetResearchScheduleRunner:
                         last_attempt_at=claim_time,
                     )
                 )
-                if result.rowcount == 1:
+                if int(getattr(result, "rowcount", 0) or 0) == 1:
                     claims.append(
                         ClaimedSchedule(schedule_id=str(schedule_id), lease_token=lease_token)
                     )
@@ -196,138 +243,178 @@ class AssetResearchScheduleRunner:
 
     async def run_due(self, *, now: datetime | None = None) -> int:
         """Run one bounded claimed batch and return the number of leased rows."""
-        claim_time = _as_utc(now or _now())
+        explicit_now_supplied = now is not None
+        claim_time = _as_utc(now) if now is not None else self._current_utc()
+        claim_started_monotonic = perf_counter()
         claims = await self.claim_due(now=claim_time)
         semaphore = asyncio.Semaphore(self._max_concurrency)
 
         async def run_claim_with_permit(claim: ClaimedSchedule) -> None:
             async with semaphore:
-                await self._run_claim(claim, claim_time=claim_time)
+                token = _POLL_TIMING_CTX.set((claim_started_monotonic, explicit_now_supplied))
+                try:
+                    await self._run_claim(claim, claim_time=claim_time)
+                finally:
+                    _POLL_TIMING_CTX.reset(token)
 
         await asyncio.gather(*(run_claim_with_permit(claim) for claim in claims))
         return len(claims)
 
+    async def execute_claimed_lease(
+        self,
+        claim: ClaimedSchedule,
+        *,
+        claim_time: datetime,
+        explicit_now_supplied: bool = False,
+    ) -> None:
+        """Execute one already-claimed lease with full single-transaction CAS fencing."""
+        token = _POLL_TIMING_CTX.set((perf_counter(), explicit_now_supplied))
+        try:
+            await self._run_claim(claim, claim_time=_as_utc(claim_time))
+        finally:
+            _POLL_TIMING_CTX.reset(token)
+
+    async def get_monitoring_snapshot(
+        self,
+        db: AsyncSession,
+        *,
+        schedule_id: str | None = None,
+        canonical_id: str | None = None,
+        asset_type: str | None = None,
+        owner_scope: str | None = None,
+    ) -> ShadowScheduleMonitoringSnapshot:
+        """Return separated trigger / predictions_emitted / outcomes_matured counts."""
+        return await collect_shadow_schedule_monitoring(
+            db,
+            schedule_id=schedule_id,
+            canonical_id=canonical_id,
+            asset_type=asset_type,
+            owner_scope=owner_scope,
+            lease_fenced_rejections_count=self._lease_fenced_count,
+        )
+
     async def _run_claim(self, claim: ClaimedSchedule, *, claim_time: datetime) -> None:
-        """Consume one lease, preserving frozen failure context before release."""
+        """Consume one lease and atomically fence + commit (or roll back) in one DB tx."""
+        timing = _POLL_TIMING_CTX.get()
+        mono_start = timing[0] if timing is not None else perf_counter()
+        explicit_now_supplied = timing[1] if timing is not None else False
+
+        def _now_for_fence() -> datetime:
+            return self._effective_fence_now(
+                claim_time=claim_time,
+                claim_started_monotonic=mono_start,
+                explicit_now_supplied=explicit_now_supplied,
+            )
+
+        lease_ctx_token = push_active_schedule_lease_context(
+            ActiveScheduleLeaseContext(
+                schedule_id=claim.schedule_id,
+                lease_token=claim.lease_token,
+                now_supplier=_now_for_fence,
+            )
+        )
         try:
             async with self._session_maker() as db:
                 schedule = await db.get(AssetSignalSchedule, claim.schedule_id)
-                if schedule is None or schedule.lease_token != claim.lease_token:
+                entry_now = _now_for_fence()
+                if (
+                    schedule is None
+                    or schedule.lease_token != claim.lease_token
+                    or schedule.lease_expires_at is None
+                    or _as_utc(schedule.lease_expires_at) <= entry_now
+                ):
+                    self._lease_fenced_count += 1
                     return
+
                 service = self._orchestrator_factory(db)
-                if schedule.retry_of_run_id is not None:
-                    run = await service.retry_claimed_schedule(
-                        schedule_id=schedule.id,
-                        failed_run_id=schedule.retry_of_run_id,
-                    )
-                elif schedule.next_run_at is not None:
-                    scheduled_fire_at = _as_utc(schedule.next_run_at)
-                    if self._is_misfire(schedule, claim_time):
-                        if schedule.misfire_policy == "SKIP":
-                            await self._skip_misfire(db, schedule, claim.lease_token, claim_time)
-                            await db.commit()
-                            return
-                        if schedule.misfire_policy == "RUN_ONCE":
-                            scheduled_fire_at = latest_schedule_fire(
-                                cutoff_policy=schedule.cutoff_policy,
-                                at=claim_time,
-                            )
-                    run = await service.run_claimed_schedule(
-                        schedule_id=schedule.id,
-                        scheduled_fire_at=scheduled_fire_at,
-                        run_type="SCHEDULED",
-                    )
-                else:
-                    await self._release_without_retry(
-                        db,
-                        schedule,
-                        claim.lease_token,
-                        error_code="SCHEDULE_FIRE_MISSING",
-                    )
-                    await db.commit()
+                try:
+                    if schedule.retry_of_run_id is not None:
+                        run = await service.retry_claimed_schedule(
+                            schedule_id=schedule.id,
+                            failed_run_id=schedule.retry_of_run_id,
+                        )
+                    elif schedule.next_run_at is not None:
+                        scheduled_fire_at = _as_utc(schedule.next_run_at)
+                        if self._is_misfire(schedule, claim_time):
+                            if schedule.misfire_policy == "SKIP":
+                                skip_next = next_schedule_fire(
+                                    cutoff_policy=schedule.cutoff_policy,
+                                    after=claim_time,
+                                )
+                                fence_now = _now_for_fence()
+                                outcome = await fence_and_finalize_schedule_lease(
+                                    db,
+                                    schedule=schedule,
+                                    run=None,
+                                    lease_token=claim.lease_token,
+                                    fence_now=fence_now,
+                                    completed_at=fence_now,
+                                    max_retries=self._max_retries,
+                                    retry_base_seconds=self._retry_base_seconds,
+                                    retry_max_seconds=self._retry_max_seconds,
+                                    next_run_at_override=skip_next,
+                                    terminal_error_override="SCHEDULE_MISFIRE_SKIPPED",
+                                )
+                                if outcome.fenced:
+                                    self._lease_fenced_count += 1
+                                return
+                            if schedule.misfire_policy == "RUN_ONCE":
+                                scheduled_fire_at = latest_schedule_fire(
+                                    cutoff_policy=schedule.cutoff_policy,
+                                    at=claim_time,
+                                )
+                        run = await service.run_claimed_schedule(
+                            schedule_id=schedule.id,
+                            scheduled_fire_at=scheduled_fire_at,
+                            run_type="SCHEDULED",
+                        )
+                    else:
+                        fence_now = _now_for_fence()
+                        outcome = await fence_and_finalize_schedule_lease(
+                            db,
+                            schedule=schedule,
+                            run=None,
+                            lease_token=claim.lease_token,
+                            fence_now=fence_now,
+                            completed_at=fence_now,
+                            max_retries=self._max_retries,
+                            retry_base_seconds=self._retry_base_seconds,
+                            retry_max_seconds=self._retry_max_seconds,
+                            terminal_error_override="SCHEDULE_FIRE_MISSING",
+                        )
+                        if outcome.fenced:
+                            self._lease_fenced_count += 1
+                        return
+                except ScheduleLeaseFencedError:
+                    await db.rollback()
+                    self._lease_fenced_count += 1
                     return
 
-                if run.status == "SUCCEEDED":
-                    self._finish_success(schedule, claim.lease_token)
-                else:
-                    self._finish_failure(
-                        schedule,
-                        run,
-                        claim.lease_token,
-                        completed_at=_now(),
-                    )
-                await db.commit()
+                fence_now = _now_for_fence()
+                completed_at = (
+                    fence_now if explicit_now_supplied or self._clock is not None else _now()
+                )
+                outcome = await fence_and_finalize_schedule_lease(
+                    db,
+                    schedule=schedule,
+                    run=run,
+                    lease_token=claim.lease_token,
+                    fence_now=fence_now,
+                    completed_at=completed_at,
+                    max_retries=self._max_retries,
+                    retry_base_seconds=self._retry_base_seconds,
+                    retry_max_seconds=self._retry_max_seconds,
+                )
+                if outcome.fenced:
+                    self._lease_fenced_count += 1
         except Exception as exc:
-            # A database-level failure may prevent a durable failed run from
-            # being written.  Release only the matching lease in a fresh
-            # transaction; the unchanged due fire will be safely reclaimed.
-            await self._recover_unhandled_claim(
-                claim,
-                error_code=getattr(exc, "code", type(exc).__name__),
-            )
-
-    def _finish_success(self, schedule: AssetSignalSchedule, lease_token: str) -> None:
-        if schedule.lease_token != lease_token:
-            return
-        schedule.last_error_code = None
-        self._clear_retry(schedule)
-        self._release_lease(schedule)
-
-    def _finish_failure(
-        self,
-        schedule: AssetSignalSchedule,
-        run: AssetSignalRun,
-        lease_token: str,
-        *,
-        completed_at: datetime,
-    ) -> None:
-        if schedule.lease_token != lease_token:
-            return
-        error_code = str((run.counts_json or {}).get("error_code") or "SCHEDULE_RUN_FAILED")
-        schedule.last_error_code = error_code
-        retry_attempt = int(schedule.retry_attempt or 0) + 1
-        if retry_attempt <= self._max_retries:
-            schedule.retry_of_run_id = run.id
-            schedule.retry_not_before_at = completed_at + timedelta(
-                seconds=min(
-                    self._retry_base_seconds * (2 ** (retry_attempt - 1)),
-                    self._retry_max_seconds,
-                )
-            )
-            schedule.retry_scheduled_fire_at = run.as_of_at
-            schedule.retry_cutoff_at = run.cutoff_at
-            schedule.retry_schedule_version = run.schedule_version
-            schedule.retry_cutoff_policy_version = run.cutoff_policy_version
-            schedule.retry_schedule_config_json = run.schedule_config_json
-            schedule.retry_attempt = retry_attempt
-        else:
-            # Do not let a poisoned historic fire block all future approved
-            # fires.  Advance only from the original scheduled timestamp.
-            cutoff_policy = str((run.schedule_config_json or {}).get("cutoff_policy") or "")
-            try:
-                schedule.next_run_at = next_schedule_fire(
-                    cutoff_policy=cutoff_policy,
-                    after=_as_utc(run.as_of_at),
-                )
-            except Exception:
-                schedule.next_run_at = None
-                schedule.last_error_code = "SCHEDULE_NEXT_FIRE_UNAVAILABLE"
-            self._clear_retry(schedule)
-        self._release_lease(schedule)
-
-    async def _release_without_retry(
-        self,
-        db: AsyncSession,
-        schedule: AssetSignalSchedule,
-        lease_token: str,
-        *,
-        error_code: str,
-    ) -> None:
-        if schedule.lease_token != lease_token:
-            return
-        schedule.last_error_code = error_code
-        self._release_lease(schedule)
-        await db.flush()
+            err_code = str(getattr(exc, "code", None) or type(exc).__name__)
+            if err_code == LEASE_FENCED_ERROR_CODE:
+                self._lease_fenced_count += 1
+                return
+            await self._recover_unhandled_claim(claim, error_code=err_code)
+        finally:
+            pop_active_schedule_lease_context(lease_ctx_token)
 
     def _is_misfire(self, schedule: AssetSignalSchedule, claim_time: datetime) -> bool:
         if schedule.next_run_at is None:
@@ -335,52 +422,27 @@ class AssetResearchScheduleRunner:
         due_at = _as_utc(schedule.next_run_at)
         return claim_time > due_at + timedelta(seconds=self._misfire_grace_seconds)
 
-    async def _skip_misfire(
-        self,
-        db: AsyncSession,
-        schedule: AssetSignalSchedule,
-        lease_token: str,
-        claim_time: datetime,
-    ) -> None:
-        """Advance a stale fire without manufacturing a prediction or run."""
-        if schedule.lease_token != lease_token:
-            return
-        schedule.next_run_at = next_schedule_fire(
-            cutoff_policy=schedule.cutoff_policy,
-            after=claim_time,
-        )
-        schedule.last_error_code = "SCHEDULE_MISFIRE_SKIPPED"
-        self._release_lease(schedule)
-        await db.flush()
-
     async def _recover_unhandled_claim(self, claim: ClaimedSchedule, *, error_code: str) -> None:
         try:
             async with self._session_maker() as db:
-                schedule = await db.get(AssetSignalSchedule, claim.schedule_id)
-                if schedule is not None and schedule.lease_token == claim.lease_token:
-                    schedule.last_error_code = error_code
-                    self._release_lease(schedule)
+                result = await db.execute(
+                    update(AssetSignalSchedule)
+                    .where(
+                        AssetSignalSchedule.id == claim.schedule_id,
+                        AssetSignalSchedule.lease_token == claim.lease_token,
+                    )
+                    .values(
+                        last_error_code=error_code,
+                        lease_token=None,
+                        lease_expires_at=None,
+                    )
+                )
+                if int(getattr(result, "rowcount", 0) or 0) == 1:
                     await db.commit()
+                else:
+                    await db.rollback()
         except Exception:
-            # The lease expiry remains the last safety net when the database
-            # itself cannot accept a recovery update.
             return
-
-    @staticmethod
-    def _release_lease(schedule: AssetSignalSchedule) -> None:
-        schedule.lease_token = None
-        schedule.lease_expires_at = None
-
-    @staticmethod
-    def _clear_retry(schedule: AssetSignalSchedule) -> None:
-        schedule.retry_of_run_id = None
-        schedule.retry_not_before_at = None
-        schedule.retry_scheduled_fire_at = None
-        schedule.retry_cutoff_at = None
-        schedule.retry_schedule_version = None
-        schedule.retry_cutoff_policy_version = None
-        schedule.retry_schedule_config_json = None
-        schedule.retry_attempt = 0
 
     def _ensure_scheduler(self) -> Any:
         if self.scheduler is not None:

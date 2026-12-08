@@ -9,7 +9,7 @@ reject a non-trading-day snapshot at the quality gate.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta, timezone
+from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from apscheduler.triggers.cron import CronTrigger
@@ -37,6 +37,9 @@ class AssetSchedulePolicy:
 
 
 _POLICIES: tuple[AssetSchedulePolicy, ...] = (
+    AssetSchedulePolicy(
+        "stock-cn-after-close-v1", "stock", "Asia/Shanghai", "10 19 * * 1-5", time(19, 0)
+    ),
     AssetSchedulePolicy(
         "bond-cn-after-close-v1", "bond", "Asia/Shanghai", "10 19 * * 1-5", time(19, 0)
     ),
@@ -123,7 +126,7 @@ def resolve_schedule_cutoff(
     local_cutoff = datetime.combine(local_fire_at.date(), policy.cutoff_time, tzinfo=local_zone)
     if local_cutoff > local_fire_at:
         local_cutoff -= timedelta(days=1)
-    return local_cutoff.astimezone(timezone.utc)
+    return local_cutoff.astimezone(UTC)
 
 
 def next_schedule_fire(
@@ -146,7 +149,7 @@ def next_schedule_fire(
     )
     if next_fire is None:
         raise AssetSchedulePolicyError("SCHEDULE_NEXT_FIRE_UNAVAILABLE")
-    return next_fire.astimezone(timezone.utc)
+    return next_fire.astimezone(UTC)
 
 
 def latest_schedule_fire(
@@ -177,7 +180,7 @@ def latest_schedule_fire(
         candidate = trigger.get_next_fire_time(candidate, candidate)
     if latest is None:
         raise AssetSchedulePolicyError("SCHEDULE_LATEST_FIRE_UNAVAILABLE")
-    return latest.astimezone(timezone.utc)
+    return latest.astimezone(UTC)
 
 
 def supported_schedule_policies() -> tuple[AssetSchedulePolicy, ...]:
