@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 COMPAT_REPORT_KEY = "trading" + "agents_compat"
@@ -83,18 +83,20 @@ class StockAnalysisReportBuilder:
                 "symbol_name": symbol_name or symbol,
                 "market_type": market_type,
                 "analysis_date": analysis_date,
-                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "generated_at": datetime.now(UTC).isoformat(),
                 "research_depth": research_depth,
             },
             "executive_summary": summary,
             "decision": {
                 "label": decision.get("action", "观望"),
+                "reference_price": decision.get("reference_price", decision.get("target_price")),
                 "target_price": decision.get("target_price"),
                 "confidence_score": decision.get(
                     "confidence_score", decision.get("confidence", 0.5)
                 ),
                 "risk_score": decision.get("risk_score", 0.5),
                 "risk_level": risk_level,
+                "uncalibrated_action_scores": decision.get("uncalibrated_action_scores"),
                 "reasoning": self._plain_text(decision.get("reasoning", ""), limit=240),
                 "signal_action": decision.get("signal_action", "WATCH"),
                 "eligibility_status": decision.get("eligibility_status", "rejected"),

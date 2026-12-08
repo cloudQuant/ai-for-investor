@@ -1,4 +1,4 @@
-"""A transparent, versioned baseline policy for stock research signals."""
+"""A transparent, versioned 3-class Softmax heuristic baseline for stock signals."""
 
 from __future__ import annotations
 
@@ -20,8 +20,21 @@ def _clamp(value: float, lower: float = 0.0, upper: float = 1.0) -> float:
     return max(lower, min(upper, value))
 
 
-def _sigmoid(value: float) -> float:
-    return 1.0 / (1.0 + math.exp(-max(-12.0, min(12.0, value))))
+def _softmax3(
+    logit_buy: float, logit_sell: float, logit_watch: float
+) -> tuple[float, float, float]:
+    """Numerically stable 3-class Softmax guaranteed to sum to 1 within IEEE-754 precision."""
+    bounded = (
+        max(-30.0, min(30.0, logit_buy)),
+        max(-30.0, min(30.0, logit_sell)),
+        max(-30.0, min(30.0, logit_watch)),
+    )
+    shift = max(bounded)
+    exp_buy = math.exp(bounded[0] - shift)
+    exp_sell = math.exp(bounded[1] - shift)
+    exp_watch = math.exp(bounded[2] - shift)
+    denom = exp_buy + exp_sell + exp_watch
+    return exp_buy / denom, exp_sell / denom, exp_watch / denom
 
 
 def _or_zero(value: float | None) -> float:
@@ -31,12 +44,13 @@ def _or_zero(value: float | None) -> float:
 class SignalPolicy:
     """Policy authority for `BUY`, `SELL`, and `WATCH` labels.
 
-    The policy is deliberately deterministic. It is an auditable shadow baseline,
-    not a claim that the score is an already-validated predictive model.
+    Outputs normalized 3-class Softmax ``uncalibrated_action_scores`` over
+    ``(BUY, SELL, WATCH)``.  These scores are explicitly labeled uncalibrated
+    heuristic action weights until an outcome-calibrated model scope is promoted.
     """
 
-    decision_policy_version = "baseline-v1"
-    model_version = "deterministic-shadow-v1"
+    decision_policy_version = "stock-softmax-heuristic-v2"
+    model_version = "deterministic-shadow-v2"
 
     def __init__(
         self,
@@ -49,16 +63,25 @@ class SignalPolicy:
         self.buy_success_threshold_bps = buy_success_threshold_bps
         self.sell_success_threshold_bps = sell_success_threshold_bps
 
-    def snapshot(self) -> dict[str, Any]:
-        return {
+    def snapshot(
+        self,
+        *,
+        uncalibrated_action_scores: dict[str, float] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
             "round_trip_cost_bps": self.round_trip_cost_bps,
             "buy_success_threshold_bps": self.buy_success_threshold_bps,
             "sell_success_threshold_bps": self.sell_success_threshold_bps,
-            "buy_probability_threshold": 0.62,
-            "sell_probability_threshold": 0.62,
+            "buy_action_score_threshold": 0.55,
+            "sell_action_score_threshold": 0.55,
             "max_buy_risk_score": 0.65,
             "forced_sell_risk_score": 0.78,
+            "score_semantics": "uncalibrated_action_scores",
+            "probability_calibrated": False,
         }
+        if uncalibrated_action_scores is not None:
+            payload["uncalibrated_action_scores"] = dict(uncalibrated_action_scores)
+        return payload
 
     def decide(
         self,
@@ -83,6 +106,7 @@ class SignalPolicy:
                 model_version=self.model_version,
                 policy_snapshot=self.snapshot(),
                 reasoning=reason,
+                uncalibrated_action_scores=None,
             )
 
         trend = (
@@ -96,18 +120,26 @@ class SignalPolicy:
         atr = _or_zero(features.atr14_ratio)
         overbought = _clamp((_or_zero(features.rsi14) - 70.0) / 30.0)
         risk_score = _clamp(0.28 + volatility * 7.0 + atr * 5.0 + overbought * 0.15)
-        buy_probability = _sigmoid(2.7 * trend - 2.0 * max(0.0, risk_score - 0.45))
-        sell_probability = _sigmoid(-2.7 * trend + 2.5 * max(0.0, risk_score - 0.55))
-        watch_probability = _clamp(1.0 - abs(buy_probability - sell_probability))
+
+        logit_buy = 2.7 * trend - 2.0 * max(0.0, risk_score - 0.45)
+        logit_sell = -2.7 * trend + 2.5 * max(0.0, risk_score - 0.55)
+        logit_watch = 0.35 - 1.4 * abs(trend) + 0.6 * max(0.0, risk_score - 0.50)
+        buy_score, sell_score, watch_score = _softmax3(logit_buy, logit_sell, logit_watch)
+
+        action_scores = {
+            "BUY": buy_score,
+            "SELL": sell_score,
+            "WATCH": watch_score,
+        }
         expected_excess_return = trend * 0.04 - risk_score * 0.01
 
         action: SignalAction = "WATCH"
-        if risk_score >= 0.78 or sell_probability >= 0.62:
+        if risk_score >= 0.78 or sell_score >= 0.55:
             action = "SELL"
-        elif buy_probability >= 0.62 and risk_score <= 0.65:
+        elif buy_score >= 0.55 and risk_score <= 0.65:
             action = "BUY"
 
-        confidence = _clamp(max(buy_probability, sell_probability, watch_probability))
+        confidence = _clamp(max(buy_score, sell_score, watch_score))
         direction = {
             "BUY": "趋势和量价特征偏强",
             "SELL": "风险或趋势特征偏弱",
@@ -116,9 +148,9 @@ class SignalPolicy:
         return SignalDecision(
             action=action,
             confidence_score=confidence,
-            buy_probability=buy_probability,
-            sell_probability=sell_probability,
-            watch_probability=watch_probability,
+            buy_probability=buy_score,
+            sell_probability=sell_score,
+            watch_probability=watch_score,
             expected_excess_return=expected_excess_return,
             risk_score=risk_score,
             eligibility_status="eligible",
@@ -126,8 +158,9 @@ class SignalPolicy:
             feature_version=FEATURE_VERSION,
             decision_policy_version=self.decision_policy_version,
             model_version=self.model_version,
-            policy_snapshot=self.snapshot(),
-            reasoning=f"{direction}；信号由 {self.decision_policy_version} 的结构化规则生成。",
+            policy_snapshot=self.snapshot(uncalibrated_action_scores=action_scores),
+            reasoning=f"{direction}；未校准动作分由 {self.decision_policy_version} 三分类 Softmax 规则生成。",
+            uncalibrated_action_scores=action_scores,
         )
 
 

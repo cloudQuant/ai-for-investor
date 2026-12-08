@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import ValidationError
 from sqlalchemy import desc, select
@@ -31,10 +31,27 @@ from app.services.asset_research.promotion import (
 
 _SYSTEM_CANDIDATE_OWNER_SCOPES = frozenset({"PUBLIC_SHADOW", "ADMIN_EVAL"})
 _ALLOWED_STATUS_TRANSITIONS = {
-    "DRAFT": frozenset({"SHADOW"}),
-    "SHADOW": frozenset({"PROMOTED"}),
+    "DRAFT": frozenset(
+        {
+            "INELIGIBLE",
+            "CANDIDATE_UNVERIFIED",
+            "SHADOW",
+            "SHADOW_ONLY",
+            "SHADOW_QUALIFYING",
+            "RETIRED",
+        }
+    ),
+    "INELIGIBLE": frozenset({"CANDIDATE_UNVERIFIED", "SHADOW_ONLY", "RETIRED"}),
+    "CANDIDATE_UNVERIFIED": frozenset(
+        {"INELIGIBLE", "SHADOW", "SHADOW_ONLY", "SHADOW_QUALIFYING", "RETIRED"}
+    ),
+    "SHADOW": frozenset({"SHADOW_ONLY", "SHADOW_QUALIFYING", "PROMOTED", "RETIRED"}),
+    "SHADOW_ONLY": frozenset(
+        {"INELIGIBLE", "CANDIDATE_UNVERIFIED", "SHADOW_QUALIFYING", "RETIRED"}
+    ),
+    "SHADOW_QUALIFYING": frozenset({"SHADOW_ONLY", "PROMOTED", "SUSPENDED", "RETIRED"}),
     "PROMOTED": frozenset({"SUSPENDED", "RETIRED"}),
-    "SUSPENDED": frozenset({"SHADOW"}),
+    "SUSPENDED": frozenset({"SHADOW", "SHADOW_ONLY", "SHADOW_QUALIFYING", "RETIRED"}),
     "RETIRED": frozenset(),
 }
 
@@ -48,14 +65,14 @@ class AssetModelGovernanceError(ValueError):
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _as_utc(value: datetime) -> datetime:
     """Normalize SQLite's naive DATETIME reads and aware production reads."""
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 class AssetModelGovernanceService:

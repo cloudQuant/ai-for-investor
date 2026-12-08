@@ -71,6 +71,7 @@ class SignalDecision:
     model_version: str
     policy_snapshot: dict[str, Any]
     reasoning: str
+    uncalibrated_action_scores: dict[str, float] | None = None
 
     @property
     def action_label(self) -> str:
@@ -85,6 +86,7 @@ class SignalDecision:
             "buy_probability": self.buy_probability,
             "sell_probability": self.sell_probability,
             "watch_probability": self.watch_probability,
+            "uncalibrated_action_scores": self.uncalibrated_action_scores,
             "expected_excess_return": self.expected_excess_return,
             "risk_score": self.risk_score,
             "eligibility_status": self.eligibility_status,

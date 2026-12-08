@@ -1,13 +1,20 @@
-"""Compatible signal extraction for stock analysis."""
+"""Compatible signal extraction for stock analysis.
+
+Per IT209-04, free-text currency and target-price regex scraping from LLM
+narratives is permanently disabled.  Authoritative price fields are anchored
+exclusively to structured point-in-time reference prices supplied by the
+data snapshot.
+"""
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
 
 class StockSignalExtractor:
-    """Extract a structured decision from a final trade decision text."""
+    """Extract a structured decision label from a final trade decision text."""
 
     ACTION_MAP = {
         "buy": "买入",
@@ -29,24 +36,46 @@ class StockSignalExtractor:
         "出售": "卖出",
     }
 
-    def extract(self, final_trade_decision: str, *, symbol: str = "") -> dict[str, Any]:
+    def extract(
+        self,
+        final_trade_decision: str,
+        *,
+        symbol: str = "",
+        reference_price: float | None = None,
+    ) -> dict[str, Any]:
+        structured_ref = self._normalize_reference_price(reference_price)
         text = str(final_trade_decision or "").strip()
         if not text:
-            return self._default_decision("最终交易决策为空，默认观望。")
+            return self._default_decision(
+                "最终交易决策为空，默认观望。",
+                reference_price=structured_ref,
+            )
 
         action = self._extract_action(text)
-        target_price = self._extract_target_price(text)
         confidence = self._extract_ratio(text, ("置信度", "信心", "confidence"), default=0.7)
         risk_score = self._extract_ratio(text, ("风险评分", "风险", "risk_score"), default=0.5)
         reasoning = self._extract_reasoning(text)
 
         return {
             "action": action,
-            "target_price": target_price,
+            "reference_price": structured_ref,
+            "target_price": structured_ref,
             "confidence": max(0.0, min(1.0, confidence)),
             "risk_score": max(0.0, min(1.0, risk_score)),
             "reasoning": reasoning or f"基于{symbol or '该标的'}综合分析的投资建议。",
         }
+
+    @staticmethod
+    def _normalize_reference_price(value: float | None) -> float | None:
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(numeric) or numeric <= 0.0:
+            return None
+        return round(numeric, 2)
 
     def _extract_action(self, text: str) -> str:
         preferred_patterns = [
@@ -62,25 +91,6 @@ class StockSignalExtractor:
             if token in text:
                 return normalized
         return "观望"
-
-    def _extract_target_price(self, text: str) -> float | None:
-        patterns = [
-            r"目标价[位格]?[：:\s]*[¥￥$]?(\d+(?:\.\d+)?)",
-            r"目标[：:\s]*[¥￥$]?(\d+(?:\.\d+)?)",
-            r"合理价格[区间]*[：:\s]*[¥￥$]?(\d+(?:\.\d+)?)",
-            r"看[到至][：:\s]*[¥￥$]?(\d+(?:\.\d+)?)",
-            r"[¥￥$](\d+(?:\.\d+)?)",
-            r"(\d+(?:\.\d+)?)\s*(?:元|美元|港元)",
-        ]
-        for pattern in patterns:
-            match = re.search(pattern, text, flags=re.IGNORECASE)
-            if not match:
-                continue
-            try:
-                return float(match.group(1))
-            except ValueError:
-                continue
-        return None
 
     def _extract_ratio(self, text: str, labels: tuple[str, ...], *, default: float) -> float:
         for label in labels:
@@ -100,10 +110,16 @@ class StockSignalExtractor:
             return cleaned
         return f"{cleaned[:240]}..."
 
-    def _default_decision(self, reasoning: str) -> dict[str, Any]:
+    def _default_decision(
+        self,
+        reasoning: str,
+        *,
+        reference_price: float | None = None,
+    ) -> dict[str, Any]:
         return {
             "action": "观望",
-            "target_price": None,
+            "reference_price": reference_price,
+            "target_price": reference_price,
             "confidence": 0.5,
             "risk_score": 0.5,
             "reasoning": reasoning,
