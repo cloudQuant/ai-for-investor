@@ -46,6 +46,6 @@ numpy>=1.26.0,<2.0
 scipy>=1.11.0
 scikit-learn>=1.4.0
 statsmodels>=0.14.0
-akshare>=1.18.96,<1.19
+akshare>=1.18.96,<1.21
 pyarrow>=14.0.0,<26.0.0
 soupsieve>=2.9.0

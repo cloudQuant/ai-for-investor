@@ -83,7 +83,7 @@ backtrader = [
     "backtrader @ git+https://github.com/cloudQuant/backtrader.git@4f3e6a1ca3c41c1e5a726d11cce162faec25b140",
 ]
 data = [
-    "akshare>=1.18.96,<1.19",
+    "akshare>=1.18.96,<1.21",
     "pyarrow>=14.0.0,<26.0.0",
     "soupsieve>=2.9.0",
 ]
