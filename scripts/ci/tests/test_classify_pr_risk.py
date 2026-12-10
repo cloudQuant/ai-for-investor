@@ -141,9 +141,13 @@ def test_renamed_entry_without_a_valid_previous_filename_fails_closed(
         )
 
 
-def test_cli_reads_only_a_local_changed_files_payload_and_risk_map(tmp_path: Path) -> None:
+def test_cli_reads_only_a_local_changed_files_payload_and_risk_map(
+    tmp_path: Path,
+) -> None:
     payload = tmp_path / "changed-files.json"
-    payload.write_text(json.dumps([{"filename": "src/backend/app/api/auth.py"}]), encoding="utf-8")
+    payload.write_text(
+        json.dumps([{"filename": "src/backend/app/api/auth.py"}]), encoding="utf-8"
+    )
 
     completed = subprocess.run(
         [

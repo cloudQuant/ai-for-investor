@@ -68,6 +68,8 @@ def test_migration_safety_strict_blocks_high_risk_unless_acknowledged(
 
 def test_doc_links_and_single_pytest_config() -> None:
     assert check_doc_links.main() == 0
-    pyproject = tomllib.loads((REPO_ROOT / "src/backend/pyproject.toml").read_text("utf-8"))
+    pyproject = tomllib.loads(
+        (REPO_ROOT / "src/backend/pyproject.toml").read_text("utf-8")
+    )
     assert "ini_options" not in pyproject.get("tool", {}).get("pytest", {})
     assert (REPO_ROOT / "src/backend/pytest.ini").is_file()

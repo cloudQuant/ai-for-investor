@@ -17,7 +17,9 @@ PLANTED = "ghp_3KQF7Z2V9M4R8T6W1Y5A7B9C2D4E6F8G0H"
 
 
 def _load_scanner():
-    spec = importlib.util.spec_from_file_location("scan_tracked_secrets_under_test", SCANNER_PATH)
+    spec = importlib.util.spec_from_file_location(
+        "scan_tracked_secrets_under_test", SCANNER_PATH
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -28,18 +30,31 @@ def _load_scanner():
     return module
 
 
-@pytest.mark.skipif(shutil.which("gitleaks") is None, reason="gitleaks is not installed")
-def test_tracked_scan_hits_planted_secret_and_excludes_untracked_files(tmp_path: Path) -> None:
+@pytest.mark.skipif(
+    shutil.which("gitleaks") is None, reason="gitleaks is not installed"
+)
+def test_tracked_scan_hits_planted_secret_and_excludes_untracked_files(
+    tmp_path: Path,
+) -> None:
     root = tmp_path / "repo"
     root.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     shutil.copy2(REPO_ROOT / ".gitleaks-tracked.toml", root / ".gitleaks-tracked.toml")
     (root / ".gitignore").write_text(".env\n", encoding="utf-8")
-    (root / "positive.txt").write_text(f'github_token = "{PLANTED}"\n', encoding="utf-8")
+    (root / "positive.txt").write_text(
+        f'github_token = "{PLANTED}"\n', encoding="utf-8"
+    )
     (root / "negative.txt").write_text("ordinary public text\n", encoding="utf-8")
     (root / ".env").write_text(f'github_token = "{PLANTED}"\n', encoding="utf-8")
     subprocess.run(
-        ["git", "add", ".gitignore", ".gitleaks-tracked.toml", "positive.txt", "negative.txt"],
+        [
+            "git",
+            "add",
+            ".gitignore",
+            ".gitleaks-tracked.toml",
+            "positive.txt",
+            "negative.txt",
+        ],
         cwd=root,
         check=True,
     )
@@ -51,9 +66,13 @@ def test_tracked_scan_hits_planted_secret_and_excludes_untracked_files(tmp_path:
         ("positive.txt", "generic-api-key")
     ]
 
-    subprocess.run(["git", "rm", "--cached", "-q", "positive.txt"], cwd=root, check=True)
+    subprocess.run(
+        ["git", "rm", "--cached", "-q", "positive.txt"], cwd=root, check=True
+    )
     clean_report = tmp_path / "clean-report.json"
-    assert _load_scanner().main(["--root", str(root), "--report", str(clean_report)]) == 0
+    assert (
+        _load_scanner().main(["--root", str(root), "--report", str(clean_report)]) == 0
+    )
     assert json.loads(clean_report.read_text("utf-8")) == []
 
 
@@ -72,8 +91,12 @@ def test_ci_uses_strict_config_for_pr_commits_and_audited_config_for_history() -
         Loader=yaml.BaseLoader,
     )
     steps = workflow["jobs"]["secret-scan"]["steps"]
-    history = next(step for step in steps if step["name"].startswith("Scan full history"))
-    pull_request = next(step for step in steps if step["name"].startswith("Scan PR commits"))
+    history = next(
+        step for step in steps if step["name"].startswith("Scan full history")
+    )
+    pull_request = next(
+        step for step in steps if step["name"].startswith("Scan PR commits")
+    )
 
     assert "--config .gitleaks.toml" in history["run"]
     assert "--config .gitleaks-tracked.toml" in pull_request["run"]

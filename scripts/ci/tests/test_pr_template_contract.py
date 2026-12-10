@@ -195,7 +195,9 @@ class TestGovernanceR2Pr:
         # A label cannot substitute for the filled-in declaration fields.
         body = GOV_MISSING_FIELDS + "\nLabels: risk-low\n"
         issues = checker.governance_declaration_issues(body, "normal")
-        assert issues, "placeholder declaration must be rejected even with a low-risk label"
+        assert issues, (
+            "placeholder declaration must be rejected even with a low-risk label"
+        )
 
 
 class TestMasterHotfixContract:
@@ -207,7 +209,10 @@ class TestMasterHotfixContract:
         assert any("前移" in i for i in issues)
 
     def test_hotfix_template_layout_with_plan_in_named_section_accepted(self) -> None:
-        assert checker.governance_declaration_issues(HOTFIX_TEMPLATE_LAYOUT, "hotfix") == []
+        assert (
+            checker.governance_declaration_issues(HOTFIX_TEMPLATE_LAYOUT, "hotfix")
+            == []
+        )
 
 
 class TestMasterReleaseContract:
@@ -218,14 +223,21 @@ class TestMasterReleaseContract:
         issues = checker.governance_declaration_issues(RELEASE_NO_CHECKLIST, "release")
         assert any("Release 清单" in i for i in issues)
 
-    def test_release_template_layout_with_checklist_in_named_section_accepted(self) -> None:
-        assert checker.governance_declaration_issues(RELEASE_TEMPLATE_LAYOUT, "release") == []
+    def test_release_template_layout_with_checklist_in_named_section_accepted(
+        self,
+    ) -> None:
+        assert (
+            checker.governance_declaration_issues(RELEASE_TEMPLATE_LAYOUT, "release")
+            == []
+        )
 
 
 class TestI18nRegression:
     def test_locale_change_still_requires_manifest(self) -> None:
         body = "## Governance declaration\n\n- 目标分支: dev\n- 风险等级: R1\n- 测试证据: ok\n"
-        code, _ = _run_cli({"PR_BODY": body, "CHANGED_FILES": "src/frontend/src/i18n/locales/zh-CN.ts"})
+        code, _ = _run_cli(
+            {"PR_BODY": body, "CHANGED_FILES": "src/frontend/src/i18n/locales/zh-CN.ts"}
+        )
         assert code == 1, "locale change without i18n manifest must still fail"
 
     def test_locale_change_with_manifest_passes(self) -> None:
@@ -237,13 +249,17 @@ class TestI18nRegression:
             "- **本 PR 新增 key (added)**:\n  - nav.newItem\n"
             "- **本 PR 删除 key (removed)**:\n  - 无 / none\n"
         )
-        code, _ = _run_cli({"PR_BODY": body, "CHANGED_FILES": "src/frontend/src/i18n/locales/en-US.ts"})
+        code, _ = _run_cli(
+            {"PR_BODY": body, "CHANGED_FILES": "src/frontend/src/i18n/locales/en-US.ts"}
+        )
         assert code == 0
 
     def test_non_pr_environment_exit_unchanged(self) -> None:
         # Empty environment keeps its historical "skip" semantics (exit 2),
         # including when governance checking is not requested.
-        env = {k: v for k, v in os.environ.items() if k not in ("PR_BODY", "CHANGED_FILES")}
+        env = {
+            k: v for k, v in os.environ.items() if k not in ("PR_BODY", "CHANGED_FILES")
+        }
         proc = subprocess.run(
             [sys.executable, str(CHECKER_PATH)],
             capture_output=True,
@@ -277,7 +293,9 @@ class TestCliGovernanceKindEnv:
         assert "Governance declaration" in out
 
     def test_governance_kind_env_enables_check(self) -> None:
-        code, out = _run_cli({"PR_BODY": HOTFIX_NO_BACKPORT, "GOVERNANCE_PR_KIND": "hotfix"})
+        code, out = _run_cli(
+            {"PR_BODY": HOTFIX_NO_BACKPORT, "GOVERNANCE_PR_KIND": "hotfix"}
+        )
         assert code == 1
         assert "前移" in out
 
@@ -291,7 +309,9 @@ class TestCliGovernanceKindEnv:
         )
         assert code == 0
 
-    def test_invalid_governance_on_non_locale_change_reports_contract_error(self) -> None:
+    def test_invalid_governance_on_non_locale_change_reports_contract_error(
+        self,
+    ) -> None:
         code, out = _run_cli(
             {
                 "PR_BODY": GOV_MISSING_FIELDS,

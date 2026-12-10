@@ -67,7 +67,9 @@ def test_target_scripts_contain_no_bare_except_or_shell_true() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.ExceptHandler):
-                assert node.type is not None, f"Bare except found in {path}:{node.lineno}"
+                assert node.type is not None, (
+                    f"Bare except found in {path}:{node.lineno}"
+                )
             if isinstance(node, ast.Call):
                 for kw in node.keywords:
                     if kw.arg == "shell" and isinstance(kw.value, ast.Constant):

@@ -58,7 +58,9 @@ def _step(job: dict[str, object], name: str) -> tuple[int, dict[str, object]]:
 def _run(step: dict[str, object]) -> str:
     run = step.get("run")
     assert isinstance(run, str), f"{step.get('name')} must be a run step"
-    return "\n".join(line for line in run.splitlines() if not line.lstrip().startswith("#"))
+    return "\n".join(
+        line for line in run.splitlines() if not line.lstrip().startswith("#")
+    )
 
 
 def _uses(step: dict[str, object]) -> str:
@@ -128,7 +130,9 @@ def _provenance_semantic_issues(workflow: str) -> list[str]:
     )
     issues: list[str] = []
     if unprotected.returncode == 0 or unprotected_output:
-        issues.append("semantic protection gate must fail before writing success output")
+        issues.append(
+            "semantic protection gate must fail before writing success output"
+        )
     if mismatch.returncode == 0 or mismatch_output:
         issues.append("semantic equality gate must fail before writing success output")
     if accepted.returncode != 0 or "tag=v1.2.3" not in accepted_output:
@@ -140,7 +144,9 @@ def _release_issues(workflow: str) -> list[str]:
     issues: list[str] = []
     parsed = _workflow(workflow)
     events = parsed.get("on")
-    if not isinstance(events, dict) or not {"push", "workflow_dispatch"}.issubset(events):
+    if not isinstance(events, dict) or not {"push", "workflow_dispatch"}.issubset(
+        events
+    ):
         issues.append("release triggers must contain tag push and dry-run dispatch")
     elif not isinstance(events["push"], dict) or events["push"].get("tags") != ["v*"]:
         issues.append("release must only trigger on version tags")
@@ -159,24 +165,34 @@ def _release_issues(workflow: str) -> list[str]:
             checkout_with.get("fetch-depth") != "0"
             or checkout_with.get("persist-credentials") != "false"
         ):
-            issues.append("release checkout must fully fetch without persisted credentials")
-        resolve_index, resolve = _step(release, "Resolve and verify immutable release provenance")
+            issues.append(
+                "release checkout must fully fetch without persisted credentials"
+            )
+        resolve_index, resolve = _step(
+            release, "Resolve and verify immutable release provenance"
+        )
         resolve_script = _run(resolve)
         protected_gate = (
             'github.event_name }}" = "push"' in resolve_script
             and 'github.ref_protected }}" != "true"' in resolve_script
         )
         if not protected_gate:
-            issues.append("tag-push release must reject an unprotected ref before build")
+            issues.append(
+                "tag-push release must reject an unprotected ref before build"
+            )
         if (
             "git fetch --no-tags origin +refs/heads/master:refs/remotes/origin/master"
             not in resolve_script
         ):
-            issues.append("release must explicitly fetch origin/master before comparing it")
+            issues.append(
+                "release must explicitly fetch origin/master before comparing it"
+            )
         if 'if [ "$TAG_COMMIT" != "$MASTER_COMMIT" ]; then' not in resolve_script:
             issues.append("tag provenance must require exact equality, not ancestry")
         if "merge-base --is-ancestor" in resolve_script:
-            issues.append("tag provenance must not accept ancestry in place of equality")
+            issues.append(
+                "tag provenance must not accept ancestry in place of equality"
+            )
         if (
             'github.event_name }}" = "workflow_dispatch"' not in resolve_script
             or "dry-run only" not in resolve_script
@@ -187,7 +203,9 @@ def _release_issues(workflow: str) -> list[str]:
         issues.append(str(error))
         resolve_index = -1
 
-    raw = "\n".join(_run(step) for step in _steps(release) if isinstance(step.get("run"), str))
+    raw = "\n".join(
+        _run(step) for step in _steps(release) if isinstance(step.get("run"), str)
+    )
     if "image_tag" in workflow:
         issues.append("manual image tag input is prohibited")
     if re.search(
@@ -195,16 +213,29 @@ def _release_issues(workflow: str) -> list[str]:
         r"\B--output\s+type=registry\b|docker/login-action|\bpush:\s*true\b|secrets\.",
         workflow,
     ):
-        issues.append("artifact-only release must not publish or access production credentials")
+        issues.append(
+            "artifact-only release must not publish or access production credentials"
+        )
     if (
         "backend_digest" in raw.lower()
         or "frontend_digest" in raw.lower()
         or "immutable digest" in raw.lower()
     ):
-        issues.append("artifact-only metadata must not call local image IDs registry digests")
-    if "backend_image_id" not in raw or "frontend_image_id" not in raw or "commit_sha" not in raw:
-        issues.append("release metadata must record tag, commit SHA, and both local image IDs")
-    if "docker image inspect --format '{{.Id}}'" not in raw or "local Docker image ID" not in raw:
+        issues.append(
+            "artifact-only metadata must not call local image IDs registry digests"
+        )
+    if (
+        "backend_image_id" not in raw
+        or "frontend_image_id" not in raw
+        or "commit_sha" not in raw
+    ):
+        issues.append(
+            "release metadata must record tag, commit SHA, and both local image IDs"
+        )
+    if (
+        "docker image inspect --format '{{.Id}}'" not in raw
+        or "local Docker image ID" not in raw
+    ):
         issues.append(
             "release metadata must identify local image IDs without claiming a registry digest"
         )
@@ -221,7 +252,9 @@ def _release_issues(workflow: str) -> list[str]:
     try:
         _, upload = _step(release, "Upload release metadata artifact")
         if _uses(upload) != UPLOAD_PIN:
-            issues.append("release artifact upload must use the reviewed immutable action pin")
+            issues.append(
+                "release artifact upload must use the reviewed immutable action pin"
+            )
     except AssertionError as error:
         issues.append(str(error))
     return issues
@@ -234,12 +267,18 @@ def _preview_issues(workflow: str) -> list[str]:
         issues.append("preview workflow must identify itself as an artifact build")
     preview = _job(workflow, "preview-build")
     raw = _read(PREVIEW) if workflow == _read(PREVIEW) else workflow
-    if re.search(r"pull-requests:\s*write|github-script|preview_url|Preview URL|Deployed", raw):
-        issues.append("preview build must not write PR comments or promise a hosted deployment")
+    if re.search(
+        r"pull-requests:\s*write|github-script|preview_url|Preview URL|Deployed", raw
+    ):
+        issues.append(
+            "preview build must not write PR comments or promise a hosted deployment"
+        )
     try:
         _, upload = _step(preview, "Upload preview build artifact")
         if _uses(upload) != UPLOAD_PIN:
-            issues.append("preview artifact upload must use the reviewed immutable action pin")
+            issues.append(
+                "preview artifact upload must use the reviewed immutable action pin"
+            )
         _, scope = _step(preview, "Record non-hosted artifact scope")
         if "non-hosted preview" not in _run(scope).lower():
             issues.append("preview artifact must explicitly state it is non-hosted")
@@ -251,16 +290,22 @@ def _preview_issues(workflow: str) -> list[str]:
 def _nightly_issues(workflow: str) -> list[str]:
     issues: list[str] = []
     remote_sync = _job(workflow, "remote-sync-evidence")
-    raw = "\n".join(_run(step) for step in _steps(remote_sync) if isinstance(step.get("run"), str))
+    raw = "\n".join(
+        _run(step) for step in _steps(remote_sync) if isinstance(step.get("run"), str)
+    )
     if "check_remote_sync.py" not in raw or "git ls-remote --heads" in raw:
-        issues.append("nightly must call the checked read-only sync script, not inline Git")
+        issues.append(
+            "nightly must call the checked read-only sync script, not inline Git"
+        )
     if re.search(r"notification sent|notify owner", workflow, flags=re.IGNORECASE):
         issues.append("nightly cannot claim an unavailable notification integration")
     try:
         _, evidence = _step(remote_sync, "Record remote head comparison")
         evidence_run = _run(evidence)
         if evidence.get("shell") != "bash" or "set -euo pipefail" not in evidence_run:
-            issues.append("nightly remote sync pipeline must fail closed with Bash pipefail")
+            issues.append(
+                "nightly remote sync pipeline must fail closed with Bash pipefail"
+            )
         if "2>&1 | tee remote-sync-summary.txt" not in evidence_run:
             issues.append(
                 "nightly remote sync must retain both stdout and stderr in its human summary"
@@ -369,7 +414,9 @@ def test_preview_is_non_hosted_artifact_without_pull_request_writes() -> None:
     assert _preview_issues(_read(PREVIEW)) == []
 
 
-def test_nightly_failure_pipeline_is_fail_closed_and_evidence_is_always_uploaded() -> None:
+def test_nightly_failure_pipeline_is_fail_closed_and_evidence_is_always_uploaded() -> (
+    None
+):
     assert _nightly_issues(_read(NIGHTLY)) == []
 
 

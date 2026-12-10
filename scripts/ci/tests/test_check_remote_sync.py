@@ -23,7 +23,9 @@ CHECKED_AT = datetime(2026, 8, 24, tzinfo=timezone.utc)
 
 def _load_checker() -> ModuleType:
     assert CHECKER_PATH.is_file(), "Task 5 remote-sync checker is not implemented"
-    spec = importlib.util.spec_from_file_location("check_remote_sync_under_test", CHECKER_PATH)
+    spec = importlib.util.spec_from_file_location(
+        "check_remote_sync_under_test", CHECKER_PATH
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -78,7 +80,11 @@ def test_equal_heads_pass_and_only_execute_ls_remote_heads() -> None:
     runner, calls = _fake_runner({"source": _heads(DEV_SHA), "mirror": _heads(DEV_SHA)})
 
     result = checker.check_remote_sync(
-        source="source", mirror="mirror", branches=("master", "dev"), now=CHECKED_AT, run=runner
+        source="source",
+        mirror="mirror",
+        branches=("master", "dev"),
+        now=CHECKED_AT,
+        run=runner,
     )
 
     assert result["ok"] is True
@@ -89,10 +95,14 @@ def test_equal_heads_pass_and_only_execute_ls_remote_heads() -> None:
     ]
 
 
-def test_unexcepted_mismatch_and_changed_sha_with_old_exception_fail(tmp_path: Path) -> None:
+def test_unexcepted_mismatch_and_changed_sha_with_old_exception_fail(
+    tmp_path: Path,
+) -> None:
     checker = _load_checker()
     changed_source = "a" * 40
-    runner, _ = _fake_runner({"source": _heads(changed_source), "mirror": _heads(MIRROR_MASTER)})
+    runner, _ = _fake_runner(
+        {"source": _heads(changed_source), "mirror": _heads(MIRROR_MASTER)}
+    )
 
     result = checker.check_remote_sync(
         source="source",
@@ -108,9 +118,13 @@ def test_unexcepted_mismatch_and_changed_sha_with_old_exception_fail(tmp_path: P
     assert result["mismatches"][0]["status"] == "failed"
 
 
-def test_unexpired_exact_exception_warns_but_allows_known_divergence(tmp_path: Path) -> None:
+def test_unexpired_exact_exception_warns_but_allows_known_divergence(
+    tmp_path: Path,
+) -> None:
     checker = _load_checker()
-    runner, _ = _fake_runner({"source": _heads(SOURCE_MASTER), "mirror": _heads(MIRROR_MASTER)})
+    runner, _ = _fake_runner(
+        {"source": _heads(SOURCE_MASTER), "mirror": _heads(MIRROR_MASTER)}
+    )
 
     result = checker.check_remote_sync(
         source="source",
@@ -147,12 +161,16 @@ def test_exception_policy_rejects_any_scope_widening(
     checker = _load_checker()
 
     with pytest.raises(checker.RemoteSyncError, match=message):
-        checker.load_exceptions(_exceptions_file(tmp_path, _exception(**changes)), now=CHECKED_AT)
+        checker.load_exceptions(
+            _exceptions_file(tmp_path, _exception(**changes)), now=CHECKED_AT
+        )
 
 
 def test_exception_is_inactive_at_its_exact_expiry(tmp_path: Path) -> None:
     checker = _load_checker()
-    runner, _ = _fake_runner({"source": _heads(SOURCE_MASTER), "mirror": _heads(MIRROR_MASTER)})
+    runner, _ = _fake_runner(
+        {"source": _heads(SOURCE_MASTER), "mirror": _heads(MIRROR_MASTER)}
+    )
 
     result = checker.check_remote_sync(
         source="source",
@@ -173,7 +191,11 @@ def test_nonzero_git_command_is_reported_without_generic_exception() -> None:
 
     with pytest.raises(checker.RemoteSyncError, match="remote unavailable"):
         checker.check_remote_sync(
-            source="source", mirror="mirror", branches=("master",), now=CHECKED_AT, run=runner
+            source="source",
+            mirror="mirror",
+            branches=("master",),
+            now=CHECKED_AT,
+            run=runner,
         )
     assert calls == [["git", "ls-remote", "--heads", "source"]]
 
@@ -188,7 +210,9 @@ def test_main_returns_machine_readable_error_status(
 
     monkeypatch.setattr(checker, "check_remote_sync", fail)
 
-    status = checker.main(["--source", "source", "--mirror", "mirror", "--branches", "master"])
+    status = checker.main(
+        ["--source", "source", "--mirror", "mirror", "--branches", "master"]
+    )
 
     assert status == 2
     assert "REMOTE_SYNC_ERROR: fake command failure" in capsys.readouterr().out

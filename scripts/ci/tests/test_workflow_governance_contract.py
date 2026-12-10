@@ -37,7 +37,9 @@ def _workflow_mapping(workflow: str) -> dict[str, object]:
 
 def _top_level_permissions(workflow: str) -> dict[str, object]:
     permissions = _workflow_mapping(workflow).get("permissions")
-    assert isinstance(permissions, dict), "workflow must declare permissions as a mapping"
+    assert isinstance(permissions, dict), (
+        "workflow must declare permissions as a mapping"
+    )
     return permissions
 
 
@@ -139,7 +141,9 @@ def _governance_run_issues(workflow: str) -> list[str]:
     steps = gate.get("steps")
     assert isinstance(steps, list)
     if "if" in gate or any(isinstance(step, dict) and "if" in step for step in steps):
-        issues.append("governance gate and its steps must not conditionally skip evaluation")
+        issues.append(
+            "governance gate and its steps must not conditionally skip evaluation"
+        )
     expected_names = {
         "Read pull request metadata",
         "Evaluate trusted governance policy",
@@ -195,7 +199,8 @@ def _checkout_issues(workflow: str) -> list[str]:
     checkout_steps = [
         step
         for step in steps
-        if isinstance(step, dict) and str(step.get("uses", "")).startswith("actions/checkout@")
+        if isinstance(step, dict)
+        and str(step.get("uses", "")).startswith("actions/checkout@")
     ]
     issues = _uses_issues(workflow)
     if len(checkout_steps) != 1:
@@ -327,7 +332,10 @@ class TestPrGovernanceWorkflowContract:
         assert isinstance(gate, dict)
         assert gate.get("name") == "Governance Gate"
         assert "if" not in gate
-        assert all(not isinstance(step, dict) or "if" not in step for step in gate.get("steps", []))
+        assert all(
+            not isinstance(step, dict) or "if" not in step
+            for step in gate.get("steps", [])
+        )
         assert "paths" not in self._governance_event()
         assert "paths-ignore" not in self._governance_event()
 
@@ -345,12 +353,15 @@ class TestPrGovernanceWorkflowContract:
         checkout_steps = [
             step
             for step in steps
-            if isinstance(step, dict) and str(step.get("uses", "")).startswith("actions/checkout@")
+            if isinstance(step, dict)
+            and str(step.get("uses", "")).startswith("actions/checkout@")
         ]
 
         assert len(checkout_steps) == 1
         checkout = checkout_steps[0]
-        assert re.fullmatch(r"actions/checkout@[0-9a-f]{40}", str(checkout["uses"]).split()[0])
+        assert re.fullmatch(
+            r"actions/checkout@[0-9a-f]{40}", str(checkout["uses"]).split()[0]
+        )
         checkout_with = checkout.get("with")
         assert isinstance(checkout_with, dict)
         assert checkout_with.get("ref") == "${{ github.event.pull_request.base.sha }}"
