@@ -84,7 +84,7 @@ backtrader = [
 ]
 data = [
     "akshare>=1.18.96,<1.19",
-    "pyarrow>=14.0.0,<26.0.0",
+    "pyarrow>=14.0.0,<27.0.0",
     "soupsieve>=2.9.0",
 ]
 ai = ["litellm>=1.40,<2.0"]
